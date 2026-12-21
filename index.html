@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B1220" />
   <title>WAFORA — اطلب الوافل والفريسكا أونلاين</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1220'/%3E%3Cpath d='M8 18L21 50L32 29L43 50L56 18' stroke='%23FF7A18' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='12' r='4.5' fill='%2300E676'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -208,28 +209,50 @@
       cursor: pointer;
     }
 
-    /* Wallet Banner on Homepage */
+    /* Wallet / Cash Numbers Banner on Homepage */
     .wallets-strip {
-      display: none; margin: 12px 0 4px;
-      background: var(--surface); border: 1px solid rgba(255, 193, 69, 0.35);
-      border-radius: 16px; padding: 12px 14px;
+      display: none; margin: 14px 0 8px;
+      background: linear-gradient(135deg, rgba(255, 193, 69, 0.12), rgba(0, 230, 118, 0.08)), var(--surface);
+      border: 1.5px solid rgba(255, 193, 69, 0.5);
+      border-radius: 20px; padding: 14px 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
     }
     .wallets-strip.show { display: block; }
     .wallets-strip-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 8px; font-weight: 800; font-size: 0.88rem; color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px; font-weight: 800; font-size: 0.94rem; color: var(--gold);
     }
-    .wallets-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wallets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .wallet-chip {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface-elev); border: 1px solid var(--border);
-      border-radius: 12px; padding: 6px 10px; font-size: 0.8rem;
+      border-radius: 14px; padding: 10px 12px; font-size: 0.84rem;
     }
-    .wallet-chip strong { color: var(--green); font-family: "JetBrains Mono", monospace; font-size: 0.82rem; direction: ltr; }
+    .wallet-chip-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .wallet-chip-label { font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+    .wallet-chip-label.vf { color: #FF6B6B; }
+    .wallet-chip-label.ip { color: #C084FC; }
+    .wallet-chip-label.oc { color: #FF9F43; }
+    .wallet-chip-label.ec { color: #00E676; }
+    .wallet-chip strong { color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 0.95rem; direction: ltr; text-align: start; word-break: break-all; }
     .copy-mini {
-      background: rgba(0, 230, 118, 0.14); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.4);
-      border-radius: 8px; padding: 3px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.48);
+      border-radius: 9px; padding: 5px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
+    .cash-hint {
+      display: none; font-size: 0.76rem; color: var(--gold);
+      background: rgba(255, 193, 69, 0.1); border: 1px dashed rgba(255, 193, 69, 0.45);
+      border-radius: 10px; padding: 7px 10px; cursor: pointer; font-weight: 700;
+    }
+    .cash-hint.show { display: block; }
+    .hero-brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .hero-uploaded-logo {
+      width: 62px; height: 62px; border-radius: 16px; object-fit: cover;
+      border: 2px solid rgba(255, 193, 69, 0.65); background: #fff; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; display: block; }
+    .rcp-logo { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; margin: 0 auto 8px; display: block; border: 1px solid #CBD5E1; background: #fff; }
 
     /* Wallet Transfer Box inside Cart Drawer */
     .wallet-box {
@@ -455,7 +478,7 @@
   <header>
     <div class="container nav">
       <a href="#top" class="brand" id="brandHomeLink">
-        <div class="logo-box" aria-hidden="true">
+        <div class="logo-box" id="headerLogoBox" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
             <defs>
               <linearGradient id="waforaGrad" x1="6" y1="16" x2="58" y2="54" gradientUnits="userSpaceOnUse">
@@ -517,7 +540,10 @@
     <!-- Hero -->
     <section class="hero" id="heroSection">
       <div>
-        <div class="badge" data-i18n="badge">⚡ أسعار وطلبات مباشرة مع التطبيق</div>
+        <div class="hero-brand-row">
+          <img id="heroShopLogo" class="hero-uploaded-logo" alt="Shop Logo" style="display:none;" />
+          <div class="badge" style="margin-bottom:0;" data-i18n="badge">⚡ أسعار وطلبات مباشرة مع التطبيق</div>
+        </div>
         <h1 id="heroTitle">أشهى وافل وفريسكا وكريب طازج حتى باب بيتك</h1>
         <p id="heroDesc">اختر الحجم والإضافات، وأرسل طلبك مباشرة إلى كاشير المتجر، واحصل على وصل إلكتروني بباركود QR حقيقي لتتبع طلبك.</p>
         <div class="hero-meta">
@@ -606,6 +632,7 @@
         <h3 data-i18n="qrModalTitle">باركود رابط المتجر</h3>
         <button class="icon-close" id="closeShopQrBtn" type="button">✕</button>
       </div>
+      <img id="shopQrLogo" class="rcp-logo" alt="Logo" style="display:none;" />
       <p id="shopQrName" style="font-weight:800;font-size:1.05rem;color:var(--orange);margin-bottom:4px;"></p>
       <p id="shopQrUrl" style="font-size:0.78rem;color:var(--muted);direction:ltr;word-break:break-all;margin-bottom:12px;"></p>
       <div class="qr-wrap" id="shopQrContainer" style="margin:0 auto 12px;"></div>
@@ -656,6 +683,7 @@
           <option value="WALLET" data-i18n="wallet">محفظة إلكترونية (فودافون كاش / إنستا باي)</option>
         </select>
       </div>
+      <div class="cash-hint" id="cartCashHint"></div>
 
       <!-- Dynamic Wallet Numbers Card -->
       <div class="wallet-box" id="cartWalletBox">
@@ -727,6 +755,7 @@
       address: "",
       currency: "EGP",
       taxRate: 0.14,
+      logoDataUrl: "",
       vodafoneCash: "",
       instaPay: "",
       orangeCash: "",
@@ -1022,12 +1051,44 @@
     let cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
     const fmt = (n, cur) => `${Number(n || 0).toFixed(2)} ${cur || shopConfig.currency || "EGP"}`;
 
+    const DEFAULT_LOGO_SVG = `<svg width="30" height="30" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="waforaGrad" x1="6" y1="16" x2="58" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#FFC145"/><stop offset="1" stop-color="#FF7A18"/></linearGradient></defs><path d="M8 18L21 50L32 29L43 50L56 18" stroke="url(#waforaGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 32L29 19M35 19L48 32M19 41L45 41" stroke="url(#waforaGrad)" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/><circle cx="32" cy="12" r="4.5" fill="#00E676"/></svg>`;
+
+    function isSafeLogoDataUrl(raw) {
+      if (!raw || typeof raw !== "string") return false;
+      const trimmed = raw.trim();
+      return trimmed.length <= 160000 && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
+    }
+
+    function applyShopLogoUI(logoUrl) {
+      const safe = isSafeLogoDataUrl(logoUrl) ? logoUrl.trim() : "";
+      const box = $("headerLogoBox");
+      if (box) {
+        if (safe) {
+          box.innerHTML = `<img src="${safe}" alt="${esc(shopConfig.nameAr || "Logo")}" />`;
+        } else {
+          box.innerHTML = DEFAULT_LOGO_SVG;
+        }
+      }
+      const heroLogo = $("heroShopLogo");
+      if (heroLogo) {
+        if (safe) {
+          heroLogo.src = safe;
+          heroLogo.style.display = "block";
+        } else {
+          heroLogo.style.display = "none";
+          heroLogo.removeAttribute("src");
+        }
+      }
+      const fav = $("faviconLink");
+      if (fav && safe) fav.href = safe;
+    }
+
     function getConfiguredWallets() {
       const list = [];
-      if (shopConfig.vodafoneCash) list.push({ labelAr: "فودافون كاش", labelEn: "Vodafone Cash", value: shopConfig.vodafoneCash });
-      if (shopConfig.instaPay) list.push({ labelAr: "إنستا باي", labelEn: "InstaPay", value: shopConfig.instaPay });
-      if (shopConfig.orangeCash) list.push({ labelAr: "أورنج كاش", labelEn: "Orange Cash", value: shopConfig.orangeCash });
-      if (shopConfig.etisalatCash) list.push({ labelAr: "اتصالات كاش", labelEn: "Etisalat Cash", value: shopConfig.etisalatCash });
+      if (shopConfig.vodafoneCash) list.push({ cls: "vf", labelAr: "فودافون كاش", labelEn: "Vodafone Cash", value: shopConfig.vodafoneCash });
+      if (shopConfig.instaPay) list.push({ cls: "ip", labelAr: "إنستا باي (InstaPay)", labelEn: "InstaPay", value: shopConfig.instaPay });
+      if (shopConfig.orangeCash) list.push({ cls: "oc", labelAr: "أورنج كاش", labelEn: "Orange Cash", value: shopConfig.orangeCash });
+      if (shopConfig.etisalatCash) list.push({ cls: "ec", labelAr: "اتصالات كاش", labelEn: "Etisalat Cash", value: shopConfig.etisalatCash });
       return list;
     }
 
@@ -1037,15 +1098,18 @@
       const stripGrid = $("walletsStripGrid");
       const cartBox = $("cartWalletBox");
       const cartList = $("cartWalletList");
+      const cashHint = $("cartCashHint");
 
       if (wallets.length > 0 && !directReceiptKey) {
         strip.classList.add("show");
         $("walletNoteStrip").textContent = shopConfig.walletNote || "";
         stripGrid.innerHTML = wallets.map(w => `
           <div class="wallet-chip">
-            <span>${esc(lang === "ar" ? w.labelAr : w.labelEn)}:</span>
-            <strong>${esc(w.value)}</strong>
-            <button type="button" class="copy-mini" data-copy="${esc(w.value)}">${lang === "ar" ? "نسخ" : "Copy"}</button>
+            <div class="wallet-chip-info">
+              <span class="wallet-chip-label ${esc(w.cls)}">${esc(lang === "ar" ? w.labelAr : w.labelEn)}</span>
+              <strong>${esc(w.value)}</strong>
+            </div>
+            <button type="button" class="copy-mini" data-copy="${esc(w.value)}">${lang === "ar" ? "نسخ الرقم" : "Copy"}</button>
           </div>
         `).join("");
         stripGrid.querySelectorAll("[data-copy]").forEach(btn => {
@@ -1056,13 +1120,26 @@
       }
 
       const showInCart = $("paymentSel").value === "WALLET";
+      if (cashHint) {
+        if (wallets.length > 0 && !showInCart) {
+          cashHint.classList.add("show");
+          const labels = wallets.map(w => lang === "ar" ? w.labelAr : w.labelEn).join(" • ");
+          cashHint.textContent = lang === "ar"
+            ? `💳 متاح الدفع عبر (${labels}) — اضغط هنا لإظهار الأرقام ونسخها`
+            : `💳 Pay via (${labels}) — tap to view & copy numbers`;
+          cashHint.onclick = () => { $("paymentSel").value = "WALLET"; renderWalletsUI(); };
+        } else {
+          cashHint.classList.remove("show");
+        }
+      }
+
       cartBox.classList.toggle("show", showInCart);
       if (showInCart) {
         if (wallets.length > 0) {
           cartList.innerHTML = wallets.map(w => `
             <div class="wallet-row">
               <div>
-                <div class="label">${esc(lang === "ar" ? w.labelAr : w.labelEn)}</div>
+                <div class="label wallet-chip-label ${esc(w.cls)}">${esc(lang === "ar" ? w.labelAr : w.labelEn)}</div>
                 <div class="val">${esc(w.value)}</div>
               </div>
               <button type="button" class="copy-mini" data-copy="${esc(w.value)}">${lang === "ar" ? "نسخ الرقم" : "Copy"}</button>
@@ -1074,8 +1151,8 @@
         } else {
           cartList.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">${
             lang === "ar"
-              ? "لم يضف المتجر أرقام المحافظ بعد — يمكنك التواصل عبر واتساب لتأكيد التحويل."
-              : "Shop wallet numbers aren't listed yet — confirm via WhatsApp."
+              ? "لم يضف المتجر أرقام الكاش بعد — أضفها من إعدادات التطبيق لتظهر هنا."
+              : "Shop cash/wallet numbers aren't listed yet."
           }</div>`;
         }
         $("cartWalletNote").textContent = shopConfig.walletNote || "";
@@ -1187,6 +1264,7 @@
           address: sf.address || "",
           currency: sf.currency || "EGP",
           taxRate: (Number(sf.taxRatePercent ?? 14) / 100),
+          logoDataUrl: isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "",
           vodafoneCash: (sf.vodafoneCash || "").trim(),
           instaPay: (sf.instaPay || "").trim(),
           orangeCash: (sf.orangeCash || "").trim(),
@@ -1257,6 +1335,7 @@
       const title = lang === "ar" ? shopConfig.nameAr : shopConfig.nameEn;
       document.title = `${title} — WAFORA`;
       $("brandTitle").textContent = title;
+      applyShopLogoUI(shopConfig.logoDataUrl);
       $("heroBrandSub").textContent = lang === "ar" ? "امسح لفتح المنيو" : "Scan to open menu";
       $("hoursLabel").textContent = `🕒 ${shopConfig.workingHours}`;
       if (shopConfig.address) {
@@ -1491,9 +1570,20 @@
       const qrBoxId = isDirectPage ? "directRcpQr" : "modalRcpQr";
       const waTarget = normalizeWhatsapp(rcp.shopWhatsapp || shopConfig.whatsappNumber);
 
+      const logoSrc = isSafeLogoDataUrl(rcp.logoDataUrl || shopConfig.logoDataUrl)
+        ? (rcp.logoDataUrl || shopConfig.logoDataUrl).trim()
+        : "";
+      const walletsForRcp = rcp.paymentMethod === "WALLET" && st === "PENDING" ? getConfiguredWallets() : [];
+      const walletsRcpHtml = walletsForRcp.length > 0 ? `
+        <div class="rcp-dashed"></div>
+        <div style="font-size:0.74rem;font-weight:800;color:#334155;margin-bottom:4px;text-align:center;">${lang === "ar" ? "أرقام التحويل / الكاش" : "Cash / Transfer Numbers"}</div>
+        ${walletsForRcp.map(w => `<div class="rcp-meta"><span>${esc(lang === "ar" ? w.labelAr : w.labelEn)}</span><strong style="font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(w.value)}</strong></div>`).join("")}
+      ` : "";
+
       container.innerHTML = `
         <div class="thermal-paper">
           <div class="rcp-center">
+            ${logoSrc ? `<img class="rcp-logo" src="${logoSrc}" alt="Logo" />` : ""}
             <div class="rcp-brand">${esc(lang === "ar" ? (rcp.shopNameAr || rcp.shopNameEn || "WAFORA") : (rcp.shopNameEn || rcp.shopNameAr || "WAFORA"))}</div>
             ${rcp.shopAddress ? `<div class="rcp-sub">📍 ${esc(rcp.shopAddress)}</div>` : ""}
             ${rcp.shopWhatsapp ? `<div class="rcp-sub" style="direction:ltr;">📞 ${esc(rcp.shopWhatsapp)}</div>` : ""}
@@ -1522,6 +1612,7 @@
           ${Number(rcp.discountAmount) > 0 ? `<div class="rcp-meta" style="color:#166534;"><span>${lang === "ar" ? "الخصم" : "Discount"} ${rcp.couponCode ? `(${esc(rcp.couponCode)})` : ""}</span><strong>-${fmt(rcp.discountAmount, cur)}</strong></div>` : ""}
           <div class="rcp-meta"><span>${lang === "ar" ? "الضريبة" : "Tax"}</span><strong>${fmt(rcp.taxAmount, cur)}</strong></div>
           <div class="rcp-total"><span>${lang === "ar" ? "الإجمالي" : "TOTAL"}</span><span>${fmt(rcp.total, cur)}</span></div>
+          ${walletsRcpHtml}
 
           <div class="rcp-dashed"></div>
           <div class="rcp-center">
@@ -1633,13 +1724,30 @@
           mount.innerHTML = `<div class="notice-box show"><h2>${lang === "ar" ? "رابط الوصل غير مكتمل" : "Incomplete Receipt Link"}</h2><p>${lang === "ar" ? "تأكد من مسح الباركود بشكل صحيح من الوصل أو التطبيق." : "Please scan the full QR code from the receipt or app."}</p></div>`;
           return;
         }
-        const rcpRes = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/receipts/${encodeURIComponent(directReceiptKey)}?t=${Date.now()}`);
+        const [rcpRes, sfRes] = await Promise.all([
+          fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/receipts/${encodeURIComponent(directReceiptKey)}?t=${Date.now()}`),
+          fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}?t=${Date.now()}`).catch(() => null)
+        ]);
         if (!rcpRes.ok) {
           mount.innerHTML = `<div class="notice-box show"><h2>${lang === "ar" ? "تعذر العثور على الوصل" : "Receipt Not Found"}</h2><p>${lang === "ar" ? "تأكد من صحة الباركود أو تواصل مع المتجر." : "Verify the QR code or contact the store."}</p></div>`;
           return;
         }
         const data = fsObj(await rcpRes.json());
-        activeReceipt = { ...data, shopId, receiptKey: directReceiptKey };
+        if (sfRes && sfRes.ok) {
+          const sf = fsObj(await sfRes.json());
+          shopConfig = {
+            ...shopConfig,
+            shopId,
+            logoDataUrl: isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "",
+            vodafoneCash: (sf.vodafoneCash || "").trim(),
+            instaPay: (sf.instaPay || "").trim(),
+            orangeCash: (sf.orangeCash || "").trim(),
+            etisalatCash: (sf.etisalatCash || "").trim(),
+            walletNote: (sf.walletNote || "").trim()
+          };
+          applyShopLogoUI(shopConfig.logoDataUrl);
+        }
+        activeReceipt = { ...data, shopId, receiptKey: directReceiptKey, logoDataUrl: shopConfig.logoDataUrl };
         if (data.shopNameAr || data.shopNameEn) {
           const title = lang === "ar" ? (data.shopNameAr || data.shopNameEn) : (data.shopNameEn || data.shopNameAr);
           $("brandTitle").textContent = title;
@@ -1816,6 +1924,16 @@
 
     function openShopQrModal() {
       const url = buildStorefrontUrl(currentSlug);
+      const qrLogo = $("shopQrLogo");
+      if (qrLogo) {
+        if (isSafeLogoDataUrl(shopConfig.logoDataUrl)) {
+          qrLogo.src = shopConfig.logoDataUrl;
+          qrLogo.style.display = "block";
+        } else {
+          qrLogo.style.display = "none";
+          qrLogo.removeAttribute("src");
+        }
+      }
       $("shopQrName").textContent = lang === "ar" ? shopConfig.nameAr : shopConfig.nameEn;
       $("shopQrUrl").textContent = url;
       renderQrInto($("shopQrContainer"), url, 210);
@@ -1826,14 +1944,17 @@
       const url = buildStorefrontUrl(currentSlug);
       const title = esc(lang === "ar" ? shopConfig.nameAr : shopConfig.nameEn);
       const qrHtml = $("shopQrContainer").innerHTML;
+      const logoImg = isSafeLogoDataUrl(shopConfig.logoDataUrl)
+        ? `<img src="${shopConfig.logoDataUrl}" alt="Logo" style="width:92px;height:92px;object-fit:cover;border-radius:18px;border:2px solid #FF7A18;margin:0 auto 12px;display:block;"/>`
+        : "";
       const win = window.open("", "_blank", "width=500,height=680");
       if (!win) return showToast(lang === "ar" ? "اسمح بالنوافذ المنبثقة للطباعة" : "Allow popups to print");
       win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title} QR</title>
         <style>body{font-family:Cairo,sans-serif;text-align:center;padding:42px 24px;color:#0B1220;}
         .box{border:4px solid #0B1220;border-radius:24px;padding:30px;max-width:380px;margin:0 auto;}
-        svg,img{width:240px!important;height:240px!important;margin:18px auto;display:block;}
+        .qr svg,.qr img{width:240px!important;height:240px!important;margin:18px auto;display:block;}
         h1{margin:0 0 6px;font-size:28px;} p{margin:6px 0;color:#475569;} .url{direction:ltr;font-size:12px;word-break:break-all;color:#0B1220;}</style></head>
-        <body><div class="box"><h1>${title}</h1><p>امسح الكود لفتح المنيو والطلب أونلاين</p>${qrHtml}<p class="url">${esc(url)}</p><small style="color:#FF7A18;font-weight:700;">Powered by WAFORA</small></div>
+        <body><div class="box">${logoImg}<h1>${title}</h1><p>امسح الكود لفتح المنيو والطلب أونلاين</p><div class="qr">${qrHtml}</div><p class="url">${esc(url)}</p><small style="color:#FF7A18;font-weight:700;">Powered by WAFORA</small></div>
         <script>window.onload=function(){window.print();}<\/script></body></html>`);
       win.document.close();
     }
