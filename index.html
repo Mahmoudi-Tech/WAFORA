@@ -51,67 +51,85 @@
     }
 
     html[dir="ltr"] body { font-family: "Outfit", "Cairo", system-ui, sans-serif; }
-
     button, input, select, textarea { font-family: inherit; }
-
     .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 18, 32, 0.86);
+      background: rgba(11, 18, 32, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    html[data-theme="light"] header { background: rgba(255, 255, 255, 0.9); }
+    html[data-theme="light"] header { background: rgba(255, 255, 255, 0.92); }
 
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 0;
+      gap: 10px; padding: 12px 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
     .logo-box {
       width: 42px; height: 42px; border-radius: 12px;
       background: #0B1220; border: 1px solid rgba(255, 122, 24, 0.35);
       display: grid; place-items: center; flex-shrink: 0;
     }
-    .brand-title { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.4px; line-height: 1.1; }
-    .brand-sub { font-size: 0.72rem; color: var(--green); font-weight: 600; }
+    .brand-title { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.3px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.72rem; color: var(--green); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pill-btn {
       border: 1px solid var(--border); background: var(--surface-elev);
-      color: var(--text); border-radius: 12px; padding: 8px 12px;
-      cursor: pointer; font-weight: 700; font-size: 0.82rem;
-      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--text); border-radius: 12px; padding: 8px 11px;
+      cursor: pointer; font-weight: 700; font-size: 0.8rem;
+      display: inline-flex; align-items: center; gap: 5px;
       transition: transform 0.15s ease, border-color 0.2s ease;
     }
     .pill-btn:hover { border-color: var(--green); transform: translateY(-1px); }
-    .cart-btn {
-      background: var(--green); color: #070C17; border-color: transparent;
-      padding: 8px 14px;
-    }
+    .cart-btn { background: var(--green); color: #070C17; border-color: transparent; padding: 8px 13px; }
     .cart-count {
       background: #070C17; color: var(--green);
       min-width: 22px; height: 22px; border-radius: 99px;
-      display: inline-grid; place-items: center; font-size: 0.75rem; font-weight: 800;
+      display: inline-grid; place-items: center; font-size: 0.74rem; font-weight: 800;
     }
+
+    /* Live Status Banner */
+    .sync-bar {
+      margin: 14px auto 0;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 9px 14px; font-size: 0.82rem;
+    }
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); display: inline-block; }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.err { background: var(--red); }
+
+    .slug-finder { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .slug-finder input {
+      background: var(--surface-elev); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 5px 10px; font-size: 0.8rem; width: 150px;
+    }
+
+    .notice-box {
+      margin: 18px auto;
+      background: rgba(255, 82, 82, 0.12);
+      border: 1px solid var(--red);
+      border-radius: 18px; padding: 20px; text-align: center;
+      display: none;
+    }
+    .notice-box.show { display: block; }
+    .notice-box h2 { color: var(--red); margin-bottom: 6px; font-size: 1.15rem; }
+    .notice-box p { color: var(--text); font-size: 0.9rem; opacity: 0.9; }
 
     /* Hero */
     .hero {
-      margin: 22px auto 18px;
+      margin: 16px auto 18px;
       background: linear-gradient(135deg, rgba(17, 26, 46, 0.96), rgba(7, 12, 23, 0.96));
       border: 1px solid rgba(255, 122, 24, 0.32);
-      border-radius: 26px; padding: 28px 24px;
+      border-radius: 26px; padding: 26px 22px;
       display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: center;
       box-shadow: var(--shadow); overflow: hidden; position: relative;
       color: #fff;
-    }
-    .hero::after {
-      content: ""; position: absolute; inset-inline-end: -60px; top: -60px;
-      width: 240px; height: 240px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 122, 24, 0.28), transparent 65%);
-      pointer-events: none;
     }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
@@ -120,15 +138,15 @@
       border-radius: 99px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700;
       margin-bottom: 10px;
     }
-    .hero h1 { font-size: clamp(1.55rem, 3.2vw, 2.35rem); font-weight: 800; line-height: 1.25; }
-    .hero p { color: #B8C7E2; margin-top: 8px; font-size: 0.96rem; line-height: 1.65; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 0.82rem; color: #D8E3F6; }
+    .hero h1 { font-size: clamp(1.45rem, 3vw, 2.2rem); font-weight: 800; line-height: 1.28; }
+    .hero p { color: #B8C7E2; margin-top: 8px; font-size: 0.94rem; line-height: 1.65; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: 0.8rem; color: #D8E3F6; }
     .hero-meta span {
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px; padding: 6px 10px;
+      border-radius: 10px; padding: 5px 10px;
     }
     .hero-logo-card {
-      display: grid; place-items: center; padding: 20px;
+      display: grid; place-items: center; padding: 18px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(0, 230, 118, 0.28);
       border-radius: 22px; text-align: center;
     }
@@ -137,7 +155,7 @@
     /* Filters */
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      justify-content: space-between; margin: 18px 0 14px;
+      justify-content: space-between; margin: 16px 0 14px;
     }
     .search-input {
       flex: 1; min-width: 220px; max-width: 340px;
@@ -150,11 +168,8 @@
       border: 1px solid var(--border); background: var(--surface);
       color: var(--muted); border-radius: 99px; padding: 7px 14px;
       cursor: pointer; font-weight: 700; font-size: 0.84rem; white-space: nowrap;
-      transition: all 0.18s ease;
     }
-    .cat-chip.active {
-      background: rgba(255, 122, 24, 0.18); color: var(--orange); border-color: var(--orange);
-    }
+    .cat-chip.active { background: rgba(255, 122, 24, 0.18); color: var(--orange); border-color: var(--orange); }
 
     /* Product Grid */
     .grid {
@@ -169,11 +184,10 @@
     }
     .card:hover { transform: translateY(-3px); border-color: rgba(0, 230, 118, 0.5); }
     .card-art {
-      height: 128px; display: flex; align-items: center; justify-content: space-between;
-      padding: 14px; position: relative;
-      background: linear-gradient(135deg, #17223B, #0B1220);
+      height: 120px; display: flex; align-items: center; justify-content: space-between;
+      padding: 14px; background: linear-gradient(135deg, #17223B, #0B1220);
     }
-    .card-emoji { font-size: 3.1rem; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
+    .card-emoji { font-size: 2.9rem; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
     .price-tag {
       background: rgba(7, 12, 23, 0.88); color: var(--green);
       border: 1px solid rgba(0, 230, 118, 0.4);
@@ -182,13 +196,11 @@
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .card-title { font-size: 1.02rem; font-weight: 800; }
     .card-desc { color: var(--muted); font-size: 0.84rem; line-height: 1.5; flex: 1; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
     .add-btn {
-      width: 100%; border: none; border-radius: 12px; padding: 10px;
+      width: 100%; border: none; border-radius: 12px; padding: 10px; margin-top: 6px;
       background: var(--green); color: #070C17; font-weight: 800; font-size: 0.9rem;
-      cursor: pointer; transition: opacity 0.15s ease;
+      cursor: pointer;
     }
-    .add-btn:hover { opacity: 0.9; }
 
     /* Modal & Drawer */
     .overlay {
@@ -200,8 +212,7 @@
     .modal {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 24px; width: 100%; max-width: 480px;
-      max-height: 90vh; overflow-y: auto; padding: 20px;
-      box-shadow: var(--shadow);
+      max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow);
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .icon-close {
@@ -223,7 +234,6 @@
       background: var(--surface-elev); color: var(--text); font-weight: 800; cursor: pointer;
     }
 
-    /* Drawer */
     .drawer-overlay {
       position: fixed; inset: 0; background: rgba(4, 8, 16, 0.7);
       display: none; z-index: 65; justify-content: flex-end;
@@ -242,7 +252,7 @@
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .field input, .field select, .field textarea {
+    .field input, .field select {
       background: var(--surface-elev); border: 1px solid var(--border);
       color: var(--text); border-radius: 12px; padding: 9px 12px; font-size: 0.9rem;
     }
@@ -259,7 +269,6 @@
       font-weight: 800; font-size: 0.9rem; cursor: pointer; width: 100%;
     }
 
-    /* Order Tracker */
     .tracker {
       background: var(--surface); border: 1px solid rgba(0, 230, 118, 0.45);
       border-radius: 20px; padding: 16px; margin-bottom: 18px; display: none;
@@ -280,7 +289,7 @@
     footer a { color: var(--orange); text-decoration: none; font-weight: 700; }
 
     @media (max-width: 780px) {
-      .hero { grid-template-columns: 1fr; padding: 22px 18px; }
+      .hero { grid-template-columns: 1fr; padding: 20px 16px; }
       .hero-logo-card { display: none; }
       .steps { grid-template-columns: repeat(2, 1fr); }
     }
@@ -291,8 +300,7 @@
     <div class="container nav">
       <a href="#top" class="brand">
         <div class="logo-box" aria-hidden="true">
-          <!-- Custom WAFORA Waffle-W Geometric Logo -->
-          <svg width="30" height="30" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
             <defs>
               <linearGradient id="waforaGrad" x1="6" y1="16" x2="58" y2="54" gradientUnits="userSpaceOnUse">
                 <stop stop-color="#FFC145"/>
@@ -304,12 +312,13 @@
             <circle cx="32" cy="12" r="4.5" fill="#00E676"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">WAFORA</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="brandTitle">WAFORA</div>
           <div class="brand-sub" id="shopSlugLabel">wafora.wasmer.app</div>
         </div>
       </a>
       <div class="nav-actions">
+        <button class="pill-btn" id="refreshBtn" type="button" title="Refresh live prices">↻</button>
         <button class="pill-btn" id="langBtn" type="button">EN</button>
         <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">☀️</button>
         <button class="pill-btn cart-btn" id="openCartBtn" type="button">
@@ -321,20 +330,38 @@
   </header>
 
   <main class="container" id="top">
+    <!-- Live Sync Status & Shop Link Switcher -->
+    <div class="sync-bar">
+      <div class="sync-status">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">جاري الاتصال ببيانات المتجر...</span>
+      </div>
+      <form class="slug-finder" id="slugForm">
+        <input id="slugInput" type="text" placeholder="معرف المتجر (slug)" />
+        <button class="pill-btn" type="submit" data-i18n="openSlugBtn">فتح المتجر</button>
+      </form>
+    </div>
+
+    <!-- Inactive / Not Found Notice -->
+    <section class="notice-box" id="noticeBox">
+      <h2 id="noticeTitle">المتجر غير متاح حالياً</h2>
+      <p id="noticeDesc"></p>
+    </section>
+
     <!-- Hero -->
-    <section class="hero">
+    <section class="hero" id="heroSection">
       <div>
-        <div class="badge" data-i18n="badge">⚡ طلب مباشر وسريع بدون حساب</div>
+        <div class="badge" data-i18n="badge">⚡ أسعار محدثة مباشرة من المتجر</div>
         <h1 id="heroTitle">أشهى وافل وفريسكا وكريب طازج حتى باب بيتك</h1>
-        <p id="heroDesc">اختر الحجم والإضافات المفضلة لديك، واحسب الإجمالي فوراً، وأرسل طلبك مباشرة إلى الكاشير أو عبر واتساب.</p>
+        <p id="heroDesc">اختر الحجم والإضافات المفضلة لديك، واحسب الإجمالي فوراً، وأرسل طلبك عبر واتساب مباشرة إلى المتجر.</p>
         <div class="hero-meta">
           <span id="hoursLabel">🕒 10:00 ص - 12:00 ص</span>
-          <span data-i18n="couponInfo">🎁 كود خصم: WELCOME10</span>
-          <span>🌐 wafora.wasmer.app</span>
+          <span id="addressLabel" style="display:none;"></span>
+          <span id="couponBanner">🎁 كود خصم: WELCOME10</span>
         </div>
       </div>
       <div class="hero-logo-card">
-        <svg width="96" height="96" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="92" height="92" viewBox="0 0 64 64" fill="none">
           <defs>
             <linearGradient id="waforaHeroGrad" x1="6" y1="16" x2="58" y2="54" gradientUnits="userSpaceOnUse">
               <stop stop-color="#FFC145"/>
@@ -345,14 +372,14 @@
           <path d="M16 32L29 19M35 19L48 32M19 41L45 41" stroke="url(#waforaHeroGrad)" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
           <circle cx="32" cy="12" r="4.8" fill="#00E676"/>
         </svg>
-        <small>WAFORA STOREFRONT</small>
+        <small id="heroBrandSub">WAFORA LIVE MENU</small>
       </div>
     </section>
 
-    <!-- Live Order Tracker -->
+    <!-- Order Confirmation Tracker -->
     <section class="tracker" id="orderTracker">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong id="trackerTitle">تم استلام طلبك بنجاح!</strong>
+        <strong id="trackerTitle">تم تجهيز طلبك بنجاح!</strong>
         <span id="trackerOrderNo" style="color:var(--green);font-weight:800;">#WF-1000</span>
       </div>
       <div class="steps">
@@ -364,7 +391,7 @@
     </section>
 
     <!-- Toolbar -->
-    <section class="toolbar">
+    <section class="toolbar" id="toolbarSection">
       <input class="search-input" id="searchInput" type="search" placeholder="ابحث عن وافل، فريسكا، كريب..." />
       <div class="cats" id="categoriesBar"></div>
     </section>
@@ -395,7 +422,7 @@
           <strong id="qtyVal">1</strong>
           <button class="qty-btn" id="qtyPlus" type="button">+</button>
         </div>
-        <button class="add-btn" id="confirmAddBtn" type="button" style="flex:1;"></button>
+        <button class="add-btn" id="confirmAddBtn" type="button" style="flex:1;margin-top:0;"></button>
       </div>
     </div>
   </div>
@@ -445,11 +472,11 @@
       <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
         <div class="summary-row"><span data-i18n="subtotal">المجموع الفرعي</span><span id="sumSub">0.00 EGP</span></div>
         <div class="summary-row" id="discountRow" style="display:none;color:var(--green);"><span data-i18n="discount">الخصم</span><span id="sumDisc">-0.00 EGP</span></div>
-        <div class="summary-row"><span data-i18n="tax">الضريبة (14%)</span><span id="sumTax">0.00 EGP</span></div>
+        <div class="summary-row"><span id="taxLabel">الضريبة (14%)</span><span id="sumTax">0.00 EGP</span></div>
         <div class="summary-row total"><span data-i18n="total">الإجمالي</span><span id="sumTotal" style="color:var(--green);">0.00 EGP</span></div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-          <button class="order-btn" id="submitOrderBtn" type="button" data-i18n="submitOrder">إرسال الطلب الآن</button>
-          <button class="wa-btn" id="whatsappBtn" type="button" data-i18n="sendWa">إرسال الطلب عبر واتساب</button>
+          <button class="order-btn" id="whatsappBtn" type="button" data-i18n="sendWa">إرسال الطلب عبر واتساب</button>
+          <button class="wa-btn" id="submitOrderBtn" type="button" data-i18n="submitOrder">حفظ رقم الطلب للتتبع</button>
         </div>
       </div>
     </div>
@@ -457,29 +484,35 @@
 
   <footer>
     <div class="container">
-      <p>© 2026 <strong style="color:var(--text);">WAFORA</strong> — Powered by <a href="https://wafora.wasmer.app/" target="_blank" rel="noopener">wafora.wasmer.app</a></p>
+      <p>© 2026 <strong style="color:var(--text);">WAFORA</strong> — <a href="https://wafora.wasmer.app/" target="_blank" rel="noopener">wafora.wasmer.app</a></p>
     </div>
   </footer>
 
   <script>
     /*
-     * ==========================================================
-     * WAFORA Storefront Configuration
-     * عدّل رقم الواتساب واسم المتجر والعملة والضريبة من هنا
-     * ==========================================================
+     * ================================================================
+     * WAFORA Live Firestore Configuration (Public Read-Only Storefront)
+     * Matches Android app database ID automatically!
+     * ================================================================
      */
-    const SHOP_CONFIG = {
+    const FIREBASE_PROJECT_ID = "gen-lang-client-0446424530";
+    const FIRESTORE_DB_ID = "ai-studio-android-mahmoudi-04ae5def-75e3-4a38-84a4-bbc512f068ef";
+    const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/${FIRESTORE_DB_ID}/documents`;
+
+    const DEFAULT_SHOP_CONFIG = {
       nameAr: "WAFORA — وافل وفريسكا",
       nameEn: "WAFORA — Waffle & Freska",
-      whatsappNumber: "201000000000", // ضع رقم الواتساب بكود الدولة بدون +
+      whatsappNumber: "201000000000",
+      workingHours: "10:00 AM - 12:00 AM",
+      address: "",
       currency: "EGP",
       taxRate: 0.14,
-      coupons: { WELCOME10: 10, WAFORA15: 15 }
+      coupons: { WELCOME10: { percentOff: 10, minOrder: 0 }, WAFORA15: { percentOff: 15, minOrder: 0 } }
     };
 
-    const PRODUCTS = [
+    const FALLBACK_PRODUCTS = [
       {
-        id: "w1", cat: "WAFFLES", emoji: "🧇", price: 95,
+        id: "w1", cat: "WAFFLES", imageKey: "waffle", price: 95,
         nameAr: "وافل نوتيلا وفراولة", nameEn: "Nutella Strawberry Waffle",
         descAr: "وافل بلجيكي مقرمش مع نوتيلا أصلية وفراولة طازجة وآيس كريم",
         descEn: "Crispy Belgian waffle loaded with Nutella, fresh strawberries & ice cream",
@@ -487,7 +520,7 @@
         addons: [{ ar: "نوتيلا إضافية", en: "Extra Nutella", p: 20 }, { ar: "موز", en: "Banana", p: 15 }, { ar: "مكسرات", en: "Nuts", p: 22 }, { ar: "آيس كريم", en: "Ice Cream", p: 25 }]
       },
       {
-        id: "f1", cat: "FRESKA", emoji: "🍯", price: 70,
+        id: "f1", cat: "FRESKA", imageKey: "freska", price: 70,
         nameAr: "فريسكا اسكندراني شوكولاتة", nameEn: "Alexandria Chocolate Freska",
         descAr: "رقائق فريسكا ذهبية مقرمشة محشوة كريمة بندق وعسل ومكسرات",
         descEn: "Golden honeycombed Egyptian freska wafers filled with hazelnut cream & honey",
@@ -495,36 +528,12 @@
         addons: [{ ar: "شوكولاتة بيضاء", en: "White Chocolate", p: 15 }, { ar: "بندق محمص", en: "Roasted Hazelnut", p: 20 }, { ar: "عسل نحل", en: "Honey Drizzle", p: 12 }]
       },
       {
-        id: "c1", cat: "CREPES", emoji: "🥞", price: 105,
+        id: "c1", cat: "CREPES", imageKey: "crepe", price: 105,
         nameAr: "كريب شوكولاتة مزدوجة", nameEn: "Double Chocolate Crepe",
         descAr: "كريب فرنسي ناعم مع شوكولاتة داكنة وبيضاء وفراولة طازجة",
         descEn: "Soft French crepe swirled with dark & white chocolate and strawberries",
         sizes: [{ ar: "عادي", en: "Regular", extra: 0 }, { ar: "جامبو", en: "Jumbo", extra: 35 }],
         addons: [{ ar: "نوتيلا", en: "Nutella", p: 20 }, { ar: "فراولة", en: "Strawberry", p: 18 }, { ar: "لوتس", en: "Lotus Spread", p: 22 }]
-      },
-      {
-        id: "d1", cat: "DESSERTS", emoji: "🍦", price: 65,
-        nameAr: "وافل ستيك كراميل", nameEn: "Caramel Waffle Stick",
-        descAr: "ستيك وافل ذهبي بصوص كراميل مملح وبستاشيو مجروش",
-        descEn: "Golden waffle stick glazed with salted caramel and crushed pistachio",
-        sizes: [{ ar: "قطعة", en: "1 Pc", extra: 0 }, { ar: "2 قطعة", en: "2 Pcs", extra: 45 }],
-        addons: [{ ar: "بستاشيو", en: "Pistachio", p: 25 }, { ar: "آيس كريم", en: "Ice Cream", p: 20 }]
-      },
-      {
-        id: "dr1", cat: "DRINKS", emoji: "🧋", price: 55,
-        nameAr: "آيس لاتيه كراميل", nameEn: "Iced Caramel Latte",
-        descAr: "إسبريسو بارد مع حليب طازج وصوص كراميل فاخر",
-        descEn: "Chilled espresso with fresh milk and warm caramel swirl",
-        sizes: [{ ar: "وسط", en: "Medium", extra: 0 }, { ar: "كبير", en: "Large", extra: 15 }],
-        addons: [{ ar: "شوت إسبريسو", en: "Extra Shot", p: 15 }, { ar: "كريمة", en: "Whipped Cream", p: 12 }]
-      },
-      {
-        id: "e1", cat: "EXTRAS", emoji: "🍫", price: 35,
-        nameAr: "بوكس إضافات مشكلة", nameEn: "Sweet Toppings Trio",
-        descAr: "اختياراتك من صوصات الشوكولاتة والمكسرات الطازجة",
-        descEn: "Trio cup of gourmet chocolate dips & toasted nuts",
-        sizes: [{ ar: "صغير", en: "Small", extra: 0 }, { ar: "كبير", en: "Large", extra: 20 }],
-        addons: [{ ar: "نوتيلا", en: "Nutella", p: 15 }, { ar: "لوتس", en: "Lotus", p: 18 }]
       }
     ];
 
@@ -540,53 +549,293 @@
 
     const I18N = {
       ar: {
-        cart: "السلة", cartTitle: "سلة الطلبات", badge: "⚡ طلب مباشر وسريع بدون حساب",
+        cart: "السلة", cartTitle: "سلة الطلبات", badge: "⚡ أسعار محدثة مباشرة من المتجر",
         heroTitle: "أشهى وافل وفريسكا وكريب طازج حتى باب بيتك",
-        heroDesc: "اختر الحجم والإضافات المفضلة لديك، واحسب الإجمالي فوراً، وأرسل طلبك مباشرة إلى المتجر أو عبر واتساب.",
+        heroDesc: "اختر الحجم والإضافات المفضلة لديك، واحسب الإجمالي فوراً، وأرسل طلبك عبر واتساب مباشرة إلى المتجر.",
         search: "ابحث عن وافل، فريسكا، كريب...", customize: "تخصيص وإضافة",
         chooseSize: "اختر الحجم", chooseAddons: "اختر الإضافات", addToCart: "إضافة للسلة",
-        couponInfo: "🎁 كود خصم: WELCOME10", apply: "تطبيق", fulfillment: "طريقة الاستلام",
+        apply: "تطبيق", fulfillment: "طريقة الاستلام",
         delivery: "توصيل للمنزل", pickup: "استلام من الفرع", payment: "طريقة الدفع",
         cash: "كاش عند الاستلام", card: "بطاقة بنكية", wallet: "محفظة إلكترونية",
         custName: "اسم العميل", custPhone: "رقم الهاتف / واتساب", custAddress: "عنوان التوصيل",
-        subtotal: "المجموع الفرعي", discount: "الخصم", tax: "الضريبة (14%)", total: "الإجمالي",
-        submitOrder: "إرسال الطلب الآن", sendWa: "إرسال الطلب عبر واتساب",
+        subtotal: "المجموع الفرعي", discount: "الخصم", total: "الإجمالي",
+        submitOrder: "حفظ رقم الطلب للتتبع", sendWa: "إرسال الطلب عبر واتساب",
         emptyCart: "السلة فارغة — أضف أصنافك المفضلة",
         stPending: "قيد الانتظار", stAccepted: "مقبول", stPrep: "جاري التحضير", stReady: "جاهز للتسليم",
-        received: "تم تسجيل طلبك محلياً بنجاح! يمكنك إرساله فوراً عبر واتساب."
+        received: "تم حفظ رقم طلبك! يمكنك إرساله فوراً للمتجر عبر واتساب.",
+        openSlugBtn: "فتح المتجر"
       },
       en: {
-        cart: "Cart", cartTitle: "Your Cart", badge: "⚡ Fast ordering — no account required",
+        cart: "Cart", cartTitle: "Your Cart", badge: "⚡ Live synced menu & prices",
         heroTitle: "Fresh Belgian waffles, freska & crepes delivered fast",
-        heroDesc: "Pick your size and favorite toppings, calculate totals live, and send your order instantly.",
+        heroDesc: "Pick your size and favorite toppings, calculate totals live, and send your order directly on WhatsApp.",
         search: "Search waffles, freska, crepes...", customize: "Customize & Add",
         chooseSize: "Select Size", chooseAddons: "Select Add-ons", addToCart: "Add to Cart",
-        couponInfo: "🎁 Promo code: WELCOME10", apply: "Apply", fulfillment: "Fulfillment",
+        apply: "Apply", fulfillment: "Fulfillment",
         delivery: "Home Delivery", pickup: "Store Pickup", payment: "Payment Method",
         cash: "Cash", card: "Card", wallet: "E-Wallet",
         custName: "Customer Name", custPhone: "Phone / WhatsApp", custAddress: "Delivery Address",
-        subtotal: "Subtotal", discount: "Discount", tax: "Tax (14%)", total: "Total",
-        submitOrder: "Place Order Now", sendWa: "Send Order on WhatsApp",
+        subtotal: "Subtotal", discount: "Discount", total: "Total",
+        submitOrder: "Save Order # for Tracking", sendWa: "Send Order on WhatsApp",
         emptyCart: "Your cart is empty — add your favorites",
         stPending: "Pending", stAccepted: "Accepted", stPrep: "Preparing", stReady: "Ready",
-        received: "Order saved! You can also forward it directly via WhatsApp."
+        received: "Order # saved! Send it directly to the shop via WhatsApp.",
+        openSlugBtn: "Open Shop"
       }
     };
 
-    // Detect optional ?shop=slug from URL
-    const urlSlug = new URLSearchParams(location.search).get("shop");
-    if (urlSlug) document.getElementById("shopSlugLabel").textContent = `wafora.wasmer.app/${urlSlug}`;
+    const $ = id => document.getElementById(id);
 
+    // Resolve slug from ?shop=<slug>, #<slug>, or /<slug>
+    function resolveShopSlug() {
+      const params = new URLSearchParams(location.search);
+      const q = (params.get("shop") || params.get("s") || "").trim().toLowerCase();
+      if (q) return q;
+      const hash = (location.hash || "").replace(/^#\/?/, "").trim().toLowerCase();
+      if (hash && hash !== "top" && /^[a-z0-9\-]{3,40}$/.test(hash)) return hash;
+      const segs = location.pathname.split("/").filter(Boolean);
+      const last = (segs[segs.length - 1] || "").toLowerCase();
+      if (last && last !== "index.html" && /^[a-z0-9\-]{3,40}$/.test(last)) return last;
+      return "";
+    }
+
+    function catEmoji(cat, imageKey) {
+      if (imageKey === "freska" || cat === "FRESKA") return "🍯";
+      if (imageKey === "crepe" || cat === "CREPES") return "🥞";
+      if (cat === "DESSERTS") return "🍦";
+      if (cat === "DRINKS") return "🧋";
+      if (cat === "EXTRAS") return "🍫";
+      return "🧇";
+    }
+
+    // Parse Firestore REST API typed value
+    function fsVal(v) {
+      if (!v) return null;
+      if ("stringValue" in v) return v.stringValue;
+      if ("doubleValue" in v) return Number(v.doubleValue);
+      if ("integerValue" in v) return Number(v.integerValue);
+      if ("booleanValue" in v) return Boolean(v.booleanValue);
+      if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsVal);
+      return null;
+    }
+
+    function fsObj(doc) {
+      const out = { _id: (doc.name || "").split("/").pop() };
+      const fields = doc.fields || {};
+      Object.keys(fields).forEach(k => { out[k] = fsVal(fields[k]); });
+      return out;
+    }
+
+    function parsePipeOption(raw, isSize) {
+      const parts = String(raw || "").split("|");
+      const ar = parts[0] || (isSize ? "عادي" : "إضافة");
+      const en = parts[1] || (isSize ? "Regular" : "Extra");
+      const price = Number(parts[2] || 0);
+      return isSize ? { ar, en, extra: price } : { ar, en, p: price };
+    }
+
+    function normalizeWhatsapp(raw) {
+      let digits = String(raw || "").replace(/\D+/g, "");
+      if (!digits) return DEFAULT_SHOP_CONFIG.whatsappNumber;
+      if (digits.startsWith("01") && digits.length === 11) digits = "2" + digits;
+      return digits;
+    }
+
+    let currentSlug = resolveShopSlug();
+    let shopConfig = { ...DEFAULT_SHOP_CONFIG, coupons: { ...DEFAULT_SHOP_CONFIG.coupons } };
+    let products = [...FALLBACK_PRODUCTS];
     let lang = "ar";
     let activeCat = "ALL";
-    let cart = JSON.parse(localStorage.getItem("wafora_cart") || "[]");
     let discountPct = 0;
     let activeProd = null;
     let activeSizeIdx = 0;
     let activeQty = 1;
+    let isLive = false;
 
-    const $ = id => document.getElementById(id);
-    const fmt = n => `${n.toFixed(2)} ${SHOP_CONFIG.currency}`;
+    const cartKey = () => `wafora_cart_${currentSlug || "default"}`;
+    let cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
+    const fmt = n => `${Number(n || 0).toFixed(2)} ${shopConfig.currency || "EGP"}`;
+
+    function setSyncState(mode, msgAr, msgEn) {
+      const dot = $("syncDot");
+      dot.className = "dot" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
+      $("syncText").textContent = lang === "ar" ? msgAr : msgEn;
+    }
+
+    function showNotice(titleAr, titleEn, descAr, descEn, hideMenu = true) {
+      $("noticeBox").classList.add("show");
+      $("noticeTitle").textContent = lang === "ar" ? titleAr : titleEn;
+      $("noticeDesc").textContent = lang === "ar" ? descAr : descEn;
+      $("heroSection").style.display = hideMenu ? "none" : "grid";
+      $("toolbarSection").style.display = hideMenu ? "none" : "flex";
+      $("productGrid").style.display = hideMenu ? "none" : "grid";
+    }
+
+    function hideNotice() {
+      $("noticeBox").classList.remove("show");
+      $("heroSection").style.display = "grid";
+      $("toolbarSection").style.display = "flex";
+      $("productGrid").style.display = "grid";
+    }
+
+    async function loadLiveShop() {
+      if (!currentSlug) {
+        isLive = false;
+        hideNotice();
+        setSyncState("demo", "أدخل رابط المتجر أو افتحه من التطبيق لمزامنة الأسعار المباشرة", "Enter a shop slug or open from the app for live prices");
+        applyShopHeader();
+        renderProducts();
+        return;
+      }
+
+      $("slugInput").value = currentSlug;
+      $("shopSlugLabel").textContent = `wafora.wasmer.app/?shop=${currentSlug}`;
+      setSyncState("loading", "جاري تحديث الأسعار من السحابة...", "Syncing live prices...");
+
+      try {
+        const linkRes = await fetch(`${FIRESTORE_BASE}/short_links/${encodeURIComponent(currentSlug)}?t=${Date.now()}`);
+        if (linkRes.status === 404 || linkRes.status === 403) {
+          showNotice(
+            "الرابط غير نشط أو غير موجود",
+            "Shop Link Not Found or Inactive",
+            `تأكد من صحة الرابط (${currentSlug}) أو أن صاحب المتجر فعّل الرابط ونشر التحديثات من التطبيق.`,
+            `Verify slug (${currentSlug}) is active and synced from the WAFORA app.`
+          );
+          setSyncState("err", "الرابط غير نشط", "Link inactive");
+          return;
+        }
+        if (!linkRes.ok) throw new Error(`HTTP ${linkRes.status}`);
+
+        const linkData = fsObj(await linkRes.json());
+        if (!linkData.active || !linkData.shopId) {
+          showNotice(
+            "هذا الرابط موقوف حالياً",
+            "This Shop Link Is Paused",
+            "تم إيقاف هذا الرابط مؤقتاً من لوحة التحكم.",
+            "This link has been temporarily disabled."
+          );
+          setSyncState("err", "الرابط موقوف", "Link paused");
+          return;
+        }
+
+        const shopId = linkData.shopId;
+        const sfRes = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}?t=${Date.now()}`);
+        if (sfRes.status === 403 || sfRes.status === 404) {
+          showNotice(
+            "المتجر غير متاح مؤقتاً",
+            "Storefront Temporarily Unavailable",
+            "قد يكون اشتراك المتجر منتهياً أو قيد التجديد.",
+            "The shop subscription may be expired or suspended."
+          );
+          setSyncState("err", "المتجر غير متاح", "Store unavailable");
+          return;
+        }
+        if (!sfRes.ok) throw new Error(`SF HTTP ${sfRes.status}`);
+
+        const sf = fsObj(await sfRes.json());
+        if (!sf.active) {
+          showNotice(
+            "المتجر مغلق مؤقتاً",
+            "Store Temporarily Closed",
+            "المتجر غير متاح لاستقبال الطلبات حالياً.",
+            "This store is currently paused."
+          );
+          setSyncState("err", "المتجر مغلق", "Store closed");
+          return;
+        }
+
+        shopConfig = {
+          nameAr: sf.nameAr || sf.nameEn || "WAFORA",
+          nameEn: sf.nameEn || sf.nameAr || "WAFORA",
+          whatsappNumber: normalizeWhatsapp(sf.whatsapp),
+          workingHours: sf.workingHours || "10:00 AM - 12:00 AM",
+          address: sf.address || "",
+          currency: sf.currency || "EGP",
+          taxRate: (Number(sf.taxRatePercent ?? 14) / 100),
+          coupons: {}
+        };
+
+        // Load public menu items (live prices!)
+        const menuRes = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/menu?pageSize=200&t=${Date.now()}`);
+        if (menuRes.ok) {
+          const menuJson = await menuRes.json();
+          const docs = (menuJson.documents || []).map(fsObj).filter(p => p.available !== false);
+          if (docs.length > 0) {
+            products = docs.map(p => {
+              const rawSizes = Array.isArray(p.sizesJson) && p.sizesJson.length
+                ? p.sizesJson.map(s => parsePipeOption(s, true))
+                : [{ ar: "عادي", en: "Regular", extra: 0 }, { ar: "كبير", en: "Large", extra: 25 }];
+              const rawAddons = Array.isArray(p.addonsJson)
+                ? p.addonsJson.map(a => parsePipeOption(a, false))
+                : [];
+              return {
+                id: p._id,
+                cat: p.category || "WAFFLES",
+                imageKey: p.imageKey || "waffle",
+                price: Number(p.basePrice || 0),
+                nameAr: p.nameAr || p.nameEn || "صنف",
+                nameEn: p.nameEn || p.nameAr || "Item",
+                descAr: p.descriptionAr || "",
+                descEn: p.descriptionEn || p.descriptionAr || "",
+                sizes: rawSizes,
+                addons: rawAddons
+              };
+            });
+          } else {
+            products = [];
+          }
+        }
+
+        // Load live public coupons
+        const cpnRes = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/public_coupons?pageSize=50&t=${Date.now()}`);
+        if (cpnRes.ok) {
+          const cpnJson = await cpnRes.json();
+          (cpnJson.documents || []).map(fsObj).filter(c => c.active !== false).forEach(c => {
+            if (c.code) {
+              shopConfig.coupons[String(c.code).toUpperCase()] = {
+                percentOff: Number(c.percentOff || 0),
+                minOrder: Number(c.minOrder || 0)
+              };
+            }
+          });
+        }
+
+        isLive = true;
+        hideNotice();
+        const nowStr = new Date().toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "2-digit", minute: "2-digit" });
+        setSyncState("live", `متصل مباشرة • آخر تحديث ${nowStr}`, `Live synced • ${nowStr}`);
+        applyShopHeader();
+        renderCats();
+        renderProducts();
+        renderCart();
+      } catch (err) {
+        console.warn("WAFORA live sync error:", err);
+        setSyncState("err", "تعذر التحديث المباشر — اضغط ↻ للمحاولة", "Live sync failed — tap ↻ to retry");
+      }
+    }
+
+    function applyShopHeader() {
+      const title = lang === "ar" ? shopConfig.nameAr : shopConfig.nameEn;
+      document.title = `${title} — WAFORA`;
+      $("brandTitle").textContent = title;
+      $("heroBrandSub").textContent = title;
+      $("hoursLabel").textContent = `🕒 ${shopConfig.workingHours}`;
+      if (shopConfig.address) {
+        $("addressLabel").style.display = "inline-block";
+        $("addressLabel").textContent = `📍 ${shopConfig.address}`;
+      } else {
+        $("addressLabel").style.display = "none";
+      }
+      const cpnCodes = Object.keys(shopConfig.coupons || {});
+      if (cpnCodes.length) {
+        $("couponBanner").style.display = "inline-block";
+        $("couponBanner").textContent = (lang === "ar" ? "🎁 كود خصم: " : "🎁 Promo: ") + cpnCodes[0];
+        $("couponInput").placeholder = (lang === "ar" ? "كود الخصم: " : "Promo: ") + cpnCodes[0];
+      } else {
+        $("couponBanner").style.display = "none";
+      }
+      $("taxLabel").textContent = `${lang === "ar" ? "الضريبة" : "Tax"} (${Math.round((shopConfig.taxRate || 0) * 100)}%)`;
+    }
 
     function applyLang() {
       const t = I18N[lang];
@@ -600,6 +849,7 @@
         const key = el.getAttribute("data-i18n");
         if (t[key]) el.textContent = t[key];
       });
+      applyShopHeader();
       renderCats();
       renderProducts();
       renderCart();
@@ -622,23 +872,30 @@
       const q = $("searchInput").value.trim().toLowerCase();
       const grid = $("productGrid");
       grid.innerHTML = "";
-      PRODUCTS.filter(p =>
+      const filtered = products.filter(p =>
         (activeCat === "ALL" || p.cat === activeCat) &&
         (!q || p.nameAr.toLowerCase().includes(q) || p.nameEn.toLowerCase().includes(q))
-      ).forEach(p => {
+      );
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 12px;">${
+          lang === "ar"
+            ? "لا توجد أصناف منشورة بعد — افتح التطبيق واضغط «مزامنة الأسعار للموقع» في الإعدادات."
+            : "No published menu items yet — tap «Sync Prices to Web» inside the app Settings."
+        }</div>`;
+        return;
+      }
+      filtered.forEach(p => {
         const card = document.createElement("article");
         card.className = "card";
         card.innerHTML = `
           <div class="card-art">
-            <span class="card-emoji">${p.emoji}</span>
-            <span class="price-tag">${p.price} ${SHOP_CONFIG.currency}</span>
+            <span class="card-emoji">${catEmoji(p.cat, p.imageKey)}</span>
+            <span class="price-tag">${p.price.toFixed(0)} ${shopConfig.currency}</span>
           </div>
           <div class="card-body">
             <div class="card-title">${lang === "ar" ? p.nameAr : p.nameEn}</div>
             <div class="card-desc">${lang === "ar" ? p.descAr : p.descEn}</div>
-            <div class="card-footer">
-              <button class="add-btn" type="button">${I18N[lang].customize}</button>
-            </div>
+            <button class="add-btn" type="button">${I18N[lang].customize}</button>
           </div>`;
         card.querySelector(".add-btn").onclick = () => openModal(p);
         grid.appendChild(card);
@@ -656,15 +913,16 @@
             <input type="radio" name="msize" value="${i}" ${i === 0 ? "checked" : ""}/>
             ${lang === "ar" ? s.ar : s.en}
           </span>
-          <strong style="color:var(--green);">+${s.extra} ${SHOP_CONFIG.currency}</strong>
+          <strong style="color:var(--green);">+${s.extra} ${shopConfig.currency}</strong>
         </label>`).join("");
+      $("modalAddonsWrap").style.display = p.addons.length ? "block" : "none";
       $("modalAddons").innerHTML = p.addons.map((a, i) => `
         <label class="opt-row">
           <span style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" class="maddon" value="${i}"/>
             ${lang === "ar" ? a.ar : a.en}
           </span>
-          <strong style="color:var(--orange);">+${a.p} ${SHOP_CONFIG.currency}</strong>
+          <strong style="color:var(--orange);">+${a.p} ${shopConfig.currency}</strong>
         </label>`).join("");
       $("modalSizes").querySelectorAll("input").forEach(el => el.onchange = () => { activeSizeIdx = +el.value; updateModalBtn(); });
       $("modalAddons").querySelectorAll("input").forEach(el => el.onchange = updateModalBtn);
@@ -677,7 +935,7 @@
     }
 
     function updateModalBtn() {
-      const size = activeProd.sizes[activeSizeIdx];
+      const size = activeProd.sizes[activeSizeIdx] || { extra: 0 };
       const addons = getSelectedAddons();
       const unit = activeProd.price + size.extra + addons.reduce((s, a) => s + a.p, 0);
       $("confirmAddBtn").textContent = `${I18N[lang].addToCart} • ${fmt(unit * activeQty)}`;
@@ -688,7 +946,7 @@
     $("closeModalBtn").onclick = () => $("productModal").classList.remove("open");
 
     $("confirmAddBtn").onclick = () => {
-      const size = activeProd.sizes[activeSizeIdx];
+      const size = activeProd.sizes[activeSizeIdx] || { ar: "عادي", en: "Regular", extra: 0 };
       const addons = getSelectedAddons();
       const unit = activeProd.price + size.extra + addons.reduce((s, a) => s + a.p, 0);
       cart.push({
@@ -697,7 +955,7 @@
         sizeAr: size.ar, sizeEn: size.en,
         addons, qty: activeQty, unit
       });
-      localStorage.setItem("wafora_cart", JSON.stringify(cart));
+      localStorage.setItem(cartKey(), JSON.stringify(cart));
       $("productModal").classList.remove("open");
       renderCart();
       $("cartDrawer").classList.add("open");
@@ -706,7 +964,7 @@
     function calcTotals() {
       const sub = cart.reduce((s, it) => s + it.unit * it.qty, 0);
       const disc = sub * (discountPct / 100);
-      const tax = (sub - disc) * SHOP_CONFIG.taxRate;
+      const tax = (sub - disc) * (shopConfig.taxRate || 0);
       return { sub, disc, tax, total: sub - disc + tax };
     }
 
@@ -736,7 +994,7 @@
 
     window.removeCartItem = idx => {
       cart.splice(idx, 1);
-      localStorage.setItem("wafora_cart", JSON.stringify(cart));
+      localStorage.setItem(cartKey(), JSON.stringify(cart));
       renderCart();
     };
 
@@ -745,14 +1003,21 @@
       const lines = cart.map(it =>
         `• ${it.qty}x ${it.nameAr} (${it.sizeAr})` + (it.addons.length ? ` + ${it.addons.map(a => a.ar).join(", ")}` : "")
       ).join("\n");
-      return `طلب جديد WAFORA #${orderNo}\n${lines}\n---\nالاسم: ${$("custName").value || "-"}\nالهاتف: ${$("custPhone").value || "-"}\nالاستلام: ${$("fulfillmentSel").value}\nالعنوان: ${$("custAddress").value || "-"}\nالدفع: ${$("paymentSel").value}\nالإجمالي: ${fmt(total)}`;
+      return `طلب جديد ${shopConfig.nameAr} #${orderNo}\n${lines}\n---\nالاسم: ${$("custName").value || "-"}\nالهاتف: ${$("custPhone").value || "-"}\nالاستلام: ${$("fulfillmentSel").value}\nالعنوان: ${$("custAddress").value || "-"}\nالدفع: ${$("paymentSel").value}\nالإجمالي: ${fmt(total)}`;
     }
 
     $("applyCouponBtn").onclick = () => {
       const code = $("couponInput").value.trim().toUpperCase();
-      discountPct = SHOP_CONFIG.coupons[code] || 0;
-      renderCart();
-      if (!discountPct) alert(lang === "ar" ? "كود الخصم غير صالح" : "Invalid promo code");
+      const entry = shopConfig.coupons[code];
+      const { sub } = calcTotals();
+      if (entry && sub >= (entry.minOrder || 0)) {
+        discountPct = Number(entry.percentOff || 0);
+        renderCart();
+      } else {
+        discountPct = 0;
+        renderCart();
+        alert(lang === "ar" ? "كود الخصم غير صالح أو أقل من الحد الأدنى" : "Invalid promo code or below minimum order");
+      }
     };
 
     $("fulfillmentSel").onchange = () => {
@@ -771,14 +1036,26 @@
       $("orderTracker").classList.add("show");
       $("cartDrawer").classList.remove("open");
       if (openWhatsapp) {
-        window.open(`https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+        window.open(`https://wa.me/${normalizeWhatsapp(shopConfig.whatsappNumber)}?text=${encodeURIComponent(msg)}`, "_blank");
       }
       cart = []; discountPct = 0;
-      localStorage.removeItem("wafora_cart");
+      localStorage.removeItem(cartKey());
       renderCart();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    $("slugForm").onsubmit = e => {
+      e.preventDefault();
+      const s = $("slugInput").value.trim().toLowerCase().replace(/[^a-z0-9\-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (s.length < 3) return alert(lang === "ar" ? "أدخل معرف متجر صحيح (3 أحرف إنجليزية على الأقل)" : "Enter a valid slug (min 3 chars)");
+      currentSlug = s;
+      const newUrl = `${location.pathname}?shop=${encodeURIComponent(s)}`;
+      history.replaceState({}, "", newUrl);
+      cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
+      loadLiveShop();
+    };
+
+    $("refreshBtn").onclick = loadLiveShop;
     $("submitOrderBtn").onclick = () => finalizeOrder(false);
     $("whatsappBtn").onclick = () => finalizeOrder(true);
     $("openCartBtn").onclick = () => $("cartDrawer").classList.add("open");
@@ -792,6 +1069,11 @@
     };
 
     applyLang();
+    loadLiveShop();
+    // Auto-refresh live prices every 30 seconds while tab is open
+    setInterval(() => {
+      if (currentSlug && !document.hidden) loadLiveShop();
+    }, 30000);
   </script>
 </body>
 </html>
