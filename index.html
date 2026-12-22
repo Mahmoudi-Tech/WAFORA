@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <style>
     :root {
       --bg: #0B1220;
@@ -40,6 +42,30 @@
       --green: #00A854;
       --shadow: 0 12px 30px rgba(11, 18, 32, 0.08);
     }
+
+    .gps-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .gps-btn {
+      flex: 1; min-width: 120px; min-height: 44px; padding: 8px 10px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-elev); color: var(--text);
+      font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .gps-btn:hover { border-color: var(--green); }
+    .gps-btn.active { border-color: var(--green); color: var(--green); background: rgba(0, 230, 118, 0.1); }
+    .gps-map-box {
+      width: 100%; height: 220px; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--bg-abyss); display: none;
+    }
+    .gps-map-box.open { display: block; }
+    .gps-status-pill {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(0, 230, 118, 0.12); color: var(--green);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+    .gps-status-pill.show { display: flex; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -462,6 +488,38 @@
     .rcp-btn.primary { background: #0B1220; color: #00E676; border-color: #0B1220; }
     .rcp-btn.wa { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
 
+    /* Delivery area autocomplete (Zagazig) */
+    .area-autocomplete { position: relative; width: 100%; }
+    .area-dropdown {
+      display: none; position: absolute; top: calc(100% + 4px); inset-inline: 0;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      max-height: 220px; overflow-y: auto; z-index: 95;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+    .area-dropdown.open { display: block; }
+    .area-option {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border);
+      background: transparent; color: var(--text); font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; text-align: start; font-family: inherit;
+    }
+    .area-option:last-child { border-bottom: 0; }
+    .area-option:hover, .area-option:focus { background: rgba(0, 230, 118, 0.12); outline: none; }
+    .area-option small {
+      color: var(--green); font-family: "JetBrains Mono", monospace;
+      font-weight: 800; white-space: nowrap; font-size: 0.78rem;
+    }
+    .area-fee-badge {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-top: 4px; padding: 7px 11px; border-radius: 10px;
+      background: rgba(0, 230, 118, 0.12); border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--green); font-size: 0.8rem; font-weight: 800;
+    }
+    .area-fee-clear {
+      border: 0; background: transparent; color: var(--orange);
+      font-weight: 800; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;
+    }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
@@ -722,6 +780,26 @@
         <label data-i18n="custPhone">رقم الهاتف / واتساب</label>
         <input id="custPhone" type="tel" maxlength="30" placeholder="01000000000" />
       </div>
+      <div class="field" id="areaWrap">
+        <label data-i18n="custArea">منطقة التوصيل (الزقازيق)</label>
+        <div class="area-autocomplete">
+          <input id="custArea" type="text" autocomplete="off" maxlength="100" placeholder="اكتب اسم المنطقة (مثال: القومية، كفر الإشارة، شارع المحافظة)" />
+          <div class="area-dropdown" id="areaDropdown"></div>
+        </div>
+        <div class="area-fee-badge" id="areaFeeBadge" style="display:none;"></div>
+      </div>
+      <div class="field" id="gpsWrap">
+        <label data-i18n="custGps">موقع التوصيل على الخريطة (GPS — لوصول المندوب أسرع)</label>
+        <div class="gps-row">
+          <button type="button" class="gps-btn" id="myGpsBtn">📍 <span>تحديد موقعي GPS</span></button>
+          <button type="button" class="gps-btn" id="toggleMapBtn">🗺️ <span>اختر على الخريطة</span></button>
+        </div>
+        <div class="gps-status-pill" id="gpsStatusPill">
+          <span id="gpsStatusText"></span>
+          <button type="button" class="area-fee-clear" id="clearGpsBtn">حذف</button>
+        </div>
+        <div class="gps-map-box" id="gpsMapBox"></div>
+      </div>
       <div class="field" id="addressWrap">
         <label data-i18n="custAddress">عنوان التوصيل</label>
         <input id="custAddress" type="text" maxlength="250" placeholder="الشارع، رقم العمارة، الشقة" />
@@ -734,7 +812,8 @@
       <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
         <div class="summary-row"><span data-i18n="subtotal">المجموع الفرعي</span><span id="sumSub">0.00 EGP</span></div>
         <div class="summary-row" id="discountRow" style="display:none;color:var(--green);"><span data-i18n="discount">الخصم</span><span id="sumDisc">-0.00 EGP</span></div>
-        <div class="summary-row"><span id="taxLabel">الضريبة (14%)</span><span id="sumTax">0.00 EGP</span></div>
+        <div class="summary-row" id="deliveryRow" style="display:none;"><span id="deliveryLabel" data-i18n="deliveryFee">رسوم التوصيل</span><span id="sumDelivery">0.00 EGP</span></div>
+        <div class="summary-row" id="taxRow"><span id="taxLabel">الضريبة (14%)</span><span id="sumTax">0.00 EGP</span></div>
         <div class="summary-row total"><span data-i18n="total">الإجمالي</span><span id="sumTotal" style="color:var(--green);">0.00 EGP</span></div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
           <button class="order-btn" id="submitOrderBtn" type="button" data-i18n="submitOrder">إرسال الطلب الآن للمتجر وإصدار الوصل</button>
@@ -760,7 +839,8 @@
      * ================================================================
      */
     const FIREBASE_PROJECT_ID = "gen-lang-client-0446424530";
-    const FIREBASE_API_KEY = "AIzaSyDIoNxG-GyWY1nLsVDBH03NMGRP0Whril8";
+    // Loaded optionally from an untracked config.js (never commit API keys to GitHub)
+    const FIREBASE_API_KEY = (typeof window !== "undefined" && window.WAFORA_FIREBASE_API_KEY) || "";
     const FIRESTORE_DB_ID = "ai-studio-android-mahmoudi-04ae5def-75e3-4a38-84a4-bbc512f068ef";
     const DOCS_PREFIX = `projects/${FIREBASE_PROJECT_ID}/databases/${FIRESTORE_DB_ID}/documents`;
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/${DOCS_PREFIX}`;
@@ -813,7 +893,9 @@
         apply: "تطبيق", fulfillment: "طريقة الاستلام",
         delivery: "توصيل للمنزل", pickup: "استلام من الفرع", payment: "طريقة الدفع",
         cash: "كاش عند الاستلام", card: "بطاقة بنكية", wallet: "محفظة إلكترونية (فودافون كاش / إنستا باي)",
-        custName: "اسم العميل", custPhone: "رقم الهاتف / واتساب", custAddress: "عنوان التوصيل",
+        custName: "اسم العميل", custPhone: "رقم الهاتف / واتساب", custArea: "منطقة التوصيل (الزقازيق)", custGps: "موقع التوصيل على الخريطة (GPS — لوصول المندوب أسرع)", custAddress: "عنوان التوصيل",
+        deliveryFee: "رسوم التوصيل",
+        areaPlaceholder: "اكتب اسم المنطقة (مثال: القومية، كفر الإشارة، شارع المحافظة)",
         custNotes: "ملاحظات للطلب (اختياري)",
         subtotal: "المجموع الفرعي", discount: "الخصم", total: "الإجمالي",
         submitOrder: "إرسال الطلب الآن للمتجر وإصدار الوصل", sendWa: "إرسال للمتجر + فتح واتساب",
@@ -841,7 +923,9 @@
         apply: "Apply", fulfillment: "Fulfillment",
         delivery: "Home Delivery", pickup: "Store Pickup", payment: "Payment Method",
         cash: "Cash", card: "Card", wallet: "E-Wallet (Vodafone Cash / InstaPay)",
-        custName: "Customer Name", custPhone: "Phone / WhatsApp", custAddress: "Delivery Address",
+        custName: "Customer Name", custPhone: "Phone / WhatsApp", custArea: "Delivery Area (Zagazig)", custGps: "Delivery Pin on Map (GPS — faster rider arrival)", custAddress: "Delivery Address",
+        deliveryFee: "Delivery Fee",
+        areaPlaceholder: "Type area name (e.g. Al Qawmia, Kafr Al Eshara, Governorate St)",
         custNotes: "Order Notes (optional)",
         subtotal: "Subtotal", discount: "Discount", total: "Total",
         submitOrder: "Submit Order Live & Get QR Receipt", sendWa: "Send Live + Open WhatsApp",
@@ -1029,6 +1113,348 @@
 
     let currentSlug = resolveShopSlug();
     let shopConfig = { ...DEFAULT_SHOP_CONFIG, coupons: {} };
+    let selectedDeliveryArea = null;
+
+    const ZAGAZIG_AREAS = [
+      // قلب المدينة ووسط الزقازيق
+      { ar: "القومية", en: "Al Qawmia", fee: 20 },
+      { ar: "شارع المحافظة", en: "Governorate St (El Mohafza)", fee: 20 },
+      { ar: "كفر الإشارة", en: "Kafr Al Eshara", fee: 20 },
+      { ar: "الإشارة", en: "Al Eshara", fee: 20 },
+      { ar: "شارع الجلاء", en: "El Galaa St", fee: 20 },
+      { ar: "شارع فاروق", en: "Farouk St", fee: 20 },
+      { ar: "شارع سعد زغلول", en: "Saad Zaghloul St", fee: 20 },
+      { ar: "شارع بورسعيد", en: "Port Said St", fee: 20 },
+      { ar: "شارع التحرير", en: "Tahrir St", fee: 20 },
+      { ar: "ميدان التحرير", en: "Tahrir Square", fee: 20 },
+      { ar: "ميدان عرابي", en: "Orabi Square", fee: 20 },
+      { ar: "شارع أحمد عرابي", en: "Ahmed Orabi St", fee: 20 },
+      { ar: "شارع عمر أفندي", en: "Omar Effendi St", fee: 20 },
+      { ar: "شارع البوستة", en: "El Bosta St", fee: 20 },
+      { ar: "الصاغة", en: "El Sagha", fee: 20 },
+      { ar: "ميدان الصاغة", en: "El Sagha Square", fee: 20 },
+      { ar: "المحطة", en: "Train Station", fee: 20 },
+      { ar: "شارع طلعت حرب", en: "Talaat Harb St", fee: 20 },
+      { ar: "شارع النحاس", en: "El Nahas St", fee: 20 },
+      { ar: "شارع عبد السلام عارف", en: "Abd El Salam Aref St", fee: 20 },
+      { ar: "شارع جمال عبد الناصر", en: "Gamal Abd El Nasser St", fee: 20 },
+      { ar: "شارع اللواء عبد العزيز علي", en: "Abdel Aziz Ali St", fee: 20 },
+      { ar: "شارع الجندول", en: "El Gondol St", fee: 20 },
+      { ar: "كوبري سوارس", en: "Swaris Bridge", fee: 20 },
+      { ar: "كوبري الصاغة", en: "El Sagha Bridge", fee: 20 },
+      { ar: "كوبري الشوبك", en: "El Shobak Bridge", fee: 22 },
+      { ar: "ديوان المحافظة", en: "Governorate HQ", fee: 20 },
+      { ar: "مجمع المحاكم", en: "Courts Complex", fee: 20 },
+      { ar: "مديرية الأمن", en: "Security Directorate", fee: 20 },
+      { ar: "قصر الثقافة", en: "Culture Palace", fee: 20 },
+      { ar: "قسم أول الزقازيق", en: "First Police District", fee: 20 },
+      { ar: "قسم ثان الزقازيق", en: "Second Police District", fee: 20 },
+
+      // الأحياء والمناطق السكنية الرئيسية
+      { ar: "الفلل", en: "El Felal", fee: 20 },
+      { ar: "المنتزه", en: "El Montazah", fee: 20 },
+      { ar: "ميدان المنتزه", en: "El Montazah Square", fee: 20 },
+      { ar: "طلبة عويضة", en: "Tolba Oweida", fee: 20 },
+      { ar: "الغشام", en: "El Ghasham", fee: 22 },
+      { ar: "الجامعة", en: "Zagazig University", fee: 22 },
+      { ar: "مستشفى الجامعة", en: "University Hospital", fee: 22 },
+      { ar: "المدينة الجامعية", en: "University Dorms", fee: 22 },
+      { ar: "كلية الطب", en: "Faculty of Medicine", fee: 22 },
+      { ar: "كلية الهندسة", en: "Faculty of Engineering", fee: 22 },
+      { ar: "كلية التجارة", en: "Faculty of Commerce", fee: 22 },
+      { ar: "الزراعة", en: "El Zeraa", fee: 22 },
+      { ar: "ميدان الزراعة", en: "El Zeraa Square", fee: 22 },
+      { ar: "مساكن الزراعة", en: "El Zeraa Housing", fee: 22 },
+      { ar: "حي الزهور", en: "Al Zohour District", fee: 25 },
+      { ar: "الزهور", en: "Al Zohour", fee: 25 },
+      { ar: "حي السلام", en: "Al Salam District", fee: 25 },
+      { ar: "السلام", en: "Al Salam", fee: 25 },
+      { ar: "حي مبارك", en: "Mubarak District", fee: 25 },
+      { ar: "حي أول الزقازيق", en: "First District", fee: 20 },
+      { ar: "حي ثان الزقازيق", en: "Second District", fee: 20 },
+      { ar: "حسن صالح", en: "Hassan Saleh", fee: 22 },
+      { ar: "الحسينية", en: "El Husseiniya", fee: 22 },
+      { ar: "مساكن أبو عميرة", en: "Abu Omira Housing", fee: 25 },
+      { ar: "المساكن الشعبية", en: "Popular Housing", fee: 25 },
+      { ar: "المساكن الاقتصادية", en: "Economic Housing", fee: 25 },
+      { ar: "النحال", en: "El Nahal", fee: 22 },
+      { ar: "الصيادين", en: "El Sayadeen", fee: 25 },
+      { ar: "التجنيد", en: "El Tagneed", fee: 25 },
+      { ar: "القصر", en: "El Qasr", fee: 25 },
+      { ar: "المعهد الديني", en: "Al Azhar Institute", fee: 22 },
+      { ar: "الاستاد الرياضي", en: "Zagazig Stadium", fee: 25 },
+      { ar: "نادي الشرقية", en: "Sharkia Sporting Club", fee: 20 },
+      { ar: "النادي الاجتماعي", en: "Social Club", fee: 20 },
+      { ar: "نادي أحمد عرابي", en: "Orabi Club", fee: 22 },
+      { ar: "كارفور الزقازيق", en: "Carrefour Zagazig", fee: 25 },
+      { ar: "مستشفى الأحرار", en: "El Ahrar Hospital", fee: 25 },
+      { ar: "مستشفى المبرة", en: "El Mabarra Hospital", fee: 22 },
+      { ar: "مستشفى التيسير", en: "El Tayseer Hospital", fee: 22 },
+      { ar: "مستشفى الزقازيق العام", en: "Zagazig General Hospital", fee: 22 },
+
+      // الكفور والعزب داخل المدينة وحولها
+      { ar: "كفر محمد حسين", en: "Kafr Mohamed Hussein", fee: 25 },
+      { ar: "كفر عبد العزيز", en: "Kafr Abdel Aziz", fee: 22 },
+      { ar: "كفر الحصر", en: "Kafr El Hasr", fee: 25 },
+      { ar: "كفر الزند", en: "Kafr El Zind", fee: 25 },
+      { ar: "كفر الحمام", en: "Kafr El Hamam", fee: 25 },
+      { ar: "كفر النجار", en: "Kafr El Nagar", fee: 25 },
+      { ar: "كفر أباظة", en: "Kafr Abaza", fee: 25 },
+      { ar: "كفر محمد جاويش", en: "Kafr Mohamed Gawish", fee: 28 },
+      { ar: "كفر أيوب", en: "Kafr Ayoub", fee: 30 },
+      { ar: "كفر الشافعي", en: "Kafr El Shafei", fee: 25 },
+      { ar: "كفر عطا الله", en: "Kafr Atallah", fee: 28 },
+      { ar: "كفر شلش", en: "Kafr Shalash", fee: 28 },
+      { ar: "كفر غنيم", en: "Kafr Ghoneim", fee: 28 },
+      { ar: "كفر النصر", en: "Kafr El Nasr", fee: 28 },
+      { ar: "كفر المحروق", en: "Kafr El Mahrouq", fee: 28 },
+      { ar: "كفر يوسف سلامة", en: "Kafr Youssef Salama", fee: 28 },
+      { ar: "كفر إبراهيم العايدي", en: "Kafr Ibrahim El Aydi", fee: 30 },
+      { ar: "عزبة الصعيدي", en: "Ezbet El Saeedi", fee: 25 },
+      { ar: "عزبة الحريري", en: "Ezbet El Hariri", fee: 25 },
+      { ar: "عزبة أبو حسين", en: "Ezbet Abu Hussein", fee: 25 },
+      { ar: "عزبة خليل", en: "Ezbet Khalil", fee: 25 },
+      { ar: "عزبة شحاتة", en: "Ezbet Shehata", fee: 25 },
+      { ar: "عزبة الباجوري", en: "Ezbet El Bagouri", fee: 25 },
+      { ar: "عزبة الديب", en: "Ezbet El Deeb", fee: 25 },
+      { ar: "عزبة العمدة", en: "Ezbet El Omda", fee: 28 },
+
+      // المواقف والطرق والمحاور
+      { ar: "موقف المنصورة", en: "Mansoura Station", fee: 25 },
+      { ar: "موقف العاشر", en: "10th of Ramadan Station", fee: 25 },
+      { ar: "موقف القاهرة", en: "Cairo Station", fee: 25 },
+      { ar: "موقف بلبيس", en: "Belbeis Station", fee: 25 },
+      { ar: "موقف أبو حماد", en: "Abu Hammad Station", fee: 25 },
+      { ar: "موقف منيا القمح", en: "Minya El Qamh Station", fee: 25 },
+      { ar: "موقف الزقازيق الجديد", en: "New Zagazig Station", fee: 25 },
+      { ar: "كوبري العصلوجي", en: "El Aslougi Bridge", fee: 28 },
+      { ar: "العصلوجي", en: "El Aslougi", fee: 28 },
+      { ar: "طريق الأحرار", en: "El Ahrar Road", fee: 25 },
+      { ar: "طريق شيبة", en: "Sheiba Road", fee: 25 },
+      { ar: "طريق بلبيس", en: "Belbeis Road", fee: 30 },
+      { ar: "طريق المنصورة", en: "Mansoura Road", fee: 28 },
+      { ar: "طريق ههيا", en: "Hihya Road", fee: 30 },
+      { ar: "طريق ميت غمر", en: "Mit Ghamr Road", fee: 30 },
+      { ar: "طريق القاهرة", en: "Cairo Road", fee: 30 },
+      { ar: "الطريق الدائري الزقازيق", en: "Zagazig Ring Road", fee: 28 },
+
+      // القرى والضواحي المحيطة بالزقازيق
+      { ar: "شوبك بسطة", en: "Shobak Basta", fee: 28 },
+      { ar: "الشوبك", en: "El Shobak", fee: 28 },
+      { ar: "شيبة النكارية", en: "Sheiba El Nakariya", fee: 25 },
+      { ar: "النكارية", en: "El Nakariya", fee: 25 },
+      { ar: "هرية رزنة", en: "Heryat Razna", fee: 30 },
+      { ar: "المسلمية", en: "El Mesalmeya", fee: 32 },
+      { ar: "الزنكلون", en: "El Zankalon", fee: 30 },
+      { ar: "شنبارة الميمونة", en: "Shanbara El Maymona", fee: 35 },
+      { ar: "بهنباي", en: "Bahnabay", fee: 32 },
+      { ar: "بني عباد", en: "Bani Ebad", fee: 32 },
+      { ar: "طهرة حميد", en: "Tahret Hemeed", fee: 32 },
+      { ar: "تل حوين", en: "Tell Haween", fee: 30 },
+      { ar: "العلاقمة", en: "El Alaqma", fee: 32 },
+      { ar: "السعادات", en: "El Saadat", fee: 30 },
+      { ar: "بردين", en: "Bardeen", fee: 35 },
+      { ar: "ميت أبو علي", en: "Mit Abu Ali", fee: 32 },
+      { ar: "ميت جابر", en: "Mit Gaber", fee: 35 },
+      { ar: "طاروط", en: "Tarout", fee: 30 },
+      { ar: "بنايوس", en: "Banayos", fee: 30 },
+      { ar: "قنتير", en: "Qanteer", fee: 35 },
+      { ar: "الصوة", en: "El Sowa", fee: 32 },
+      { ar: "أبو الأخضر", en: "Abu El Akhdar", fee: 32 },
+      { ar: "أنشاص البصل", en: "Inshas El Basal", fee: 35 },
+      { ar: "أم رماد", en: "Om Ramad", fee: 32 },
+      { ar: "كوم الأشراف", en: "Kom El Ashraf", fee: 32 },
+      { ar: "نوبة", en: "Noba", fee: 32 },
+      { ar: "مشتول القاضي", en: "Mashtoul El Qadi", fee: 35 },
+      { ar: "القنايات", en: "El Qanayat", fee: 30 },
+      { ar: "القصاصين", en: "El Qassaseen", fee: 32 }
+    ];
+
+    function normalizeAreaText(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
+    }
+
+    function activeDeliveryZones() {
+      if (shopConfig && Array.isArray(shopConfig.deliveryZones) && shopConfig.deliveryZones.length > 0) {
+        return shopConfig.deliveryZones;
+      }
+      return ZAGAZIG_AREAS;
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371.0;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(Math.max(0, Math.min(1, a))));
+    }
+
+    function computeDistanceFee(baseFee, perKmFee, km) {
+      const raw = Math.max(0, Number(baseFee) || 0) + Math.max(0, Number(km) || 0) * Math.max(0, Number(perKmFee) || 0);
+      return Math.max(0, Math.round(raw));
+    }
+
+    function hasValidCoords(lat, lng) {
+      const la = Number(lat), ln = Number(lng);
+      return Number.isFinite(la) && Number.isFinite(ln) && la >= -90 && la <= 90 && ln >= -180 && ln <= 180 && !(la === 0 && ln === 0);
+    }
+
+    let customerGpsPin = null; // { lat, lng, distKm }
+    let leafletMap = null;
+    let leafletMarker = null;
+    let leafletShopCircle = null;
+
+    function updateGpsStatusUI() {
+      const pill = $("gpsStatusPill");
+      const txt = $("gpsStatusText");
+      if (!pill || !txt) return;
+      const isDelivery = $("fulfillmentSel") && $("fulfillmentSel").value === "DELIVERY";
+      if (!isDelivery || !customerGpsPin || !hasValidCoords(customerGpsPin.lat, customerGpsPin.lng)) {
+        pill.classList.remove("show");
+        return;
+      }
+      const hasShopGps = hasValidCoords(shopConfig.shopLat, shopConfig.shopLng);
+      if (hasShopGps) {
+        const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
+        customerGpsPin.distKm = dKm;
+        txt.textContent = lang === "ar"
+          ? `GPS مفعّل (${dKm.toFixed(1)} كم عن المتجر)`
+          : `GPS pinned (${dKm.toFixed(1)} km from shop)`;
+      } else {
+        customerGpsPin.distKm = 0;
+        txt.textContent = lang === "ar"
+          ? "تم إرفاق موقع GPS للمندوب ✓"
+          : "GPS location attached ✓";
+      }
+      pill.classList.add("show");
+    }
+
+    function reverseGeocodeToAddress(lat, lng) {
+      const acceptLang = lang === "ar" ? "ar" : "en";
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=${acceptLang}`)
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.display_name && $("custAddress") && !$("custAddress").value.trim()) {
+            $("custAddress").value = String(d.display_name).split(",").slice(0, 4).join("، ").slice(0, 240);
+          }
+        })
+        .catch(() => {});
+    }
+
+    function setCustomerPin(lat, lng, shouldGeocode) {
+      if (!hasValidCoords(lat, lng)) return;
+      customerGpsPin = { lat: Number(lat), lng: Number(lng), distKm: 0 };
+      if (leafletMap && leafletMarker) {
+        leafletMarker.setLatLng([lat, lng]);
+        leafletMap.setView([lat, lng], Math.max(leafletMap.getZoom() || 15, 15));
+      }
+      updateGpsStatusUI();
+      renderCart();
+      if (shouldGeocode) reverseGeocodeToAddress(lat, lng);
+    }
+
+    function ensureLeafletMap() {
+      const box = $("gpsMapBox");
+      if (!box) return;
+      if (typeof window.L === "undefined") {
+        showToast(lang === "ar" ? "جاري تحميل الخريطة... حاول بعد لحظة" : "Loading map... try again in a moment");
+        return;
+      }
+      box.classList.add("open");
+      const startLat = customerGpsPin ? customerGpsPin.lat : (hasValidCoords(shopConfig.shopLat, shopConfig.shopLng) ? shopConfig.shopLat : 30.5877);
+      const startLng = customerGpsPin ? customerGpsPin.lng : (hasValidCoords(shopConfig.shopLat, shopConfig.shopLng) ? shopConfig.shopLng : 31.5020);
+      if (!leafletMap) {
+        leafletMap = window.L.map(box).setView([startLat, startLng], 15);
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+        leafletMarker = window.L.marker([startLat, startLng], { draggable: true }).addTo(leafletMap);
+        leafletMarker.on("dragend", () => {
+          const p = leafletMarker.getLatLng();
+          setCustomerPin(p.lat, p.lng, true);
+        });
+        leafletMap.on("click", e => {
+          setCustomerPin(e.latlng.lat, e.latlng.lng, true);
+        });
+      } else {
+        setTimeout(() => leafletMap.invalidateSize(), 120);
+      }
+      if (hasValidCoords(shopConfig.shopLat, shopConfig.shopLng)) {
+        if (leafletShopCircle) leafletMap.removeLayer(leafletShopCircle);
+        leafletShopCircle = window.L.circleMarker([shopConfig.shopLat, shopConfig.shopLng], {
+          radius: 8, color: "#FFC145", fillColor: "#FFC145", fillOpacity: 0.9
+        }).addTo(leafletMap).bindTooltip(lang === "ar" ? "المتجر" : "Shop");
+      }
+      setTimeout(() => leafletMap && leafletMap.invalidateSize(), 180);
+    }
+
+    function updateSelectedAreaBadge() {
+      const badge = $("areaFeeBadge");
+      if (!badge) return;
+      const isDelivery = $("fulfillmentSel").value === "DELIVERY";
+      if (!isDelivery || !selectedDeliveryArea) {
+        badge.style.display = "none";
+        badge.innerHTML = "";
+        return;
+      }
+      const areaName = lang === "ar" ? selectedDeliveryArea.ar : selectedDeliveryArea.en;
+      const cur = shopConfig.currency || "EGP";
+      badge.innerHTML = `<span>📍 ${esc(areaName)} — ${lang === "ar" ? "التوصيل" : "Delivery"}: ${Number(selectedDeliveryArea.fee).toFixed(2)} ${esc(cur)}</span><button type="button" class="area-fee-clear" id="clearAreaBtn">${lang === "ar" ? "تغيير" : "Change"}</button>`;
+      badge.style.display = "flex";
+      const clr = $("clearAreaBtn");
+      if (clr) {
+        clr.onclick = () => {
+          selectedDeliveryArea = null;
+          $("custArea").value = "";
+          updateSelectedAreaBadge();
+          renderCart();
+          $("custArea").focus();
+          renderAreaDropdown("");
+        };
+      }
+    }
+
+    function renderAreaDropdown(rawQuery) {
+      const dd = $("areaDropdown");
+      if (!dd) return;
+      const zones = activeDeliveryZones();
+      const q = normalizeAreaText(rawQuery);
+      const matches = !q
+        ? zones.slice(0, 14)
+        : zones.filter(a =>
+            normalizeAreaText(a.ar).includes(q) ||
+            normalizeAreaText(a.en).includes(q)
+          ).slice(0, 14);
+      if (!matches.length) {
+        dd.innerHTML = `<div style="padding:10px 12px;font-size:0.82rem;color:var(--muted);">${lang === "ar" ? "لا توجد منطقة مطابقة" : "No matching delivery area"}</div>`;
+        dd.classList.add("open");
+        return;
+      }
+      const cur = shopConfig.currency || "EGP";
+      dd.innerHTML = matches.map((a, idx) => {
+        const label = lang === "ar" ? a.ar : a.en;
+        return `<button type="button" class="area-option" data-idx="${idx}"><span>📍 ${esc(label)}</span><small>${Number(a.fee).toFixed(0)} ${esc(cur)}</small></button>`;
+      }).join("");
+      dd.querySelectorAll(".area-option").forEach(btn => {
+        btn.onmousedown = ev => {
+          ev.preventDefault();
+          const chosen = matches[Number(btn.getAttribute("data-idx"))];
+          if (!chosen) return;
+          selectedDeliveryArea = chosen;
+          $("custArea").value = lang === "ar" ? chosen.ar : chosen.en;
+          dd.classList.remove("open");
+          updateSelectedAreaBadge();
+          renderCart();
+        };
+      });
+      dd.classList.add("open");
+    }
     let activeBranches = [];
     let products = [];
     let isLoadingMenu = true;
@@ -1276,13 +1702,26 @@
         instaPay: (sf.instaPay || "").trim(),
         orangeCash: (sf.orangeCash || "").trim(),
         etisalatCash: (sf.etisalatCash || "").trim(),
-        walletNote: (sf.walletNote || "").trim()
+        walletNote: (sf.walletNote || "").trim(),
+        shopLat: Number(sf.shopLat || 0),
+        shopLng: Number(sf.shopLng || 0),
+        deliveryBaseFee: Number(sf.deliveryBaseFee || 0),
+        deliveryPerKmFee: Number(sf.deliveryPerKmFee || 0),
+        deliveryZones: Array.isArray(sf.deliveryZonesJson)
+          ? sf.deliveryZonesJson.map(raw => {
+              const parts = String(raw || "").split("|");
+              const nm = (parts[0] || "").trim();
+              const fee = Number(parts[1] || 0);
+              return nm && Number.isFinite(fee) && fee >= 0 ? { ar: nm, en: nm, fee } : null;
+            }).filter(Boolean)
+          : []
       };
       if (sf.shortSlug && !currentSlug) currentSlug = sf.shortSlug;
       isLive = true;
       hideNotice();
       applyShopHeader();
       renderWalletsUI();
+      updateGpsStatusUI();
       renderCart();
       refreshMiniQr();
       return true;
@@ -1420,6 +1859,7 @@
 
     async function initFirebaseRealtimeSdk() {
       if (fbSdk) return fbSdk;
+      if (!FIREBASE_API_KEY) return null;
       try {
         const [appMod, fsMod] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -1570,10 +2010,12 @@
             incrementShortLinkCounter(finalSlug, "visits");
           }
           restoreLastReceiptBanner();
-          // Attach real-time stream in background without ever blocking initial menu display
-          initFirebaseRealtimeSdk().then(sdk => {
-            if (sdk && shopConfig.shopId === shopId) attachShopRealtimeListeners(shopId, currentSlug);
-          }).catch(() => {});
+          // Attach real-time stream (or automatic 8s REST live sync when no API key is injected)
+          initFirebaseRealtimeSdk().then(() => {
+            if (shopConfig.shopId === shopId) attachShopRealtimeListeners(shopId, currentSlug);
+          }).catch(() => {
+            if (shopConfig.shopId === shopId) attachShopRealtimeListeners(shopId, currentSlug);
+          });
         }
       } catch (err) {
         console.warn("Direct shop load error:", err);
@@ -1763,7 +2205,9 @@
       } else {
         $("couponBanner").style.display = "none";
       }
-      $("taxLabel").textContent = `${lang === "ar" ? "الضريبة" : "Tax"} (${Math.round((shopConfig.taxRate || 0) * 100)}%)`;
+      const taxPct = Math.round((shopConfig.taxRate || 0) * 100);
+      $("taxLabel").textContent = `${lang === "ar" ? "الضريبة" : "Tax"} (${taxPct}%)`;
+      if ($("taxRow")) $("taxRow").style.display = taxPct > 0 ? "flex" : "none";
     }
 
     function applyLang() {
@@ -1775,6 +2219,8 @@
       $("heroDesc").textContent = t.heroDesc;
       $("searchInput").placeholder = t.search;
       if ($("slugInput") && t.slugPlaceholder) $("slugInput").placeholder = t.slugPlaceholder;
+      if ($("custArea") && t.areaPlaceholder) $("custArea").placeholder = t.areaPlaceholder;
+      updateSelectedAreaBadge();
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         if (t[key]) el.textContent = t[key];
@@ -1908,7 +2354,23 @@
       const sub = cart.reduce((s, it) => s + it.unit * it.qty, 0);
       const disc = sub * (discountPct / 100);
       const tax = (sub - disc) * (shopConfig.taxRate || 0);
-      return { sub, disc, tax, total: sub - disc + tax };
+      const isDelivery = $("fulfillmentSel") && $("fulfillmentSel").value === "DELIVERY";
+      let deliveryFee = 0;
+      let deliveryLabelDetail = "";
+      if (isDelivery) {
+        const hasShopGps = hasValidCoords(shopConfig.shopLat, shopConfig.shopLng);
+        const hasPin = customerGpsPin && hasValidCoords(customerGpsPin.lat, customerGpsPin.lng);
+        const hasDistRate = (Number(shopConfig.deliveryBaseFee) || 0) > 0 || (Number(shopConfig.deliveryPerKmFee) || 0) > 0;
+        if (hasPin && hasShopGps && hasDistRate) {
+          const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
+          deliveryFee = computeDistanceFee(shopConfig.deliveryBaseFee, shopConfig.deliveryPerKmFee, dKm);
+          deliveryLabelDetail = lang === "ar" ? `GPS ${dKm.toFixed(1)} كم` : `GPS ${dKm.toFixed(1)} km`;
+        } else if (selectedDeliveryArea) {
+          deliveryFee = Number(selectedDeliveryArea.fee || 0);
+          deliveryLabelDetail = lang === "ar" ? selectedDeliveryArea.ar : selectedDeliveryArea.en;
+        }
+      }
+      return { sub, disc, tax, deliveryFee, deliveryLabelDetail, total: sub - disc + tax + deliveryFee };
     }
 
     function renderCart() {
@@ -1927,10 +2389,22 @@
             <button class="icon-close" type="button" onclick="removeCartItem(${idx})">🗑</button>
           </div>`).join("");
       }
-      const { sub, disc, tax, total } = calcTotals();
+      const { sub, disc, tax, deliveryFee, deliveryLabelDetail, total } = calcTotals();
       $("sumSub").textContent = fmt(sub);
       $("discountRow").style.display = disc > 0 ? "flex" : "none";
       $("sumDisc").textContent = "-" + fmt(disc);
+      if ($("deliveryRow")) {
+        $("deliveryRow").style.display = deliveryFee > 0 ? "flex" : "none";
+        if (deliveryFee > 0) {
+          $("deliveryLabel").textContent = deliveryLabelDetail
+            ? `${I18N[lang].deliveryFee} (${deliveryLabelDetail})`
+            : I18N[lang].deliveryFee;
+          $("sumDelivery").textContent = fmt(deliveryFee);
+        }
+      }
+      if ($("taxRow")) {
+        $("taxRow").style.display = (shopConfig.taxRate || 0) > 0 ? "flex" : "none";
+      }
       $("sumTax").textContent = fmt(tax);
       $("sumTotal").textContent = fmt(total);
     }
@@ -2030,7 +2504,7 @@
           <div class="rcp-dashed"></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "المجموع الفرعي" : "Subtotal"}</span><strong>${fmt(rcp.subtotal, cur)}</strong></div>
           ${Number(rcp.discountAmount) > 0 ? `<div class="rcp-meta" style="color:#166534;"><span>${lang === "ar" ? "الخصم" : "Discount"} ${rcp.couponCode ? `(${esc(rcp.couponCode)})` : ""}</span><strong>-${fmt(rcp.discountAmount, cur)}</strong></div>` : ""}
-          <div class="rcp-meta"><span>${lang === "ar" ? "الضريبة" : "Tax"}</span><strong>${fmt(rcp.taxAmount, cur)}</strong></div>
+          ${Number(rcp.taxAmount) > 0 ? `<div class="rcp-meta"><span>${lang === "ar" ? "الضريبة" : "Tax"}</span><strong>${fmt(rcp.taxAmount, cur)}</strong></div>` : ""}
           <div class="rcp-total"><span>${lang === "ar" ? "الإجمالي" : "TOTAL"}</span><span>${fmt(rcp.total, cur)}</span></div>
           ${walletsRcpHtml}
 
@@ -2251,12 +2725,28 @@
       const oldMainText = btnMain.textContent;
       btnMain.textContent = lang === "ar" ? "جاري إرسال الطلب للمتجر..." : "Sending order live...";
 
-      const { sub, disc, tax, total } = calcTotals();
+      const { sub, disc, tax, deliveryFee, deliveryLabelDetail, total } = calcTotals();
       const orderNumber = `WF-${Math.floor(1000 + Math.random() * 9000)}`;
       const orderId = randomId("web_", 14);
       const receiptKey = randomId("rcp_", 18);
       const itemsSummary = buildItemsSummaryText();
       const shopId = shopConfig.shopId;
+      const areaLabel = (fulfillment === "DELIVERY" && selectedDeliveryArea) ? selectedDeliveryArea.ar : "";
+      const mapsLink = (fulfillment === "DELIVERY" && customerGpsPin && hasValidCoords(customerGpsPin.lat, customerGpsPin.lng))
+        ? `https://maps.google.com/?q=${Number(customerGpsPin.lat).toFixed(6)},${Number(customerGpsPin.lng).toFixed(6)}`
+        : "";
+      const addrBase = areaLabel
+        ? (address ? `المنطقة: ${areaLabel} — ${address}` : `المنطقة: ${areaLabel}`)
+        : address;
+      const fullDeliveryAddress = mapsLink
+        ? (addrBase ? `${addrBase}\n${mapsLink}` : mapsLink)
+        : addrBase;
+      const deliveryTag = (deliveryFee > 0)
+        ? `التوصيل${deliveryLabelDetail ? ` (${deliveryLabelDetail})` : ""}: ${fmt(deliveryFee)}`
+        : "";
+      const fullNotes = deliveryTag
+        ? (notes ? `${notes} | ${deliveryTag}` : deliveryTag)
+        : notes;
 
       const webOrderObj = {
         shopId,
@@ -2275,9 +2765,9 @@
         total
       };
       if (paymentRef) webOrderObj.paymentRef = paymentRef.slice(0, 80);
-      if (fulfillment === "DELIVERY" && address) webOrderObj.deliveryAddress = address.slice(0, 250);
+      if (fulfillment === "DELIVERY" && fullDeliveryAddress) webOrderObj.deliveryAddress = fullDeliveryAddress.slice(0, 250);
       if (appliedCouponCode && disc > 0) webOrderObj.couponCode = appliedCouponCode.slice(0, 40);
-      if (notes) webOrderObj.notes = notes.slice(0, 300);
+      if (fullNotes) webOrderObj.notes = fullNotes.slice(0, 300);
 
       const receiptObj = {
         shopId,
@@ -2301,7 +2791,7 @@
       };
       if (paymentRef) receiptObj.paymentRef = paymentRef.slice(0, 80);
       if (appliedCouponCode && disc > 0) receiptObj.couponCode = appliedCouponCode.slice(0, 40);
-      if (notes) receiptObj.notes = notes.slice(0, 300);
+      if (fullNotes) receiptObj.notes = fullNotes.slice(0, 300);
 
       const commitBody = {
         writes: [
@@ -2439,8 +2929,80 @@
     };
 
     $("fulfillmentSel").onchange = () => {
-      $("addressWrap").style.display = $("fulfillmentSel").value === "DELIVERY" ? "flex" : "none";
+      const isDelivery = $("fulfillmentSel").value === "DELIVERY";
+      if ($("areaWrap")) $("areaWrap").style.display = isDelivery ? "flex" : "none";
+      if ($("gpsWrap")) $("gpsWrap").style.display = isDelivery ? "flex" : "none";
+      $("addressWrap").style.display = isDelivery ? "flex" : "none";
+      if (!isDelivery && $("areaDropdown")) $("areaDropdown").classList.remove("open");
+      updateSelectedAreaBadge();
+      updateGpsStatusUI();
+      renderCart();
     };
+    if ($("myGpsBtn")) {
+      $("myGpsBtn").onclick = () => {
+        if (!navigator.geolocation) {
+          return showToast(lang === "ar" ? "المتصفح لا يدعم GPS — استخدم الخريطة" : "Geolocation unsupported — use map");
+        }
+        $("myGpsBtn").classList.add("active");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            setCustomerPin(pos.coords.latitude, pos.coords.longitude, true);
+            ensureLeafletMap();
+            showToast(lang === "ar" ? "تم تحديد موقعك بدقة GPS ✓" : "GPS location pinned ✓");
+          },
+          () => {
+            $("myGpsBtn").classList.remove("active");
+            ensureLeafletMap();
+            showToast(lang === "ar" ? "اسمح بالوصول للموقع أو اضغط على الخريطة يدوياً" : "Allow location or tap the map manually");
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      };
+    }
+    if ($("toggleMapBtn")) {
+      $("toggleMapBtn").onclick = () => {
+        const box = $("gpsMapBox");
+        if (!box) return;
+        if (box.classList.contains("open")) {
+          box.classList.remove("open");
+          $("toggleMapBtn").classList.remove("active");
+        } else {
+          $("toggleMapBtn").classList.add("active");
+          ensureLeafletMap();
+        }
+      };
+    }
+    if ($("clearGpsBtn")) {
+      $("clearGpsBtn").onclick = () => {
+        customerGpsPin = null;
+        if ($("myGpsBtn")) $("myGpsBtn").classList.remove("active");
+        updateGpsStatusUI();
+        renderCart();
+      };
+    }
+    if ($("custArea")) {
+      $("custArea").addEventListener("focus", () => renderAreaDropdown($("custArea").value));
+      $("custArea").addEventListener("input", () => {
+        const val = $("custArea").value;
+        const norm = normalizeAreaText(val);
+        const exact = activeDeliveryZones().find(a =>
+          normalizeAreaText(a.ar) === norm || normalizeAreaText(a.en) === norm
+        );
+        if (exact) {
+          selectedDeliveryArea = exact;
+        } else {
+          selectedDeliveryArea = null;
+        }
+        updateSelectedAreaBadge();
+        renderCart();
+        renderAreaDropdown(val);
+      });
+      $("custArea").addEventListener("blur", () => {
+        setTimeout(() => {
+          if ($("areaDropdown")) $("areaDropdown").classList.remove("open");
+        }, 160);
+      });
+    }
     $("paymentSel").onchange = renderWalletsUI;
 
     $("slugForm").onsubmit = e => {
