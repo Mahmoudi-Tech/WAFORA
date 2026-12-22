@@ -67,6 +67,103 @@
     }
     .gps-status-pill.show { display: flex; }
 
+    .rcp-upload-box {
+      border: 1px dashed #FF5252;
+      background: rgba(255, 82, 82, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .rcp-upload-box.ready {
+      border-color: var(--green);
+      background: rgba(0, 230, 118, 0.08);
+    }
+    .rcp-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .rcp-preview-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .rcp-preview-wrap.show { display: flex; }
+    .rcp-preview-wrap img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #fff;
+    }
+    .rating-card {
+      background: #FFFBEB;
+      border: 1px solid #F59E0B;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: center;
+      color: #0F172A;
+    }
+    .rating-stars {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.75rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #CBD5E1;
+      min-width: 40px;
+      min-height: 40px;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .star-btn.on { color: #F59E0B; transform: scale(1.08); }
+    .rating-comment {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      background: #fff;
+      color: #0F172A;
+      resize: vertical;
+    }
+    .shop-rating-badge {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 193, 69, 0.16);
+      border: 1px solid rgba(255, 193, 69, 0.45);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .shop-rating-badge.show { display: inline-flex; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body {
@@ -625,6 +722,7 @@
         <div class="hero-meta">
           <span id="hoursLabel">🕒 10:00 ص - 12:00 ص</span>
           <span id="addressLabel" style="display:none;"></span>
+          <span id="shopRatingBadge" class="shop-rating-badge"></span>
           <span id="couponBanner" style="display:none;"></span>
           <button id="heroQrBtn" type="button" data-i18n="shopQrBtn">📱 باركود المنيو QR</button>
         </div>
@@ -767,8 +865,17 @@
         <div id="cartWalletList" style="display:flex;flex-direction:column;gap:6px;"></div>
         <div id="cartWalletNote" style="font-size:0.76rem;color:var(--muted);"></div>
         <div class="field" style="margin-top:4px;">
-          <label data-i18n="paymentRefLabel">رقم المحوّل منه / رقم العملية (اختياري)</label>
-          <input id="paymentRefInput" type="text" maxlength="80" placeholder="مثال: 01012345678 أو مرجع التحويل" />
+          <label data-i18n="paymentRefLabel">رقم المحوّل منه / رقم العملية (إلزامي) *</label>
+          <input id="paymentRefInput" type="text" maxlength="80" placeholder="مثال: 01012345678 أو مرجع التحويل" required />
+        </div>
+        <div class="rcp-upload-box" id="rcpUploadBox">
+          <label style="font-size:0.78rem;font-weight:800;color:#FF5252;" id="rcpUploadTitle">صورة إيصال التحويل (إلزامي قبل إتمام الطلب) *</label>
+          <input id="paymentReceiptFile" type="file" accept="image/*" style="display:none;" />
+          <label for="paymentReceiptFile" class="rcp-upload-btn" id="paymentReceiptTrigger">📷 اختر صورة إيصال التحويل</label>
+          <div class="rcp-preview-wrap" id="receiptPreviewWrap">
+            <img id="receiptPreviewImg" alt="معاينة إيصال التحويل" />
+            <button type="button" class="area-fee-clear" id="clearReceiptImgBtn">حذف الصورة</button>
+          </div>
         </div>
       </div>
 
@@ -907,7 +1014,7 @@
         shopQrBtn: "📱 باركود المنيو QR",
         walletStripTitle: "💳 أرقام المحافظ والدفع الإلكتروني",
         transferTo: "حوّل الإجمالي لأحد الأرقام التالية:",
-        paymentRefLabel: "رقم المحوّل منه / رقم العملية (اختياري)",
+        paymentRefLabel: "رقم المحوّل منه / رقم العملية (إلزامي) *",
         qrModalTitle: "باركود رابط المتجر",
         qrModalHint: "وجّه كاميرا الهاتف لفتح المنيو والأسعار المباشرة فوراً",
         copyLink: "نسخ الرابط", printQr: "طباعة البوستر",
@@ -937,7 +1044,7 @@
         shopQrBtn: "📱 Menu QR Code",
         walletStripTitle: "💳 E-Wallet & Transfer Numbers",
         transferTo: "Transfer total to one of these numbers:",
-        paymentRefLabel: "Sender number / transfer ref (optional)",
+        paymentRefLabel: "Sender number / transfer ref (required) *",
         qrModalTitle: "Storefront QR Code",
         qrModalHint: "Scan with any phone camera to open this live menu",
         copyLink: "Copy Link", printQr: "Print Poster",
@@ -1724,7 +1831,95 @@
       updateGpsStatusUI();
       renderCart();
       refreshMiniQr();
+      loadShopReviewsSummary(shopId);
       return true;
+    }
+
+    async function loadShopReviewsSummary(shopId) {
+      const badge = $("shopRatingBadge");
+      if (!badge || !shopId) return;
+      try {
+        const res = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/reviews?pageSize=100&t=${Date.now()}`);
+        if (!res.ok) { badge.classList.remove("show"); return; }
+        const data = await res.json();
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        const ratings = docs.map(d => Number((fsObj(d) || {}).rating || 0)).filter(n => n >= 1 && n <= 5);
+        if (!ratings.length) {
+          badge.classList.remove("show");
+          return;
+        }
+        const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+        badge.textContent = lang === "ar"
+          ? `⭐ ${avg.toFixed(1)} (${ratings.length} تقييم)`
+          : `⭐ ${avg.toFixed(1)} (${ratings.length} reviews)`;
+        badge.classList.add("show");
+      } catch (_) {
+        badge.classList.remove("show");
+      }
+    }
+
+    let uploadedReceiptDataUrl = "";
+    const MAX_RECEIPT_DATA_URL_LEN = 120000;
+
+    function updateReceiptUploadUI() {
+      const box = $("rcpUploadBox");
+      const title = $("rcpUploadTitle");
+      const trigger = $("paymentReceiptTrigger");
+      const wrap = $("receiptPreviewWrap");
+      const img = $("receiptPreviewImg");
+      if (!box) return;
+      const ready = Boolean(uploadedReceiptDataUrl);
+      box.classList.toggle("ready", ready);
+      if (title) {
+        title.style.color = ready ? "var(--green)" : "#FF5252";
+        title.textContent = ready
+          ? (lang === "ar" ? "تم إرفاق صورة إيصال التحويل ✓" : "Transfer receipt attached ✓")
+          : (lang === "ar" ? "صورة إيصال التحويل (إلزامي قبل إتمام الطلب) *" : "Transfer receipt screenshot (required) *");
+      }
+      if (trigger) {
+        trigger.textContent = ready
+          ? (lang === "ar" ? "🔄 تغيير صورة الإيصال" : "🔄 Change Receipt Image")
+          : (lang === "ar" ? "📷 اختر صورة إيصال التحويل" : "📷 Upload Transfer Receipt");
+      }
+      if (wrap && img) {
+        wrap.classList.toggle("show", ready);
+        if (ready) img.src = uploadedReceiptDataUrl;
+        else img.removeAttribute("src");
+      }
+    }
+
+    function compressReceiptImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read failed"));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("decode failed"));
+          img.onload = () => {
+            const maxDim = 480;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const qualities = [0.76, 0.64, 0.52, 0.4, 0.28];
+            let best = "";
+            for (const q of qualities) {
+              best = canvas.toDataURL("image/jpeg", q);
+              if (best.length <= MAX_RECEIPT_DATA_URL_LEN) break;
+            }
+            if (best && best.length <= 160000) resolve(best);
+            else reject(new Error("too large"));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function updateLiveClockBadge(viaStream) {
@@ -2519,6 +2714,7 @@
             <button type="button" class="rcp-btn" data-act="copy">🔗 ${lang === "ar" ? "نسخ رابط الوصل" : "Copy Link"}</button>
             <button type="button" class="rcp-btn wa full" data-act="wa">💬 ${lang === "ar" ? "إرسال نسخة على واتساب" : "Share via WhatsApp"}</button>
           </div>
+          ${st === "COMPLETED" && rcp.shopId && rcp.receiptKey ? `<div class="rating-card" id="rcpRatingMount"><div style="font-size:0.82rem;color:#475569;">${lang === "ar" ? "جاري التحقق من التقييم..." : "Checking review..."}</div></div>` : ""}
         </div>
       `;
 
@@ -2528,6 +2724,98 @@
       container.querySelector('[data-act="wa"]').onclick = () => {
         const msg = buildReceiptWhatsappMessage(rcp, receiptUrl);
         window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`, "_blank");
+      };
+
+      const ratingMount = container.querySelector("#rcpRatingMount");
+      if (ratingMount && st === "COMPLETED" && rcp.shopId && rcp.receiptKey) {
+        initReceiptRatingWidget(ratingMount, rcp);
+      }
+    }
+
+    async function initReceiptRatingWidget(mount, rcp) {
+      const shopId = rcp.shopId;
+      const receiptKey = rcp.receiptKey;
+      try {
+        const checkRes = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/reviews/${encodeURIComponent(receiptKey)}?t=${Date.now()}`);
+        if (checkRes.ok) {
+          const existing = fsObj(await checkRes.json());
+          const stars = Math.max(1, Math.min(5, Number(existing.rating || 5)));
+          mount.innerHTML = `
+            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "شكراً لتقييمك! ⭐" : "Thanks for rating! ⭐"}</div>
+            <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</div>
+            ${existing.comment ? `<div style="font-size:0.8rem;color:#334155;">${esc(existing.comment)}</div>` : ""}
+          `;
+          return;
+        }
+      } catch (_) {}
+
+      let selectedStars = 5;
+      mount.innerHTML = `
+        <div style="font-weight:800;font-size:0.92rem;">${lang === "ar" ? "قيّم تجربتك بعد استلام الطلب" : "Rate your delivered order"}</div>
+        <div class="rating-stars" role="group" aria-label="Rating">
+          ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn on" data-star="${n}" aria-label="${n} stars">★</button>`).join("")}
+        </div>
+        <textarea class="rating-comment" id="ratingCommentInput" maxlength="400" placeholder="${lang === "ar" ? "اكتب رأيك في الجودة والتوصيل (اختياري)" : "Share feedback on quality & delivery (optional)"}"></textarea>
+        <button type="button" class="rcp-btn primary" id="submitRatingBtn" style="width:100%;min-height:44px;">${lang === "ar" ? "إرسال التقييم" : "Submit Rating"}</button>
+      `;
+
+      const starBtns = mount.querySelectorAll(".star-btn");
+      const paintStars = () => {
+        starBtns.forEach(b => b.classList.toggle("on", Number(b.getAttribute("data-star")) <= selectedStars));
+      };
+      starBtns.forEach(b => {
+        b.onclick = () => {
+          selectedStars = Number(b.getAttribute("data-star")) || 5;
+          paintStars();
+        };
+      });
+
+      const submitBtn = mount.querySelector("#submitRatingBtn");
+      submitBtn.onclick = async () => {
+        submitBtn.disabled = true;
+        submitBtn.textContent = lang === "ar" ? "جاري الإرسال..." : "Submitting...";
+        const comment = (mount.querySelector("#ratingCommentInput")?.value || "").trim().slice(0, 400);
+        const reviewDoc = {
+          shopId,
+          receiptKey,
+          orderNumber: String(rcp.orderNumber || "").slice(0, 40),
+          rating: selectedStars,
+          comment,
+          customerLabel: String(rcp.customerLabel || (lang === "ar" ? "عميل" : "Customer")).slice(0, 100)
+        };
+        try {
+          const res = await fetch(FIRESTORE_COMMIT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              writes: [
+                {
+                  update: {
+                    name: `${DOCS_PREFIX}/storefronts/${shopId}/reviews/${receiptKey}`,
+                    fields: toFsFields(reviewDoc)
+                  },
+                  updateTransforms: [
+                    { fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }
+                  ],
+                  currentDocument: { exists: false }
+                }
+              ]
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          mount.innerHTML = `
+            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم إرسال تقييمك بنجاح — شكراً لك! ⭐" : "Review submitted — thank you! ⭐"}</div>
+            <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(selectedStars)}${"☆".repeat(5 - selectedStars)}</div>
+            ${comment ? `<div style="font-size:0.8rem;color:#334155;">${esc(comment)}</div>` : ""}
+          `;
+          loadShopReviewsSummary(shopId);
+          showToast(lang === "ar" ? "شكراً لتقييمك ⭐" : "Thanks for your review ⭐");
+        } catch (err) {
+          console.error("Review submit failed:", err);
+          submitBtn.disabled = false;
+          submitBtn.textContent = lang === "ar" ? "إرسال التقييم" : "Submit Rating";
+          alert(lang === "ar" ? "تعذر إرسال التقييم — حاول مرة أخرى" : "Could not submit review — try again");
+        }
       };
     }
 
@@ -2715,6 +3003,15 @@
 
       if (!custName) return alert(lang === "ar" ? "من فضلك أدخل اسم العميل" : "Please enter your name");
       if (custPhone.length < 5) return alert(lang === "ar" ? "من فضلك أدخل رقم هاتف صحيح (5 أرقام على الأقل)" : "Please enter a valid phone number");
+      if (paymentMethod === "WALLET") {
+        if (paymentRef.length < 4) {
+          $("paymentRefInput")?.focus();
+          return alert(lang === "ar" ? "إلزامي: أدخل الرقم المحوّل منه أو رقم عملية التحويل قبل إتمام الطلب" : "Required: enter the sender number or transfer reference");
+        }
+        if (!uploadedReceiptDataUrl) {
+          return alert(lang === "ar" ? "إلزامي: قم برفع صورة إيصال التحويل قبل إتمام عملية الشراء" : "Required: upload the transfer receipt screenshot before completing checkout");
+        }
+      }
       if (!isLive || !shopConfig.shopId) {
         return alert(lang === "ar" ? "افتح رابط متجر فعّال أولاً لإرسال الطلب مباشرة للتطبيق" : "Open an active shop link first to submit live orders");
       }
@@ -2765,6 +3062,7 @@
         total
       };
       if (paymentRef) webOrderObj.paymentRef = paymentRef.slice(0, 80);
+      if (paymentMethod === "WALLET" && uploadedReceiptDataUrl) webOrderObj.paymentReceiptDataUrl = uploadedReceiptDataUrl;
       if (fulfillment === "DELIVERY" && fullDeliveryAddress) webOrderObj.deliveryAddress = fullDeliveryAddress.slice(0, 250);
       if (appliedCouponCode && disc > 0) webOrderObj.couponCode = appliedCouponCode.slice(0, 40);
       if (fullNotes) webOrderObj.notes = fullNotes.slice(0, 300);
@@ -2858,6 +3156,9 @@
         cart = []; discountPct = 0; appliedCouponCode = "";
         $("couponInput").value = "";
         $("paymentRefInput").value = "";
+        uploadedReceiptDataUrl = "";
+        if ($("paymentReceiptFile")) $("paymentReceiptFile").value = "";
+        updateReceiptUploadUI();
         $("custNotes").value = "";
         localStorage.removeItem(cartKey());
         renderCart();
@@ -3004,6 +3305,28 @@
       });
     }
     $("paymentSel").onchange = renderWalletsUI;
+    if ($("paymentReceiptFile")) {
+      $("paymentReceiptFile").onchange = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          uploadedReceiptDataUrl = await compressReceiptImageFile(file);
+          updateReceiptUploadUI();
+          showToast(lang === "ar" ? "تم رفع صورة إيصال التحويل ✓" : "Receipt screenshot uploaded ✓");
+        } catch (err) {
+          uploadedReceiptDataUrl = "";
+          updateReceiptUploadUI();
+          alert(lang === "ar" ? "تعذر معالجة الصورة — اختر صورة أخرى بصيغة JPG أو PNG" : "Could not process image — pick another JPG/PNG screenshot");
+        }
+      };
+    }
+    if ($("clearReceiptImgBtn")) {
+      $("clearReceiptImgBtn").onclick = () => {
+        uploadedReceiptDataUrl = "";
+        if ($("paymentReceiptFile")) $("paymentReceiptFile").value = "";
+        updateReceiptUploadUI();
+      };
+    }
 
     $("slugForm").onsubmit = e => {
       e.preventDefault();
