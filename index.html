@@ -660,6 +660,163 @@
     }
     footer a { color: var(--orange); text-decoration: none; font-weight: 700; }
 
+    /* Official Member Gmail Login & App Download Portal */
+    .member-nav-btn {
+      background: linear-gradient(135deg, rgba(255, 193, 69, 0.16), rgba(0, 230, 118, 0.12));
+      border-color: rgba(255, 193, 69, 0.55);
+      color: var(--text);
+      padding: 6px 11px;
+    }
+    .member-nav-btn.verified {
+      border-color: rgba(0, 230, 118, 0.65);
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.16), rgba(56, 189, 248, 0.1));
+    }
+    .member-nav-avatar {
+      width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--green); display: none;
+    }
+    .member-nav-btn.verified .member-nav-avatar { display: block; }
+    .member-nav-btn.verified .member-nav-icon { display: none; }
+    .hero-app-btn {
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.18), rgba(255, 193, 69, 0.16)) !important;
+      border: 1px solid rgba(0, 230, 118, 0.55) !important;
+      color: var(--green) !important;
+      cursor: pointer; font-weight: 800; font-family: inherit;
+    }
+    .portal-modal {
+      max-width: 500px; padding: 0; overflow: hidden;
+      border: 1px solid rgba(255, 193, 69, 0.35);
+      background: var(--surface);
+    }
+    .portal-banner {
+      position: relative; padding: 20px 20px 16px;
+      background:
+        radial-gradient(circle at top right, rgba(255, 193, 69, 0.22), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(0, 230, 118, 0.16), transparent 58%),
+        var(--surface-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .portal-body { padding: 18px 20px 20px; }
+    .portal-brand-row { display: flex; align-items: center; gap: 12px; }
+    .portal-app-icon {
+      width: 56px; height: 56px; border-radius: 16px; object-fit: cover;
+      border: 2px solid var(--gold); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      flex-shrink: 0;
+    }
+    .portal-title { font-size: 1.12rem; font-weight: 800; color: var(--text); }
+    .portal-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .google-signin-btn {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 16px; margin-top: 14px;
+      background: #FFFFFF; color: #1F1F1F;
+      font-weight: 800; font-size: 0.94rem; font-family: inherit;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .google-signin-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
+    .google-signin-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .portal-trust-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+    }
+    .portal-trust-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 6px; text-align: center; font-size: 0.72rem; color: var(--muted); font-weight: 700;
+    }
+    .portal-trust-chip span { display: block; font-size: 1rem; margin-bottom: 3px; }
+    .portal-alert {
+      margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+      font-size: 0.8rem; line-height: 1.55; display: none;
+    }
+    .portal-alert.show { display: block; }
+    .portal-alert.err {
+      background: rgba(255, 82, 82, 0.12); border: 1px solid rgba(255, 82, 82, 0.45); color: var(--red);
+    }
+    .portal-alert.warn {
+      background: rgba(255, 193, 69, 0.12); border: 1px solid rgba(255, 193, 69, 0.45); color: var(--gold);
+    }
+    .member-card {
+      display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+      border-radius: 14px; background: var(--bg); border: 1px solid rgba(0, 230, 118, 0.38);
+      margin-bottom: 14px;
+    }
+    .member-avatar {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--green); flex-shrink: 0; background: var(--surface-elev);
+    }
+    .member-meta { flex: 1; min-width: 0; }
+    .member-name { font-size: 0.92rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-email { font-size: 0.74rem; color: var(--muted); direction: ltr; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .member-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .verified-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 800;
+      background: rgba(0, 230, 118, 0.16); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.4);
+    }
+    .role-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 800;
+      background: rgba(255, 193, 69, 0.16); color: var(--gold); border: 1px solid rgba(255, 193, 69, 0.4);
+    }
+    .dl-card {
+      border-radius: 16px; padding: 14px;
+      background:
+        linear-gradient(145deg, rgba(0, 230, 118, 0.1), rgba(255, 193, 69, 0.08)),
+        var(--surface-elev);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+    .dl-meta-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+    }
+    .dl-meta-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 6px; text-align: center;
+    }
+    .dl-meta-box small { display: block; font-size: 0.68rem; color: var(--muted); }
+    .dl-meta-box strong { display: block; font-size: 0.84rem; color: var(--text); font-family: "JetBrains Mono", monospace; margin-top: 2px; }
+    .dl-notes {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.8rem; line-height: 1.6; color: var(--text);
+      max-height: 150px; overflow-y: auto; margin-bottom: 12px;
+    }
+    .dl-notes strong { color: var(--gold); font-weight: 800; }
+    .dl-primary-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      background: linear-gradient(135deg, #00E676, #FFC145);
+      color: #070C17; font-weight: 800; font-size: 0.96rem; font-family: inherit;
+      text-decoration: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 26px rgba(0, 230, 118, 0.28);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .dl-primary-btn:hover { transform: translateY(-1px); }
+    .dl-primary-btn.disabled { opacity: 0.55; pointer-events: none; }
+    .dl-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px;
+    }
+    .dl-step {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 6px; text-align: center; font-size: 0.7rem; color: var(--muted); line-height: 1.4;
+    }
+    .dl-step b { display: block; color: var(--green); font-size: 0.78rem; margin-bottom: 2px; }
+    .portal-spinner {
+      width: 34px; height: 34px; border-radius: 50%; margin: 12px auto;
+      border: 3px solid var(--border); border-top-color: var(--green);
+      animation: portalSpin 0.8s linear infinite;
+    }
+    @keyframes portalSpin { to { transform: rotate(360deg); } }
+    .denied-box {
+      text-align: center; padding: 16px 12px; border-radius: 14px;
+      background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.42);
+    }
+    .denied-box h4 { color: var(--red); font-size: 0.98rem; margin: 8px 0 6px; }
+    .denied-box p { font-size: 0.81rem; color: var(--muted); line-height: 1.55; }
+    .portal-view { display: none; }
+    .portal-view.show { display: block; }
+    @media (max-width: 520px) {
+      .portal-trust-grid, .dl-meta-grid, .dl-steps { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
     @media (max-width: 780px) {
       .hero { grid-template-columns: 1fr; padding: 18px 15px; }
       .hero-logo-card { display: none; }
@@ -691,6 +848,11 @@
         </div>
       </a>
       <div class="nav-actions">
+        <button class="pill-btn member-nav-btn" id="openMemberBtn" type="button" title="Official App Member Portal">
+          <img class="member-nav-avatar" id="memberNavAvatar" alt="" />
+          <span class="member-nav-icon" aria-hidden="true">📲</span>
+          <span id="memberNavLabel" data-i18n="memberNavBtn">دخول / التطبيق</span>
+        </button>
         <button class="pill-btn" id="openQrBtn" type="button" title="Storefront QR Code">▣ QR</button>
         <button class="pill-btn hide-sm" id="refreshBtn" type="button" title="Refresh live prices">↻</button>
         <button class="pill-btn" id="langBtn" type="button">EN</button>
@@ -752,6 +914,7 @@
           <span id="shopRatingBadge" class="shop-rating-badge"></span>
           <span id="couponBanner" style="display:none;"></span>
           <button id="heroQrBtn" type="button" data-i18n="shopQrBtn">📱 باركود المنيو QR</button>
+          <button id="heroAppBtn" class="hero-app-btn" type="button" data-i18n="heroAppBtn">📲 تحميل التطبيق للأعضاء</button>
         </div>
       </div>
       <div class="hero-logo-card">
@@ -855,6 +1018,119 @@
         <button class="icon-close" id="closeReceiptModalBtn" type="button" style="background:#0B1220;color:#fff;border-color:#334155;">✕</button>
       </div>
       <div id="receiptModalMount"></div>
+    </div>
+  </div>
+
+  <!-- Official Member Gmail Sign-In & App Download Portal Modal -->
+  <div class="overlay" id="memberPortalModal">
+    <div class="modal portal-modal">
+      <div class="portal-banner">
+        <div class="modal-head" style="margin-bottom:0;">
+          <div class="portal-brand-row">
+            <img id="portalBrandIcon" class="portal-app-icon" alt="WAFORA" />
+            <div>
+              <div class="portal-title" data-i18n="portalTitle">بوابة أعضاء تطبيق WAFORA</div>
+              <div class="portal-sub" data-i18n="portalSub">دخول موثّق بحساب Gmail لتحميل التطبيق الرسمي</div>
+            </div>
+          </div>
+          <button class="icon-close" id="closeMemberPortalBtn" type="button">✕</button>
+        </div>
+      </div>
+
+      <div class="portal-body">
+        <!-- View 1: Sign In with Gmail -->
+        <div class="portal-view show" id="authGateView">
+          <p style="font-size:0.86rem;color:var(--muted);line-height:1.6;margin:0;" data-i18n="authGateDesc">
+            سجّل دخولك بحساب Gmail المرتبط بحسابك الرسمي داخل التطبيق ليظهر لك رابط تحميل أحدث إصدار مباشرة.
+          </p>
+          <button class="google-signin-btn" id="googleSignInBtn" type="button">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l.1-.1 6.3 5.3C37.2 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span data-i18n="googleSignInBtn">المتابعة باستخدام حساب Gmail</span>
+          </button>
+          <div class="portal-trust-grid">
+            <div class="portal-trust-chip"><span>🔒</span><span data-i18n="trustSafe">دخول آمن رسمي</span></div>
+            <div class="portal-trust-chip"><span>✅</span><span data-i18n="trustVerified">للأعضاء الموثقين</span></div>
+            <div class="portal-trust-chip"><span>⚡</span><span data-i18n="trustDirect">أحدث إصدار مباشر</span></div>
+          </div>
+          <div class="portal-alert" id="authAlertBox"></div>
+        </div>
+
+        <!-- View 2: Checking official account in Firestore -->
+        <div class="portal-view" id="authCheckingView" style="text-align:center;padding:18px 8px;">
+          <div class="portal-spinner"></div>
+          <div style="font-weight:800;font-size:0.95rem;margin-top:6px;" data-i18n="checkingAccount">جاري التحقق من حسابك الرسمي في التطبيق...</div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:4px;" data-i18n="checkingSub">نطابق بريد Gmail الخاص بك مع سجل الحسابات الموثقة</p>
+        </div>
+
+        <!-- View 3: Not Registered in Official App -->
+        <div class="portal-view" id="authDeniedView">
+          <div class="denied-box">
+            <div style="font-size:2rem;">🚫</div>
+            <h4 data-i18n="deniedTitle">هذا الحساب غير مسجّل رسمياً في التطبيق</h4>
+            <p id="deniedEmailLine" style="font-family:'JetBrains Mono',monospace;direction:ltr;color:var(--text);font-weight:700;margin-bottom:6px;"></p>
+            <p data-i18n="deniedDesc">بوابة تحميل التطبيق مخصصة فقط للعملاء والتجار الذين لديهم حساب موثق بالفعل داخل تطبيق WAFORA. تأكد من اختيار نفس بريد Gmail المسجّل لديك.</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+            <button class="order-btn" id="switchGoogleBtn" type="button" data-i18n="switchGmail">حساب Gmail آخر</button>
+            <button class="ghost-btn" id="deniedSignOutBtn" type="button" data-i18n="signOutBtn">تسجيل الخروج</button>
+          </div>
+        </div>
+
+        <!-- View 4: Verified Official Member App Download Portal -->
+        <div class="portal-view" id="authDownloadView">
+          <div class="member-card">
+            <img id="verifiedAvatar" class="member-avatar" alt="User Avatar" />
+            <div class="member-meta">
+              <div class="member-name" id="verifiedName">—</div>
+              <div class="member-email" id="verifiedEmail">—</div>
+              <div class="member-badges">
+                <span class="verified-pill">✓ <span data-i18n="verifiedBadge">حساب موثق في التطبيق</span></span>
+                <span class="role-pill" id="verifiedRoleBadge">WAFORA</span>
+              </div>
+            </div>
+            <button class="pill-btn" id="memberSignOutBtn" type="button" data-i18n="signOutShort" style="padding:6px 10px;font-size:0.74rem;">خروج</button>
+          </div>
+
+          <div class="dl-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-weight:800;font-size:1rem;" id="dlReleaseTitle">تطبيق WAFORA الرسمي للأندرويد</div>
+                <div style="font-size:0.76rem;color:var(--muted);" data-i18n="dlSubtitle">نسخة أصلية موقّعة ومحدّثة تلقائياً</div>
+              </div>
+              <span class="verified-pill" id="dlVersionPill">APK</span>
+            </div>
+
+            <div class="dl-meta-grid">
+              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">—</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlSizeLabel">الحجم</small><strong id="dlMetaSize">—</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">—</strong></div>
+            </div>
+
+            <div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-bottom:5px;" data-i18n="dlNotesLabel">ما الجديد في هذا الإصدار</div>
+            <div class="dl-notes" id="dlReleaseNotes">—</div>
+
+            <a class="dl-primary-btn disabled" id="downloadApkBtn" href="#" rel="noopener noreferrer" download>
+              <span>⬇️</span>
+              <span id="downloadApkText" data-i18n="dlBtnLoading">جاري تجهيز رابط التحميل...</span>
+            </a>
+            <div class="portal-alert" id="dlAlertBox"></div>
+
+            <div class="dl-steps">
+              <div class="dl-step"><b data-i18n="dlStep1T">1. تحميل</b><span data-i18n="dlStep1D">اضغط لتحميل ملف APK</span></div>
+              <div class="dl-step"><b data-i18n="dlStep2T">2. السماح</b><span data-i18n="dlStep2D">اسمح بالتثبيت من المتصفح</span></div>
+              <div class="dl-step"><b data-i18n="dlStep3T">3. تثبيت</b><span data-i18n="dlStep3D">افتح التطبيق بحسابك</span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button class="pill-btn" id="refreshReleaseBtn" type="button" style="font-size:0.76rem;" data-i18n="refreshRelease">↻ تحديث بيانات الإصدار</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -968,6 +1244,7 @@
     </div>
   </footer>
 
+  <script src="./config.js" onerror="window.__waforaConfigMissing=true"></script>
   <script>
     /*
      * ================================================================
@@ -978,6 +1255,7 @@
     const FIREBASE_PROJECT_ID = "gen-lang-client-0446424530";
     // Loaded optionally from an untracked config.js (never commit API keys to GitHub)
     const FIREBASE_API_KEY = (typeof window !== "undefined" && window.WAFORA_FIREBASE_API_KEY) || "";
+    const FIREBASE_AUTH_DOMAIN = (typeof window !== "undefined" && window.WAFORA_FIREBASE_AUTH_DOMAIN) || `${FIREBASE_PROJECT_ID}.firebaseapp.com`;
     const FIRESTORE_DB_ID = "ai-studio-android-mahmoudi-04ae5def-75e3-4a38-84a4-bbc512f068ef";
     const DOCS_PREFIX = `projects/${FIREBASE_PROJECT_ID}/databases/${FIRESTORE_DB_ID}/documents`;
     const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/${DOCS_PREFIX}`;
@@ -1049,7 +1327,36 @@
         qrModalHint: "وجّه كاميرا الهاتف لفتح المنيو والأسعار المباشرة فوراً",
         copyLink: "نسخ الرابط", printQr: "طباعة البوستر",
         viewReceiptBtn: "عرض الوصل والباركود",
-        backToMenu: "← العودة للمنيو"
+        backToMenu: "← العودة للمنيو",
+        memberNavBtn: "دخول / التطبيق",
+        memberNavVerified: "تحميل التطبيق",
+        heroAppBtn: "📲 تحميل التطبيق للأعضاء",
+        portalTitle: "بوابة أعضاء تطبيق WAFORA",
+        portalSub: "دخول موثّق بحساب Gmail لتحميل التطبيق الرسمي",
+        authGateDesc: "سجّل دخولك بحساب Gmail المرتبط بحسابك الرسمي داخل التطبيق ليظهر لك رابط تحميل أحدث إصدار مباشرة.",
+        googleSignInBtn: "المتابعة باستخدام حساب Gmail",
+        trustSafe: "دخول آمن رسمي",
+        trustVerified: "للأعضاء الموثقين",
+        trustDirect: "أحدث إصدار مباشر",
+        checkingAccount: "جاري التحقق من حسابك الرسمي في التطبيق...",
+        checkingSub: "نطابق بريد Gmail الخاص بك مع سجل الحسابات الموثقة",
+        deniedTitle: "هذا الحساب غير مسجّل رسمياً في التطبيق",
+        deniedDesc: "بوابة تحميل التطبيق مخصصة فقط للعملاء والتجار الذين لديهم حساب موثق بالفعل داخل تطبيق WAFORA. تأكد من اختيار نفس بريد Gmail المسجّل لديك.",
+        switchGmail: "حساب Gmail آخر",
+        signOutBtn: "تسجيل الخروج",
+        signOutShort: "خروج",
+        verifiedBadge: "حساب موثق في التطبيق",
+        dlSubtitle: "نسخة أصلية موقّعة ومحدّثة تلقائياً",
+        dlVerLabel: "الإصدار",
+        dlSizeLabel: "الحجم",
+        dlDateLabel: "التاريخ",
+        dlNotesLabel: "ما الجديد في هذا الإصدار",
+        dlBtnLoading: "جاري تجهيز رابط التحميل...",
+        dlBtnReady: "تحميل التطبيق الآن (APK)",
+        dlStep1T: "1. تحميل", dlStep1D: "اضغط لتحميل ملف APK",
+        dlStep2T: "2. السماح", dlStep2D: "اسمح بالتثبيت من المتصفح",
+        dlStep3T: "3. تثبيت", dlStep3D: "افتح التطبيق بحسابك",
+        refreshRelease: "↻ تحديث بيانات الإصدار"
       },
       en: {
         cart: "Cart", cartTitle: "Your Cart", badge: "⚡ Live synced menu & instant orders",
@@ -1079,7 +1386,36 @@
         qrModalHint: "Scan with any phone camera to open this live menu",
         copyLink: "Copy Link", printQr: "Print Poster",
         viewReceiptBtn: "View QR Receipt",
-        backToMenu: "← Back to Menu"
+        backToMenu: "← Back to Menu",
+        memberNavBtn: "Sign In / App",
+        memberNavVerified: "Download App",
+        heroAppBtn: "📲 Member App Download",
+        portalTitle: "WAFORA Member Portal",
+        portalSub: "Verified Gmail sign-in to unlock the official app download",
+        authGateDesc: "Sign in with the Gmail account linked to your official WAFORA app profile to unlock the latest direct download.",
+        googleSignInBtn: "Continue with Gmail",
+        trustSafe: "Official Sign-In",
+        trustVerified: "Verified Members",
+        trustDirect: "Direct Release",
+        checkingAccount: "Verifying your official app account...",
+        checkingSub: "Matching your Gmail against registered app accounts",
+        deniedTitle: "No official app account found",
+        deniedDesc: "This app download portal is strictly for customers and merchants with an active account inside the WAFORA app. Please sign in using your registered Gmail.",
+        switchGmail: "Use Another Gmail",
+        signOutBtn: "Sign Out",
+        signOutShort: "Sign Out",
+        verifiedBadge: "Verified App Member",
+        dlSubtitle: "Official signed Android build",
+        dlVerLabel: "Version",
+        dlSizeLabel: "Size",
+        dlDateLabel: "Published",
+        dlNotesLabel: "What's New",
+        dlBtnLoading: "Preparing download link...",
+        dlBtnReady: "Download App Now (APK)",
+        dlStep1T: "1. Download", dlStep1D: "Tap to fetch APK file",
+        dlStep2T: "2. Allow", dlStep2D: "Permit browser install",
+        dlStep3T: "3. Install", dlStep3D: "Open & sign in",
+        refreshRelease: "↻ Refresh Release Info"
       }
     };
 
@@ -2111,10 +2447,11 @@
         ]);
         const app = appMod.initializeApp({
           apiKey: FIREBASE_API_KEY,
+          authDomain: FIREBASE_AUTH_DOMAIN,
           projectId: FIREBASE_PROJECT_ID
         });
         const db = fsMod.initializeFirestore(app, {}, FIRESTORE_DB_ID);
-        fbSdk = { db, ...fsMod };
+        fbSdk = { app, db, ...fsMod };
         return fbSdk;
       } catch (err) {
         console.warn("Firebase JS SDK unavailable, using filtered REST sync:", err);
@@ -2474,6 +2811,8 @@
       renderCats();
       renderProducts();
       renderCart();
+      updateMemberNavButton();
+      if (cachedRelease && verifiedMember) renderReleaseCard(cachedRelease);
       if (activeReceipt) {
         if (directReceiptKey) renderReceiptInto($("directReceiptMount"), activeReceipt, true);
         if ($("receiptModal").classList.contains("open")) renderReceiptInto($("receiptModalMount"), activeReceipt, false);
@@ -3439,7 +3778,381 @@
       $("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
     };
 
+    // --- OFFICIAL MEMBER GMAIL SIGN-IN & APP DOWNLOAD PORTAL ---
+    const WAFORA_RELEASES_API = "https://api.github.com/repos/Mahmoudi-Tech/WAFORA/releases/latest";
+    const ALLOWED_APK_PREFIXES = [
+      "https://github.com/Mahmoudi-Tech/WAFORA/releases/download/",
+      "https://objects.githubusercontent.com/",
+      "https://release-assets.githubusercontent.com/"
+    ];
+    const SUPER_ADMIN_EMAILS = ["mr.tibia.com@gmail.com", "virusahlawy@gmail.com"];
+
+    let authSdk = null;
+    let verifiedMember = null;
+    let cachedRelease = null;
+
+    function showPortalView(viewId) {
+      ["authGateView", "authCheckingView", "authDeniedView", "authDownloadView"].forEach(id => {
+        const el = $(id);
+        if (el) el.classList.toggle("show", id === viewId);
+      });
+    }
+
+    function setPortalAlert(boxId, kind, msg) {
+      const box = $(boxId);
+      if (!box) return;
+      if (!msg) {
+        box.className = "portal-alert";
+        box.textContent = "";
+        return;
+      }
+      box.className = `portal-alert show ${kind}`;
+      box.textContent = msg;
+    }
+
+    function syncPortalBrandIcon() {
+      const icon = $("portalBrandIcon");
+      if (!icon) return;
+      const headerImg = document.querySelector("#headerLogoBox img");
+      if (headerImg && headerImg.src) icon.src = headerImg.src;
+    }
+
+    function updateMemberNavButton() {
+      const btn = $("openMemberBtn");
+      const lbl = $("memberNavLabel");
+      const ava = $("memberNavAvatar");
+      if (!btn || !lbl) return;
+      if (verifiedMember) {
+        btn.classList.add("verified");
+        lbl.textContent = I18N[lang].memberNavVerified;
+        if (ava && verifiedMember.photoUrl) {
+          ava.src = verifiedMember.photoUrl;
+        }
+      } else {
+        btn.classList.remove("verified");
+        lbl.textContent = I18N[lang].memberNavBtn;
+      }
+    }
+
+    function openMemberPortal() {
+      syncPortalBrandIcon();
+      $("memberPortalModal").classList.add("open");
+      if (verifiedMember) {
+        showPortalView("authDownloadView");
+        if (!cachedRelease) fetchOfficialRelease();
+      } else if (!FIREBASE_API_KEY) {
+        showPortalView("authGateView");
+        setPortalAlert(
+          "authAlertBox",
+          "warn",
+          lang === "ar"
+            ? "لتفعيل دخول Gmail على هذا النطاق، أضف ملف config.js بجانب index.html بالقيمة window.WAFORA_FIREBASE_API_KEY، وأضف نطاق الموقع إلى Authorized domains في إعدادات الدخول."
+            : "To enable live Gmail sign-in on this domain, add an untracked config.js beside index.html setting window.WAFORA_FIREBASE_API_KEY, and authorize this domain in Firebase Auth settings."
+        );
+      } else {
+        showPortalView("authGateView");
+      }
+    }
+
+    async function ensureFirebaseAuthSdk() {
+      if (authSdk) return authSdk;
+      if (!FIREBASE_API_KEY) return null;
+      const sdk = await initFirebaseRealtimeSdk();
+      if (!sdk || !sdk.app) return null;
+      const authMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+      const auth = authMod.getAuth(sdk.app);
+      authSdk = { ...authMod, auth };
+      authMod.onAuthStateChanged(auth, user => {
+        if (user) {
+          verifyOfficialAppAccount(user, false);
+        } else {
+          verifiedMember = null;
+          updateMemberNavButton();
+        }
+      });
+      return authSdk;
+    }
+
+    async function verifyOfficialAppAccount(user, autoOpen = true) {
+      if (!user) return;
+      showPortalView("authCheckingView");
+      setPortalAlert("authAlertBox", "", "");
+      try {
+        const sdk = await initFirebaseRealtimeSdk();
+        const emailLower = String(user.email || "").trim().toLowerCase();
+        const isAdminEmail = Boolean(user.emailVerified) && SUPER_ADMIN_EMAILS.includes(emailLower);
+
+        let profileData = null;
+        let hasShopAccess = false;
+
+        if (sdk && sdk.db) {
+          try {
+            const uSnap = await sdk.getDoc(sdk.doc(sdk.db, "users", user.uid));
+            if (uSnap.exists()) {
+              profileData = uSnap.data() || {};
+            }
+          } catch (e) {
+            console.warn("User profile verify note:", e);
+          }
+
+          if (!profileData && !isAdminEmail) {
+            try {
+              const sSnap = await sdk.getDocs(
+                sdk.query(sdk.collection(sdk.db, "shops"), sdk.where("memberUids", "array-contains", user.uid))
+              );
+              hasShopAccess = !sSnap.empty;
+            } catch (e) {
+              console.warn("Shop membership verify note:", e);
+            }
+          } else if (profileData && profileData.shopId) {
+            hasShopAccess = true;
+          }
+        }
+
+        const isOfficial = Boolean(profileData) || hasShopAccess || isAdminEmail;
+        if (!isOfficial) {
+          verifiedMember = null;
+          updateMemberNavButton();
+          $("deniedEmailLine").textContent = user.email || "";
+          showPortalView("authDeniedView");
+          if (autoOpen) $("memberPortalModal").classList.add("open");
+          return;
+        }
+
+        const rawRole = String((profileData && profileData.role) || (isAdminEmail ? "SUPER_ADMIN" : hasShopAccess ? "SHOP_OWNER" : "CUSTOMER")).toUpperCase();
+        const roleLabel = rawRole === "SUPER_ADMIN"
+          ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
+          : rawRole === "SHOP_OWNER" || hasShopAccess
+            ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant")
+            : (lang === "ar" ? "عميل التطبيق" : "App Member");
+
+        verifiedMember = {
+          uid: user.uid,
+          email: user.email || "",
+          name: (profileData && profileData.displayName) || user.displayName || (user.email || "WAFORA Member"),
+          photoUrl: user.photoURL || (profileData && profileData.photoUrl) || "",
+          roleLabel
+        };
+
+        const headerImg = document.querySelector("#headerLogoBox img");
+        $("verifiedAvatar").src = verifiedMember.photoUrl || (headerImg ? headerImg.src : "");
+        $("verifiedName").textContent = verifiedMember.name;
+        $("verifiedEmail").textContent = verifiedMember.email;
+        $("verifiedRoleBadge").textContent = verifiedMember.roleLabel;
+        updateMemberNavButton();
+        showPortalView("authDownloadView");
+        if (autoOpen) $("memberPortalModal").classList.add("open");
+        fetchOfficialRelease();
+      } catch (err) {
+        console.warn("Official account check error:", err);
+        verifiedMember = null;
+        updateMemberNavButton();
+        showPortalView("authGateView");
+        setPortalAlert(
+          "authAlertBox",
+          "err",
+          lang === "ar"
+            ? "تعذّر التحقق من حسابك حالياً. حاول مرة أخرى بعد لحظة."
+            : "Could not verify your account right now. Please try again shortly."
+        );
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      setPortalAlert("authAlertBox", "", "");
+      const btn = $("googleSignInBtn");
+      btn.disabled = true;
+      try {
+        const sdk = await ensureFirebaseAuthSdk();
+        if (!sdk) {
+          setPortalAlert(
+            "authAlertBox",
+            "warn",
+            lang === "ar"
+              ? "مفتاح الاتصال غير مفعّل بعد على الاستضافة (window.WAFORA_FIREBASE_API_KEY في ملف config.js)."
+              : "Sign-in is not configured on this host yet (set window.WAFORA_FIREBASE_API_KEY in config.js)."
+          );
+          return;
+        }
+        const provider = new sdk.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          const result = await sdk.signInWithPopup(sdk.auth, provider);
+          await verifyOfficialAppAccount(result.user, true);
+        } catch (popErr) {
+          const code = String((popErr && popErr.code) || "");
+          if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request") {
+            await sdk.signInWithRedirect(sdk.auth, provider);
+            return;
+          }
+          if (code === "auth/unauthorized-domain") {
+            setPortalAlert(
+              "authAlertBox",
+              "err",
+              lang === "ar"
+                ? `النطاق (${location.hostname}) غير مضاف بعد ضمن النطاقات المسموح بها في إعدادات الدخول.`
+                : `Domain (${location.hostname}) is not authorized yet in Firebase Authentication settings.`
+            );
+            return;
+          }
+          if (code !== "auth/popup-closed-by-user") {
+            setPortalAlert(
+              "authAlertBox",
+              "err",
+              lang === "ar" ? "فشل تسجيل الدخول بحساب Gmail، حاول مرة أخرى." : "Gmail sign-in failed, please try again."
+            );
+          }
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handlePortalSignOut(reopenSignIn = false) {
+      try {
+        if (authSdk && authSdk.auth) await authSdk.signOut(authSdk.auth);
+      } catch (_) {}
+      verifiedMember = null;
+      updateMemberNavButton();
+      setPortalAlert("authAlertBox", "", "");
+      showPortalView("authGateView");
+      if (reopenSignIn) handleGoogleSignIn();
+    }
+
+    function appendSafeFormattedNotes(container, rawText) {
+      container.innerHTML = "";
+      const decoded = String(rawText || "")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/\r\n/g, "\n")
+        .trim();
+      if (!decoded) {
+        container.textContent = lang === "ar" ? "أحدث إصدار رسمي مستقر جاهز للتحميل." : "Latest official stable release is ready to download.";
+        return;
+      }
+      const tokenRe = /<(b|strong)>([\s\S]*?)<\/\1>|\[(b)\]([\s\S]*?)\[\/b\]|\*\*([^*]+)\*\*/gi;
+      let lastIdx = 0;
+      let match;
+      const appendLines = (target, text) => {
+        const lines = text.split("\n");
+        lines.forEach((ln, i) => {
+          if (i > 0) target.appendChild(document.createElement("br"));
+          target.appendChild(document.createTextNode(ln));
+        });
+      };
+      while ((match = tokenRe.exec(decoded)) !== null) {
+        if (match.index > lastIdx) {
+          appendLines(container, decoded.slice(lastIdx, match.index));
+        }
+        const boldText = match[2] || match[4] || match[5] || "";
+        const strong = document.createElement("strong");
+        appendLines(strong, boldText);
+        container.appendChild(strong);
+        lastIdx = tokenRe.lastIndex;
+      }
+      if (lastIdx < decoded.length) {
+        appendLines(container, decoded.slice(lastIdx));
+      }
+    }
+
+    function formatFileSizeMb(bytes) {
+      const n = Number(bytes || 0);
+      if (!n || n <= 0) return "—";
+      return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function isAllowedApkUrl(url) {
+      if (typeof url !== "string" || !url.startsWith("https://")) return false;
+      return ALLOWED_APK_PREFIXES.some(p => url.startsWith(p));
+    }
+
+    function renderReleaseCard(rel) {
+      const btn = $("downloadApkBtn");
+      const txt = $("downloadApkText");
+      $("dlReleaseTitle").textContent = rel.title || (lang === "ar" ? "تطبيق WAFORA الرسمي للأندرويد" : "Official WAFORA Android App");
+      $("dlVersionPill").textContent = `v${rel.versionName}`;
+      $("dlMetaVersion").textContent = `v${rel.versionName}`;
+      $("dlMetaSize").textContent = formatFileSizeMb(rel.apkSize);
+      $("dlMetaDate").textContent = rel.publishedAt ? rel.publishedAt.slice(0, 10) : "—";
+      appendSafeFormattedNotes($("dlReleaseNotes"), rel.notes);
+      if (rel.apkUrl && isAllowedApkUrl(rel.apkUrl)) {
+        btn.href = rel.apkUrl;
+        btn.setAttribute("download", rel.apkName || `wafora-v${rel.versionName}.apk`);
+        btn.classList.remove("disabled");
+        txt.textContent = I18N[lang].dlBtnReady;
+        setPortalAlert("dlAlertBox", "", "");
+      } else {
+        btn.href = "#";
+        btn.classList.add("disabled");
+        txt.textContent = lang === "ar" ? "ملف التثبيت غير متوفر في هذا الإصدار" : "APK file not attached yet";
+        setPortalAlert(
+          "dlAlertBox",
+          "warn",
+          lang === "ar" ? "لم يتم إرفاق ملف APK بعد في الإصدار الحالي." : "No APK asset is attached to the latest release yet."
+        );
+      }
+    }
+
+    async function fetchOfficialRelease() {
+      const btn = $("downloadApkBtn");
+      const txt = $("downloadApkText");
+      btn.classList.add("disabled");
+      txt.textContent = I18N[lang].dlBtnLoading;
+      setPortalAlert("dlAlertBox", "", "");
+      try {
+        const res = await fetch(WAFORA_RELEASES_API, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const tag = String(json.tag_name || "").trim();
+        const versionName = tag.replace(/^v/i, "") || "1.1";
+        const assets = Array.isArray(json.assets) ? json.assets : [];
+        const apkAsset = assets.find(a => String(a.name || "").toLowerCase().endsWith(".apk")) || null;
+        cachedRelease = {
+          versionName,
+          title: String(json.name || "").trim() || `WAFORA v${versionName}`,
+          notes: String(json.body || ""),
+          publishedAt: String(json.published_at || ""),
+          apkUrl: apkAsset ? String(apkAsset.browser_download_url || "") : "",
+          apkName: apkAsset ? String(apkAsset.name || "") : `wafora-v${versionName}.apk`,
+          apkSize: apkAsset ? Number(apkAsset.size || 0) : 0
+        };
+        renderReleaseCard(cachedRelease);
+      } catch (err) {
+        console.warn("Release lookup error:", err);
+        $("dlVersionPill").textContent = "—";
+        $("dlMetaVersion").textContent = "—";
+        $("dlMetaSize").textContent = "—";
+        $("dlMetaDate").textContent = "—";
+        $("dlReleaseNotes").textContent = lang === "ar"
+          ? "تعذّر جلب بيانات أحدث إصدار حالياً — اضغط «تحديث بيانات الإصدار»."
+          : "Could not load the latest release right now — tap Refresh Release Info.";
+        txt.textContent = lang === "ar" ? "تعذّر تجهيز الرابط" : "Link unavailable";
+        setPortalAlert(
+          "dlAlertBox",
+          "err",
+          lang === "ar" ? "تحقق من اتصال الإنترنت ثم أعد المحاولة." : "Check your internet connection and retry."
+        );
+      }
+    }
+
+    $("openMemberBtn").onclick = openMemberPortal;
+    if ($("heroAppBtn")) $("heroAppBtn").onclick = openMemberPortal;
+    $("closeMemberPortalBtn").onclick = () => $("memberPortalModal").classList.remove("open");
+    $("googleSignInBtn").onclick = handleGoogleSignIn;
+    $("memberSignOutBtn").onclick = () => handlePortalSignOut(false);
+    $("deniedSignOutBtn").onclick = () => handlePortalSignOut(false);
+    $("switchGoogleBtn").onclick = () => handlePortalSignOut(true);
+    $("refreshReleaseBtn").onclick = () => { cachedRelease = null; fetchOfficialRelease(); };
+
     applyLang();
+    syncPortalBrandIcon();
+    updateMemberNavButton();
+    if (FIREBASE_API_KEY) {
+      ensureFirebaseAuthSdk().catch(() => {});
+    }
     if (directReceiptKey) {
       loadDirectReceiptMode();
     } else {
