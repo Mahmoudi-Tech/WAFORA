@@ -1102,17 +1102,24 @@
                 <div style="font-weight:800;font-size:1rem;" id="dlReleaseTitle">تطبيق WAFORA الرسمي للأندرويد</div>
                 <div style="font-size:0.76rem;color:var(--muted);" data-i18n="dlSubtitle">نسخة أصلية موقّعة ومحدّثة تلقائياً</div>
               </div>
-              <span class="verified-pill" id="dlVersionPill">APK</span>
+              <span class="verified-pill" id="dlVersionPill">v1.1.0</span>
             </div>
 
             <div class="dl-meta-grid">
-              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">—</strong></div>
-              <div class="dl-meta-box"><small data-i18n="dlSizeLabel">الحجم</small><strong id="dlMetaSize">—</strong></div>
-              <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">—</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">1.1.0</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlSizeLabel">الحجم</small><strong id="dlMetaSize">40 MB</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">23/12/2026</strong></div>
             </div>
 
             <div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-bottom:5px;" data-i18n="dlNotesLabel">ما الجديد في هذا الإصدار</div>
-            <div class="dl-notes" id="dlReleaseNotes">—</div>
+            <div class="dl-notes" id="dlReleaseNotes">
+              <strong>تحديث WAFORA v1.1.0</strong><br/>
+              • نظام إشعارات جانبية احترافي يتطابق تماماً مع الوضع الداكن والنهاري مع شعار كل تاجر.<br/>
+              • توحيد صور المنتجات بين التطبيق والموقع بنفس الصورة الأصلية دون اختلاف.<br/>
+              • تطوير قسم المطبخ مع حذف الطلب وإظهار خلفية قائمة مناطق التوصيل بوضوح.<br/>
+              • تحسين نظام التحديث المباشر داخل التطبيق ودعم النص العريض.<br/>
+              • إضافة خريطة GPS وإحداثيات الفرع، ورفع إيصال التحويل الإلزامي، وتقييم العملاء بعد التسليم.
+            </div>
 
             <a class="dl-primary-btn disabled" id="downloadApkBtn" href="#" rel="noopener noreferrer" download>
               <span>⬇️</span>
@@ -4066,18 +4073,36 @@
       return ALLOWED_APK_PREFIXES.some(p => url.startsWith(p));
     }
 
+    const DEFAULT_RELEASE_META = {
+      versionName: "1.1.0",
+      sizeLabel: "40 MB",
+      dateLabel: "23/12/2026",
+      notesAr: "<B>تحديث WAFORA v1.1.0</B>\n• نظام إشعارات جانبية احترافي يتطابق تماماً مع الوضع الداكن والنهاري مع شعار كل تاجر.\n• توحيد صور المنتجات بين التطبيق والموقع بنفس الصورة الأصلية دون اختلاف.\n• تطوير قسم المطبخ مع حذف الطلب وإظهار خلفية قائمة مناطق التوصيل بوضوح.\n• تحسين نظام التحديث المباشر داخل التطبيق ودعم النص العريض.\n• إضافة خريطة GPS وإحداثيات الفرع، ورفع إيصال التحويل الإلزامي، وتقييم العملاء بعد التسليم.",
+      notesEn: "<B>WAFORA Update v1.1.0</B>\n• Refined side notifications matching dark & light themes with each merchant's own logo.\n• Identical product images synced directly between the app and website.\n• Redesigned Kitchen queue with order deletion and solid delivery area dropdown.\n• Improved direct in-app updater with bold release note formatting.\n• Branch GPS coordinates, required transfer receipt upload, and post-delivery reviews."
+    };
+
+    function formatReleaseDateDisplay(isoDate) {
+      if (!isoDate || typeof isoDate !== "string") return DEFAULT_RELEASE_META.dateLabel;
+      const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : isoDate.slice(0, 10);
+    }
+
     function renderReleaseCard(rel) {
       const btn = $("downloadApkBtn");
       const txt = $("downloadApkText");
-      $("dlReleaseTitle").textContent = rel.title || (lang === "ar" ? "تطبيق WAFORA الرسمي للأندرويد" : "Official WAFORA Android App");
-      $("dlVersionPill").textContent = `v${rel.versionName}`;
-      $("dlMetaVersion").textContent = `v${rel.versionName}`;
-      $("dlMetaSize").textContent = formatFileSizeMb(rel.apkSize);
-      $("dlMetaDate").textContent = rel.publishedAt ? rel.publishedAt.slice(0, 10) : "—";
-      appendSafeFormattedNotes($("dlReleaseNotes"), rel.notes);
-      if (rel.apkUrl && isAllowedApkUrl(rel.apkUrl)) {
+      const ver = (rel && rel.versionName) ? rel.versionName : DEFAULT_RELEASE_META.versionName;
+      $("dlReleaseTitle").textContent = (rel && rel.title) || (lang === "ar" ? "تطبيق WAFORA الرسمي للأندرويد" : "Official WAFORA Android App");
+      $("dlVersionPill").textContent = `v${ver}`;
+      $("dlMetaVersion").textContent = ver;
+      $("dlMetaSize").textContent = (rel && rel.apkSize > 0) ? formatFileSizeMb(rel.apkSize) : DEFAULT_RELEASE_META.sizeLabel;
+      $("dlMetaDate").textContent = (rel && rel.publishedAt) ? formatReleaseDateDisplay(rel.publishedAt) : DEFAULT_RELEASE_META.dateLabel;
+      const notesSource = (rel && rel.notes && rel.notes.trim())
+        ? rel.notes
+        : (lang === "ar" ? DEFAULT_RELEASE_META.notesAr : DEFAULT_RELEASE_META.notesEn);
+      appendSafeFormattedNotes($("dlReleaseNotes"), notesSource);
+      if (rel && rel.apkUrl && isAllowedApkUrl(rel.apkUrl)) {
         btn.href = rel.apkUrl;
-        btn.setAttribute("download", rel.apkName || `wafora-v${rel.versionName}.apk`);
+        btn.setAttribute("download", rel.apkName || `wafora-v${ver}.apk`);
         btn.classList.remove("disabled");
         txt.textContent = I18N[lang].dlBtnReady;
         setPortalAlert("dlAlertBox", "", "");
@@ -4099,6 +4124,14 @@
       btn.classList.add("disabled");
       txt.textContent = I18N[lang].dlBtnLoading;
       setPortalAlert("dlAlertBox", "", "");
+      $("dlVersionPill").textContent = `v${DEFAULT_RELEASE_META.versionName}`;
+      $("dlMetaVersion").textContent = DEFAULT_RELEASE_META.versionName;
+      $("dlMetaSize").textContent = DEFAULT_RELEASE_META.sizeLabel;
+      $("dlMetaDate").textContent = DEFAULT_RELEASE_META.dateLabel;
+      appendSafeFormattedNotes(
+        $("dlReleaseNotes"),
+        lang === "ar" ? DEFAULT_RELEASE_META.notesAr : DEFAULT_RELEASE_META.notesEn
+      );
       try {
         const res = await fetch(WAFORA_RELEASES_API, {
           headers: { Accept: "application/vnd.github+json" },
@@ -4107,7 +4140,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         const tag = String(json.tag_name || "").trim();
-        const versionName = tag.replace(/^v/i, "") || "1.1";
+        const versionName = tag.replace(/^v/i, "") || DEFAULT_RELEASE_META.versionName;
         const assets = Array.isArray(json.assets) ? json.assets : [];
         const apkAsset = assets.find(a => String(a.name || "").toLowerCase().endsWith(".apk")) || null;
         cachedRelease = {
@@ -4122,18 +4155,19 @@
         renderReleaseCard(cachedRelease);
       } catch (err) {
         console.warn("Release lookup error:", err);
-        $("dlVersionPill").textContent = "—";
-        $("dlMetaVersion").textContent = "—";
-        $("dlMetaSize").textContent = "—";
-        $("dlMetaDate").textContent = "—";
-        $("dlReleaseNotes").textContent = lang === "ar"
-          ? "تعذّر جلب بيانات أحدث إصدار حالياً — اضغط «تحديث بيانات الإصدار»."
-          : "Could not load the latest release right now — tap Refresh Release Info.";
-        txt.textContent = lang === "ar" ? "تعذّر تجهيز الرابط" : "Link unavailable";
+        $("dlVersionPill").textContent = `v${DEFAULT_RELEASE_META.versionName}`;
+        $("dlMetaVersion").textContent = DEFAULT_RELEASE_META.versionName;
+        $("dlMetaSize").textContent = DEFAULT_RELEASE_META.sizeLabel;
+        $("dlMetaDate").textContent = DEFAULT_RELEASE_META.dateLabel;
+        appendSafeFormattedNotes(
+          $("dlReleaseNotes"),
+          lang === "ar" ? DEFAULT_RELEASE_META.notesAr : DEFAULT_RELEASE_META.notesEn
+        );
+        txt.textContent = lang === "ar" ? "تعذّر تجهيز الرابط الآن" : "Link unavailable right now";
         setPortalAlert(
           "dlAlertBox",
-          "err",
-          lang === "ar" ? "تحقق من اتصال الإنترنت ثم أعد المحاولة." : "Check your internet connection and retry."
+          "warn",
+          lang === "ar" ? "تعذّر الوصول لملف التثبيت حالياً — اضغط «تحديث بيانات الإصدار»." : "Could not reach the release file right now — tap Refresh Release Info."
         );
       }
     }
