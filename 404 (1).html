@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>WAFORA — Redirecting...</title>
+  <script>
+    (function () {
+      var path = location.pathname || "/";
+      // Forward Firebase Auth handler paths directly to the real Firebase Auth domain
+      if (path.indexOf("/__/auth/") === 0 || path.indexOf("/__/firebase/") === 0) {
+        location.replace("https://gen-lang-client-0446424530.firebaseapp.com" + path + location.search + location.hash);
+        return;
+      }
+      var parts = path.split("/").filter(Boolean);
+      var slug = (parts[parts.length - 1] || "").toLowerCase();
+      var reserved = { handler: 1, iframe: 1, experiments: 1, init: 1, privacy: 1, terms: 1, config: 1, auth: 1 };
+      var extra = new URLSearchParams(location.search);
+      if (slug && !reserved[slug] && /^[a-z0-9\-]{3,40}$/.test(slug)) {
+        extra.set("shop", slug);
+        location.replace("/?" + extra.toString());
+      } else if (location.search) {
+        location.replace("/" + location.search);
+      } else {
+        location.replace("/");
+      }
+    })();
+  </script>
+</head>
+<body style="background:#120B08;color:#FFF8EE;font-family:sans-serif;text-align:center;padding-top:20vh;">
+  <p>جاري تحويلك إلى متجر WAFORA...</p>
+</body>
+</html>
