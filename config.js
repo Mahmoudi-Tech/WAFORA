@@ -3,4 +3,4 @@
 // Make sure your website domain (e.g. wafora.wasmer.app) is added under:
 // Firebase Console -> Authentication -> Settings -> Authorized domains.
 window.WAFORA_FIREBASE_API_KEY = "AIzaSyDzPLt0giWRAgC3P19cN54-ZsOWyZ7jefk";
-window.WAFORA_FIREBASE_AUTH_DOMAIN = "wafora.wasmer.app";
+window.WAFORA_FIREBASE_AUTH_DOMAIN = "gen-lang-client-0446424530.firebaseapp.com";
