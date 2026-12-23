@@ -659,6 +659,19 @@
       text-align: center; color: var(--muted); font-size: 0.84rem;
     }
     footer a { color: var(--orange); text-decoration: none; font-weight: 700; }
+    footer a:hover { text-decoration: underline; }
+    .footer-links {
+      display: flex; justify-content: center; align-items: center;
+      flex-wrap: wrap; gap: 10px 18px; margin-bottom: 10px;
+    }
+    .footer-links a {
+      color: var(--muted); font-weight: 700; font-size: 0.82rem;
+      padding: 4px 8px; border-radius: 8px; transition: color .15s, background .15s;
+    }
+    .footer-links a:hover {
+      color: var(--green); background: rgba(0, 230, 118, 0.08); text-decoration: none;
+    }
+    .footer-dot { color: var(--border); user-select: none; }
 
     /* Official Member Gmail Login & App Download Portal */
     .member-nav-btn {
@@ -1247,6 +1260,11 @@
 
   <footer>
     <div class="container">
+      <div class="footer-links">
+        <a href="./privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a>
+        <span class="footer-dot" aria-hidden="true">•</span>
+        <a href="./terms.html" data-i18n="termsLink">شروط الاستخدام</a>
+      </div>
       <p>© 2026 <strong style="color:var(--text);">WAFORA</strong> — <a href="https://wafora.wasmer.app/" target="_blank" rel="noopener">wafora.wasmer.app</a></p>
     </div>
   </footer>
@@ -1363,7 +1381,9 @@
         dlStep1T: "1. تحميل", dlStep1D: "اضغط لتحميل ملف APK",
         dlStep2T: "2. السماح", dlStep2D: "اسمح بالتثبيت من المتصفح",
         dlStep3T: "3. تثبيت", dlStep3D: "افتح التطبيق بحسابك",
-        refreshRelease: "↻ تحديث بيانات الإصدار"
+        refreshRelease: "↻ تحديث بيانات الإصدار",
+        privacyLink: "سياسة الخصوصية",
+        termsLink: "شروط الاستخدام"
       },
       en: {
         cart: "Cart", cartTitle: "Your Cart", badge: "⚡ Live synced menu & instant orders",
@@ -1422,7 +1442,9 @@
         dlStep1T: "1. Download", dlStep1D: "Tap to fetch APK file",
         dlStep2T: "2. Allow", dlStep2D: "Permit browser install",
         dlStep3T: "3. Install", dlStep3D: "Open & sign in",
-        refreshRelease: "↻ Refresh Release Info"
+        refreshRelease: "↻ Refresh Release Info",
+        privacyLink: "Privacy Policy",
+        termsLink: "Terms of Service"
       }
     };
 
