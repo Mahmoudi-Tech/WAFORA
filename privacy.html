@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>سياسة الخصوصية | Privacy Policy — WAFORA</title>
+  <meta name="description" content="سياسة الخصوصية الرسمية لمنصة وتطبيق WAFORA — Official Privacy Policy for WAFORA platform and Android app." />
+  <link rel="icon" type="image/jpeg" href="__WAFORA_LOGO_DATA_URL__" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1220;
+      --bg-abyss: #070C17;
+      --surface: #111A2E;
+      --surface-elev: #17223B;
+      --border: #243352;
+      --text: #FFFFFF;
+      --muted: #8FA1C1;
+      --green: #00E676;
+      --green-dark: #00B248;
+      --orange: #FF7A18;
+      --gold: #FFC145;
+      --red: #FF5252;
+      --blue: #38BDF8;
+      --radius: 18px;
+      color-scheme: dark;
+    }
+    html[data-theme="light"] {
+      --bg: #F4F7FB;
+      --bg-abyss: #E7EDF5;
+      --surface: #FFFFFF;
+      --surface-elev: #F1F5FA;
+      --border: #D2DCE8;
+      --text: #0B1220;
+      --muted: #52627A;
+      --green: #009E52;
+      --green-dark: #007A3D;
+      --orange: #D95F02;
+      --gold: #B87B00;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Cairo", "Outfit", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 230, 118, 0.08), transparent 36%),
+        radial-gradient(circle at top right, rgba(255, 193, 69, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.75;
+    }
+    .container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 12, 23, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] header { background: rgba(255, 255, 255, 0.90); }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
+    .logo-box {
+      width: 42px; height: 42px; border-radius: 13px; overflow: hidden;
+      border: 1.5px solid rgba(255, 193, 69, 0.65); flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-title { font-family: "Outfit", "Cairo", sans-serif; font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); direction: ltr; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 12px; padding: 7px 12px; font-family: inherit; font-weight: 700;
+      font-size: 0.82rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .pill-btn:hover { border-color: var(--green); transform: translateY(-1px); }
+
+    .hero-card {
+      margin: 24px 0 18px;
+      padding: 26px 24px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(0, 230, 118, 0.12), rgba(255, 193, 69, 0.08)),
+        var(--surface);
+      border: 1px solid rgba(255, 193, 69, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.20);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 99px;
+      background: rgba(0, 230, 118, 0.14); border: 1px solid rgba(0, 230, 118, 0.42);
+      color: var(--green); font-size: 0.76rem; font-weight: 800; margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.45rem, 3.2vw, 2.05rem); font-weight: 800; line-height: 1.3; }
+    .hero-desc { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+    }
+    .meta-chip {
+      padding: 4px 11px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--muted); font-weight: 700;
+    }
+    .meta-chip strong { color: var(--gold); font-family: "JetBrains Mono", monospace; }
+
+    .policy-nav {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    }
+    .policy-nav a {
+      text-decoration: none; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 99px;
+      padding: 6px 13px; font-size: 0.78rem; font-weight: 700;
+    }
+    .policy-nav a:hover { color: var(--green); border-color: var(--green); }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .section-card:hover { border-color: rgba(255, 193, 69, 0.45); }
+    .section-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .section-num {
+      width: 30px; height: 30px; border-radius: 10px;
+      display: grid; place-items: center; flex-shrink: 0;
+      background: rgba(255, 193, 69, 0.16); border: 1px solid rgba(255, 193, 69, 0.4);
+      color: var(--gold); font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 0.82rem;
+    }
+    h2 { font-size: 1.08rem; font-weight: 800; color: var(--text); }
+    p { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+    p:last-child { margin-bottom: 0; }
+    ul { padding-inline-start: 20px; color: var(--muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+    li strong { color: var(--text); }
+    .highlight-box {
+      margin-top: 10px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--text); font-size: 0.86rem;
+    }
+    .contact-card {
+      background:
+        linear-gradient(135deg, rgba(255, 122, 24, 0.10), rgba(0, 230, 118, 0.08)),
+        var(--surface);
+      border: 1px solid rgba(0, 230, 118, 0.38);
+      border-radius: var(--radius);
+      padding: 20px 22px; margin: 18px 0 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .contact-btn {
+      background: linear-gradient(135deg, #00E676, #FFC145); color: #070C17;
+      border-radius: 12px; padding: 10px 18px; text-decoration: none;
+      font-weight: 800; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 20px 0 30px;
+      text-align: center; color: var(--muted); font-size: 0.84rem;
+    }
+    .footer-links {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 10px;
+    }
+    .footer-links a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 0.82rem; }
+    .footer-links a:hover, .footer-links a.active { color: var(--green); }
+    footer .brand-link { color: var(--orange); text-decoration: none; font-weight: 700; }
+
+    .lang-en { display: none; }
+    html[lang="en"] .lang-ar { display: none; }
+    html[lang="en"] .lang-en { display: block; }
+    html[lang="en"] span.lang-en { display: inline; }
+    span.lang-ar { display: inline; }
+    html[lang="en"] span.lang-ar { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="./index.html" class="brand">
+        <div class="logo-box"><img src="__WAFORA_LOGO_DATA_URL__" alt="WAFORA" /></div>
+        <div>
+          <div class="brand-title">WAFORA</div>
+          <div class="brand-sub">wafora.wasmer.app</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="./index.html" class="pill-btn"><span class="lang-ar">← الرئيسية</span><span class="lang-en">← Home</span></a>
+        <a href="./terms.html" class="pill-btn"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms</span></a>
+        <button class="pill-btn" id="langBtn" type="button">EN</button>
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <div class="badge">🛡️ <span class="lang-ar">سياسة الخصوصية الرسمية</span><span class="lang-en">Official Privacy Policy</span></div>
+      <h1>
+        <span class="lang-ar">سياسة الخصوصية لمنصة وتطبيق WAFORA</span>
+        <span class="lang-en">WAFORA Platform &amp; App Privacy Policy</span>
+      </h1>
+      <p class="hero-desc lang-ar">نحن نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية وبيانات متجرك بأعلى معايير الأمان والشفافية عند استخدام موقع WAFORA أو تطبيق الأندرويد الرسمي.</p>
+      <p class="hero-desc lang-en">We respect your privacy and are committed to protecting your personal and merchant data with strong security and transparency when using the WAFORA website or official Android app.</p>
+      <div class="meta-row">
+        <div class="meta-chip"><span class="lang-ar">آخر تحديث:</span><span class="lang-en">Last updated:</span> <strong>23/12/2026</strong></div>
+        <div class="meta-chip"><span class="lang-ar">المنصة:</span><span class="lang-en">Platform:</span> <strong>wafora.wasmer.app</strong></div>
+        <div class="meta-chip"><span class="lang-ar">الإصدار:</span><span class="lang-en">Version:</span> <strong>1.1.0</strong></div>
+      </div>
+    </section>
+
+    <nav class="policy-nav" aria-label="Sections">
+      <a href="#s1"><span class="lang-ar">البيانات التي نجمعها</span><span class="lang-en">Data Collected</span></a>
+      <a href="#s2"><span class="lang-ar">استخدام البيانات</span><span class="lang-en">How We Use Data</span></a>
+      <a href="#s3"><span class="lang-ar">دخول Google</span><span class="lang-en">Google Sign-In</span></a>
+      <a href="#s4"><span class="lang-ar">الموقع الجغرافي</span><span class="lang-en">Location (GPS)</span></a>
+      <a href="#s5"><span class="lang-ar">الأمان والاحتفاظ</span><span class="lang-en">Security</span></a>
+      <a href="#s6"><span class="lang-ar">حقوقك وحذف البيانات</span><span class="lang-en">Your Rights</span></a>
+    </nav>
+
+    <section class="section-card" id="s1">
+      <div class="section-head"><div class="section-num">01</div><h2><span class="lang-ar">البيانات التي نجمعها</span><span class="lang-en">Information We Collect</span></h2></div>
+      <div class="lang-ar">
+        <p>عند استخدام خدمات <strong>WAFORA</strong> قد نجمع الحد الأدنى اللازم لتشغيل الخدمة فقط، ويشمل ذلك:</p>
+        <ul>
+          <li><strong>بيانات الحساب:</strong> الاسم الظاهر، عنوان البريد الإلكتروني (Gmail)، وصورة الملف الشخصي عند تسجيل الدخول بحساب Google. لا نطلب ولا نخزن كلمة مرور Google الخاصة بك مطلقاً.</li>
+          <li><strong>بيانات المتجر والمنتجات (للتجار):</strong> اسم المتجر، الشعار، أوقات العمل، قائمة المنتجات وأسعارها وصورها، مناطق وأسعار التوصيل، وأرقام المحافظ الإلكترونية التي يختار التاجر عرضها.</li>
+          <li><strong>بيانات الطلبات والإيصالات:</strong> اسم العميل، رقم الهاتف، العنوان، ملخص الأصناف، ملاحظات الطلب، ورقم/صورة إيصال التحويل عند اختيار الدفع بالمحفظة الإلكترونية.</li>
+          <li><strong>المعلومات التقنية الأساسية:</strong> نوع الجهاز وإصدار النظام وإصدار التطبيق لأغراض الدعم الفني، التحقق من الجلسات، وتقديم تحديثات التطبيق.</li>
+        </ul>
+      </div>
+      <div class="lang-en">
+        <p>When using <strong>WAFORA</strong>, we collect only the minimum information needed to operate the service:</p>
+        <ul>
+          <li><strong>Account Information:</strong> Display name, email address (Gmail), and profile photo when signing in with Google. We never request or store your Google password.</li>
+          <li><strong>Merchant &amp; Catalog Data:</strong> Shop name, logo, working hours, product catalog (names, prices, photos), delivery zones/fees, and payment wallet numbers chosen by the merchant.</li>
+          <li><strong>Orders &amp; Payment Receipts:</strong> Customer name, phone number, delivery address, item summary, notes, and sender reference/receipt image when selecting e-wallet transfer.</li>
+          <li><strong>Basic Technical Metadata:</strong> Device model, OS version, and app version for security, session integrity, and delivering official app updates.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-card" id="s2">
+      <div class="section-head"><div class="section-num">02</div><h2><span class="lang-ar">كيف نستخدم بياناتك</span><span class="lang-en">How We Use Your Information</span></h2></div>
+      <div class="lang-ar">
+        <ul>
+          <li>إنشاء وإدارة حسابات التجار والعملاء وتأمين صلاحيات الوصول لكل متجر بشكل منفصل تماماً.</li>
+          <li>مزامنة قوائم الطعام والأسعار والصور لحظياً بين التطبيق والموقع الإلكتروني.</li>
+          <li>تنفيذ الطلبات، إرسال الإشعارات الفورية للتاجر، وإصدار فواتير QR لمتابعة حالة الطلب.</li>
+          <li>التحقق من حسابات الأعضاء الموثقين لإتاحة تحميل أحدث إصدار رسمي من التطبيق.</li>
+          <li>منع إساءة الاستخدام وحماية أمان المنصة وقاعدة البيانات.</li>
+        </ul>
+        <p style="margin-top:8px;"><strong>نحن لا نبيع أو نؤجر بياناتك الشخصية لأي جهة إعلانية أو طرف ثالث.</strong></p>
+      </div>
+      <div class="lang-en">
+        <ul>
+          <li>Authenticate merchants and customers and enforce strict per-shop data isolation.</li>
+          <li>Sync menus, prices, and product images live between the Android app and website.</li>
+          <li>Process orders, deliver real-time alerts to merchants, and generate QR receipts for live order tracking.</li>
+          <li>Verify registered app members before unlocking the official Android app download portal.</li>
+          <li>Prevent abuse and protect platform security and database integrity.</li>
+        </ul>
+        <p style="margin-top:8px;"><strong>We never sell or rent your personal information to advertisers or third parties.</strong></p>
+      </div>
+    </section>
+
+    <section class="section-card" id="s3">
+      <div class="section-head"><div class="section-num">03</div><h2><span class="lang-ar">بيانات تسجيل الدخول عبر Google</span><span class="lang-en">Google Sign-In &amp; Limited Use</span></h2></div>
+      <div class="lang-ar">
+        <p>تعتمد منصة WAFORA على تسجيل الدخول الآمن عبر Google للتحقق من هوية المستخدمين دون الحاجة لكلمات مرور إضافية. نطلب فقط الصلاحيات الأساسية للتعريف بالحساب (الاسم، البريد الإلكتروني، وصورة الحساب).</p>
+        <div class="highlight-box">
+          <strong>التزام الاستخدام المحدود:</strong> يتوافق استخدام ونقل بيانات حساب Google المستلمة داخل WAFORA مع سياسة بيانات مستخدمي خدمات Google API، ولا يُستخدم البريد الإلكتروني أو بيانات الهوية في الإعلانات أو البيع أو التتبع الخارجي.
+        </div>
+      </div>
+      <div class="lang-en">
+        <p>WAFORA uses Google Sign-In to authenticate users securely without separate passwords. We request only basic profile identity scopes (name, email address, and profile photo).</p>
+        <div class="highlight-box">
+          <strong>Limited Use Commitment:</strong> WAFORA's use and transfer of information received from Google APIs strictly adheres to the Google API Services User Data Policy. Your email and identity data are never sold, used for ads, or shared for external tracking.
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="s4">
+      <div class="section-head"><div class="section-num">04</div><h2><span class="lang-ar">الموقع الجغرافي (GPS) والصور</span><span class="lang-en">Location (GPS) &amp; Media Uploads</span></h2></div>
+      <div class="lang-ar">
+        <ul>
+          <li><strong>إحداثيات GPS:</strong> تُستخدم فقط عندما يختار العميل أو التاجر تحديد موقع التوصيل أو الفرع على الخريطة لحساب المسافة وتسهيل وصول المندوب بشكل أسرع.</li>
+          <li><strong>رفع الصور:</strong> عند رفع شعار المتجر، صور المنتجات، أو إيصال التحويل، تُضغط الصور وتُحفظ بأمان لعرضها فقط في الغرض المخصص لها داخل النظام. لا نطلب صلاحيات وصول شاملة لملفات جهازك.</li>
+        </ul>
+      </div>
+      <div class="lang-en">
+        <ul>
+          <li><strong>GPS Coordinates:</strong> Used only when a customer or merchant voluntarily pins a delivery or branch location on the map to calculate delivery distance and guide riders accurately.</li>
+          <li><strong>Uploaded Images:</strong> Shop logos, product photos, and transfer receipts are compressed and stored solely for their intended purpose. We do not request broad storage access to your device media library.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section-card" id="s5">
+      <div class="section-head"><div class="section-num">05</div><h2><span class="lang-ar">حماية البيانات والاحتفاظ بها</span><span class="lang-en">Data Security &amp; Retention</span></h2></div>
+      <div class="lang-ar">
+        <p>تُخزَّن بيانات منصة WAFORA عبر بنية <strong>Google Firebase / Cloud Firestore</strong> مع تشفير الاتصال (HTTPS/TLS) وقواعد أمان صارمة تعزل بيانات كل متجر وتمنع الوصول غير المصرّح به. نحتفظ بالبيانات فقط طالما كان الحساب أو المتجر نشطاً أو بالقدر اللازم لإدارة الطلبات والسجلات.</p>
+      </div>
+      <div class="lang-en">
+        <p>WAFORA stores platform data on <strong>Google Firebase / Cloud Firestore</strong> with encrypted connections (HTTPS/TLS) and strict tenant-isolation security rules to prevent unauthorized access. Data is retained only for as long as the account or shop remains active or required for order records.</p>
+      </div>
+    </section>
+
+    <section class="section-card" id="s6">
+      <div class="section-head"><div class="section-num">06</div><h2><span class="lang-ar">حقوقك وطلب حذف البيانات</span><span class="lang-en">Your Rights &amp; Data Deletion</span></h2></div>
+      <div class="lang-ar">
+        <p>يحق لك في أي وقت الاطلاع على بيانات حسابك، تعديلها، أو طلب حذف حسابك وبيانات متجرك بالكامل. لتقديم طلب حذف أو استفسار حول الخصوصية، راسلنا مباشرة عبر البريد الإلكتروني الموضح أدناه، وسنعالج الطلب في أقرب وقت ممكن.</p>
+      </div>
+      <div class="lang-en">
+        <p>You may request access to, correction of, or full deletion of your account and associated shop data at any time. Contact us directly using the email below and we will promptly process your request.</p>
+      </div>
+    </section>
+
+    <section class="section-card" id="s7">
+      <div class="section-head"><div class="section-num">07</div><h2><span class="lang-ar">التحديثات على هذه السياسة</span><span class="lang-en">Policy Updates</span></h2></div>
+      <div class="lang-ar">
+        <p>قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر لتعكس تطورات التطبيق أو المتطلبات التنظيمية، وسيتم نشر أي تحديث مباشرة على هذه الصفحة مع تعديل تاريخ «آخر تحديث».</p>
+      </div>
+      <div class="lang-en">
+        <p>We may update this Privacy Policy periodically to reflect service improvements or regulatory requirements. Any revisions will be posted directly on this page with an updated effective date.</p>
+      </div>
+    </section>
+
+    <div class="contact-card">
+      <div>
+        <h2 style="margin-bottom:4px;"><span class="lang-ar">التواصل بخصوص الخصوصية</span><span class="lang-en">Privacy Contact</span></h2>
+        <p style="margin:0;"><span class="lang-ar">لأي استفسار أو طلب حذف بيانات، تواصل معنا مباشرة:</span><span class="lang-en">For any privacy inquiries or data deletion requests:</span> <strong style="direction:ltr;display:inline-block;color:var(--text);">Mr.TiBia.com@gmail.com</strong></p>
+      </div>
+      <a class="contact-btn" href="mailto:Mr.TiBia.com@gmail.com?subject=WAFORA%20Privacy%20Inquiry">✉️ <span class="lang-ar">مراسلة الإدارة</span><span class="lang-en">Email Support</span></a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="./index.html"><span class="lang-ar">الرئيسية</span><span class="lang-en">Home</span></a>
+        <a href="./privacy.html" class="active"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
+        <a href="./terms.html"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
+      </div>
+      <p>© 2026 <strong style="color:var(--text);">WAFORA</strong> — <a class="brand-link" href="https://wafora.wasmer.app/" target="_blank" rel="noopener">wafora.wasmer.app</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const langBtn = document.getElementById("langBtn");
+      const themeBtn = document.getElementById("themeBtn");
+      function setLang(l) {
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+        langBtn.textContent = l === "ar" ? "EN" : "عربي";
+        try { localStorage.setItem("wafora_legal_lang", l); } catch (_) {}
+      }
+      function setTheme(t) {
+        document.documentElement.dataset.theme = t;
+        themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+        try { localStorage.setItem("wafora_legal_theme", t); } catch (_) {}
+      }
+      try {
+        const savedLang = localStorage.getItem("wafora_legal_lang");
+        const savedTheme = localStorage.getItem("wafora_legal_theme");
+        if (savedLang === "en" || savedLang === "ar") setLang(savedLang);
+        if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
+      } catch (_) {}
+      langBtn.onclick = () => setLang(document.documentElement.lang === "ar" ? "en" : "ar");
+      themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    })();
+  </script>
+</body>
+</html>
