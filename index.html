@@ -1496,6 +1496,29 @@
       border: 0; background: transparent; color: var(--orange);
       font-weight: 800; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;
     }
+    .area-input-error {
+      border-color: #FF4D5E !important;
+      box-shadow: 0 0 0 3px rgba(255, 77, 94, 0.22) !important;
+      animation: areaShake 0.34s ease;
+    }
+    @keyframes areaShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+    .area-error-msg {
+      display: none;
+      margin-top: 5px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255, 77, 94, 0.12);
+      border: 1px solid rgba(255, 77, 94, 0.4);
+      color: #FF4D5E;
+      font-size: 0.79rem;
+      font-weight: 800;
+    }
+    .area-error-msg.show { display: block; }
 
     /* Toast */
     .toast {
@@ -2316,12 +2339,13 @@
           <input id="custPhone" type="tel" maxlength="30" placeholder="01000000000" />
         </div>
         <div class="field" id="areaWrap">
-          <label data-i18n="custArea">منطقة التوصيل (الزقازيق)</label>
+          <label data-i18n="custArea">منطقة التوصيل (إلزامي) *</label>
           <div class="area-autocomplete">
-            <input id="custArea" type="text" autocomplete="off" maxlength="100" placeholder="اكتب اسم المنطقة (مثال: القومية، كفر الإشارة، شارع المحافظة)" />
+            <input id="custArea" type="text" autocomplete="off" maxlength="100" required aria-required="true" placeholder="اكتب اسم المنطقة (مثال: القومية، كفر الإشارة، شارع المحافظة)" />
             <div class="area-dropdown" id="areaDropdown"></div>
           </div>
           <div class="area-fee-badge" id="areaFeeBadge" style="display:none;"></div>
+          <div class="area-error-msg" id="areaErrorMsg" role="alert"></div>
         </div>
         <div class="field" id="gpsWrap">
           <label data-i18n="custGps">موقع التوصيل على الخريطة (GPS — لوصول المندوب أسرع)</label>
@@ -2450,7 +2474,7 @@
         apply: "تطبيق", fulfillment: "طريقة الاستلام",
         delivery: "توصيل للمنزل", pickup: "استلام من الفرع", payment: "طريقة الدفع",
         cash: "كاش عند الاستلام", card: "بطاقة بنكية", wallet: "محفظة إلكترونية (فودافون كاش / إنستا باي)",
-        custName: "اسم العميل", custPhone: "رقم الهاتف / واتساب", custArea: "منطقة التوصيل (الزقازيق)", custGps: "موقع التوصيل على الخريطة (GPS — لوصول المندوب أسرع)", custAddress: "عنوان التوصيل",
+        custName: "اسم العميل", custPhone: "رقم الهاتف / واتساب", custArea: "منطقة التوصيل (إلزامي) *", custGps: "موقع التوصيل على الخريطة (GPS — لوصول المندوب أسرع)", custAddress: "عنوان التوصيل",
         deliveryFee: "رسوم التوصيل",
         areaPlaceholder: "اكتب اسم المنطقة (مثال: القومية، كفر الإشارة، شارع المحافظة)",
         custNotes: "ملاحظات للطلب (اختياري)",
@@ -2526,7 +2550,7 @@
         apply: "Apply", fulfillment: "Fulfillment",
         delivery: "Home Delivery", pickup: "Store Pickup", payment: "Payment Method",
         cash: "Cash", card: "Card", wallet: "E-Wallet (Vodafone Cash / InstaPay)",
-        custName: "Customer Name", custPhone: "Phone / WhatsApp", custArea: "Delivery Area (Zagazig)", custGps: "Delivery Pin on Map (GPS — faster rider arrival)", custAddress: "Delivery Address",
+        custName: "Customer Name", custPhone: "Phone / WhatsApp", custArea: "Delivery Area (Required) *", custGps: "Delivery Pin on Map (GPS — faster rider arrival)", custAddress: "Delivery Address",
         deliveryFee: "Delivery Fee",
         areaPlaceholder: "Type area name (e.g. Al Qawmia, Kafr Al Eshara, Governorate St)",
         custNotes: "Order Notes (optional)",
@@ -3117,11 +3141,47 @@
           selectedDeliveryArea = chosen;
           $("custArea").value = lang === "ar" ? chosen.ar : chosen.en;
           dd.classList.remove("open");
+          clearAreaError();
           updateSelectedAreaBadge();
           renderCart();
         };
       });
       dd.classList.add("open");
+    }
+
+    function clearAreaError() {
+      const inp = $("custArea");
+      const err = $("areaErrorMsg");
+      if (inp) inp.classList.remove("area-input-error");
+      if (err) {
+        err.classList.remove("show");
+        err.textContent = "";
+      }
+    }
+
+    function showAreaError(msg) {
+      const inp = $("custArea");
+      const err = $("areaErrorMsg");
+      const wrap = $("areaWrap");
+      if (err) {
+        err.textContent = msg;
+        err.classList.add("show");
+      }
+      if (inp) {
+        inp.classList.remove("area-input-error");
+        void inp.offsetWidth;
+        inp.classList.add("area-input-error");
+      }
+      if (wrap) {
+        try { wrap.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+      }
+      setTimeout(() => {
+        if (inp) {
+          inp.focus({ preventScroll: true });
+          renderAreaDropdown(inp.value);
+        }
+      }, 120);
+      showToast(msg);
     }
     let activeBranches = [];
     let products = [];
@@ -5140,6 +5200,30 @@
 
       if (!custName) return alert(lang === "ar" ? "من فضلك أدخل اسم العميل" : "Please enter your name");
       if (custPhone.length < 5) return alert(lang === "ar" ? "من فضلك أدخل رقم هاتف صحيح (5 أرقام على الأقل)" : "Please enter a valid phone number");
+      if (fulfillment === "DELIVERY") {
+        if (!selectedDeliveryArea && $("custArea")) {
+          const normArea = normalizeAreaText($("custArea").value);
+          if (normArea) {
+            const matchedArea = activeDeliveryZones().find(a =>
+              normalizeAreaText(a.ar) === normArea || normalizeAreaText(a.en) === normArea
+            );
+            if (matchedArea) {
+              selectedDeliveryArea = matchedArea;
+              updateSelectedAreaBadge();
+              renderCart();
+            }
+          }
+        }
+        if (!selectedDeliveryArea) {
+          showAreaError(
+            lang === "ar"
+              ? "إلزامي: يجب اختيار منطقة التوصيل من القائمة قبل إتمام الطلب"
+              : "Required: please choose your delivery area from the list before ordering"
+          );
+          return;
+        }
+        clearAreaError();
+      }
       if (paymentMethod === "WALLET") {
         if (paymentRef.length < 4) {
           $("paymentRefInput")?.focus();
@@ -5375,6 +5459,7 @@
       if ($("gpsWrap")) $("gpsWrap").style.display = isDelivery ? "flex" : "none";
       $("addressWrap").style.display = isDelivery ? "flex" : "none";
       if (!isDelivery && $("areaDropdown")) $("areaDropdown").classList.remove("open");
+      if (!isDelivery) clearAreaError();
       updateSelectedAreaBadge();
       updateGpsStatusUI();
       renderCart();
@@ -5431,6 +5516,7 @@
         );
         if (exact) {
           selectedDeliveryArea = exact;
+          clearAreaError();
         } else {
           selectedDeliveryArea = null;
         }
