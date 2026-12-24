@@ -160,15 +160,348 @@
       display: none;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(255, 184, 46, 0.16);
       border: 1px solid rgba(255, 184, 46, 0.45);
       color: var(--gold);
       font-weight: 800;
       font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .shop-rating-badge:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(255, 184, 46, 0.28);
     }
     .shop-rating-badge.show { display: inline-flex; }
+
+    /* Verified Customer Reviews Showcase */
+    .reviews-section {
+      display: none;
+      margin: 6px 0 calc(108px + env(safe-area-inset-bottom, 0px));
+      padding-top: 8px;
+    }
+    .reviews-section.show { display: block; }
+    .reviews-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .reviews-title {
+      font-size: clamp(1.12rem, 2.6vw, 1.45rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.25;
+    }
+    .reviews-sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .reviews-summary-card {
+      background: linear-gradient(135deg, rgba(255, 143, 31, 0.12), rgba(31, 226, 135, 0.06)), var(--surface);
+      border: 1px solid rgba(255, 184, 46, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(140px, 190px) 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+    @media (max-width: 600px) {
+      .reviews-summary-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 15px;
+      }
+    }
+    .reviews-score-box {
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: rgba(255, 184, 46, 0.08);
+      border: 1px solid rgba(255, 184, 46, 0.24);
+    }
+    .reviews-big-score {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--gold);
+      font-family: "JetBrains Mono", "Outfit", monospace;
+    }
+    .reviews-big-stars {
+      color: var(--gold);
+      font-size: 1.15rem;
+      letter-spacing: 2px;
+      margin: 6px 0 4px;
+    }
+    .reviews-score-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .rating-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rating-bar-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 34px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .rating-bar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .rating-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reviews-filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 6px;
+    }
+    .rev-filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 7px 14px;
+      min-height: 36px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .rev-filter-chip:hover { color: var(--text); border-color: rgba(255, 143, 31, 0.5); }
+    .rev-filter-chip.active {
+      background: rgba(255, 143, 31, 0.18);
+      color: var(--orange);
+      border-color: var(--orange);
+      box-shadow: 0 0 12px rgba(255, 143, 31, 0.26);
+    }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+      gap: 14px;
+    }
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .review-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 184, 46, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+    .review-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .review-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--orange), var(--gold));
+      color: #0E1626;
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(255, 143, 31, 0.28);
+    }
+    .review-author-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .review-author-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .review-author-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .review-verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(31, 226, 135, 0.14);
+      border: 1px solid rgba(31, 226, 135, 0.42);
+      color: var(--green);
+      font-size: 0.66rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .review-phone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .review-stars-date {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .review-stars-row {
+      color: var(--gold);
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      line-height: 1;
+    }
+    .review-date-pill {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      font-family: "JetBrains Mono", "Cairo", monospace;
+    }
+    .review-products-box {
+      background: rgba(255, 143, 31, 0.06);
+      border: 1px solid rgba(255, 143, 31, 0.22);
+      border-radius: 13px;
+      padding: 8px 10px;
+    }
+    .review-products-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--orange);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .review-products-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .review-prod-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(255, 143, 31, 0.14);
+      border: 1px solid rgba(255, 143, 31, 0.34);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .review-comment-box {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.07);
+      border-inline-start: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      word-break: break-word;
+    }
+    .review-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .rcp-phone-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(22, 101, 52, 0.1);
+      border: 1px solid rgba(22, 101, 52, 0.25);
+      color: #166534;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .rcp-phone-input {
+      width: 100%;
+      border: 1px solid #E8D5BC;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: "JetBrains Mono", "Cairo", sans-serif;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      background: #fff;
+      color: #0F172A;
+      direction: ltr;
+    }
+    .reviews-empty-filter {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+    .grid.has-reviews-below {
+      padding-bottom: 24px;
+    }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; overflow-x: clip; }
@@ -638,7 +971,91 @@
       color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 0.94rem;
     }
     .search-input:focus { outline: none; border-color: var(--green); }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; max-width: 100%; }
+    .cats { display: flex; gap: 10px; overflow-x: auto; padding: 12px 10px 14px; margin: -6px -6px 0; -webkit-overflow-scrolling: touch; max-width: calc(100% + 12px); scrollbar-width: thin; }
+    #categoriesBar .cat-chip {
+      position: relative;
+      isolation: isolate;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 99px; padding: 8px 15px; min-height: 38px;
+      cursor: pointer; font-weight: 700; font-size: 0.84rem; white-space: nowrap; flex-shrink: 0;
+      transform: scale(1) translateZ(0); transform-origin: center;
+      box-shadow: 0 0 0 0 rgba(255, 143, 31, 0), 0 0 0 0 rgba(255, 143, 31, 0);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.26s ease,
+                  border-color 0.26s ease,
+                  color 0.22s ease;
+      will-change: transform, box-shadow;
+    }
+    #categoriesBar .cat-chip::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 99px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.88);
+      background: radial-gradient(circle, rgba(255, 143, 31, 0.36) 0%, rgba(255, 143, 31, 0) 72%);
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: -1;
+    }
+    #categoriesBar .cat-chip:active {
+      transform: scale(0.95) translateZ(0);
+    }
+    @media (hover: hover) {
+      #categoriesBar .cat-chip:not(.active):hover {
+        color: var(--text);
+        border-color: rgba(255, 143, 31, 0.45);
+        transform: scale(1.03) translateZ(0);
+      }
+    }
+    #categoriesBar .cat-chip.active {
+      background: rgba(255, 143, 31, 0.2);
+      color: var(--orange);
+      border-color: var(--orange);
+      transform: scale(1.06) translateZ(0);
+      box-shadow: 0 0 0 2px rgba(255, 143, 31, 0.3), 0 0 14px rgba(255, 143, 31, 0.45);
+      z-index: 2;
+    }
+    #categoriesBar .cat-chip.active::after {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    #categoriesBar .cat-chip.chip-activate-pulse {
+      animation: catChipActivate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #categoriesBar .cat-chip.chip-activate-pulse::after {
+      animation: catChipGlowBurst 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes catChipActivate {
+      0% {
+        transform: scale(0.93) translateZ(0);
+        box-shadow: 0 0 0 0 rgba(255, 143, 31, 0.14), 0 0 4px rgba(255, 143, 31, 0.18);
+      }
+      55% {
+        transform: scale(1.1) translateZ(0);
+        box-shadow: 0 0 0 3px rgba(255, 143, 31, 0.36), 0 0 20px rgba(255, 143, 31, 0.6);
+      }
+      100% {
+        transform: scale(1.06) translateZ(0);
+        box-shadow: 0 0 0 2px rgba(255, 143, 31, 0.3), 0 0 14px rgba(255, 143, 31, 0.45);
+      }
+    }
+    @keyframes catChipGlowBurst {
+      0% { opacity: 0.25; transform: scale(0.84); }
+      50% { opacity: 1; transform: scale(1.16); }
+      100% { opacity: 1; transform: scale(1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #categoriesBar .cat-chip,
+      #categoriesBar .cat-chip::after,
+      #categoriesBar .cat-chip.chip-activate-pulse,
+      #categoriesBar .cat-chip.chip-activate-pulse::after {
+        transition: none;
+        animation: none;
+      }
+    }
     .cat-chip {
       border: 1px solid var(--border); background: var(--surface);
       color: var(--muted); border-radius: 99px; padding: 8px 14px; min-height: 38px;
@@ -1644,6 +2061,9 @@
 
     <!-- Catalog -->
     <section class="grid" id="productGrid"></section>
+
+    <!-- Verified Customer Reviews Showcase -->
+    <section class="reviews-section" id="reviewsSection" aria-label="Customer Reviews"></section>
   </main>
 
   <!-- Customization Modal -->
@@ -1789,23 +2209,23 @@
                 <div style="font-weight:800;font-size:1rem;" id="dlReleaseTitle">تطبيق WAFORA الرسمي للأندرويد</div>
                 <div style="font-size:0.76rem;color:var(--muted);" data-i18n="dlSubtitle">نسخة أصلية موقّعة ومحدّثة تلقائياً</div>
               </div>
-              <span class="verified-pill" id="dlVersionPill">v1.1.0</span>
+              <span class="verified-pill" id="dlVersionPill">v1.2.0</span>
             </div>
 
             <div class="dl-meta-grid">
-              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">1.1.0</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">1.2.0</strong></div>
               <div class="dl-meta-box"><small data-i18n="dlSizeLabel">الحجم</small><strong id="dlMetaSize">40 MB</strong></div>
-              <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">23/12/2026</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">24/12/2026</strong></div>
             </div>
 
             <div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-bottom:5px;" data-i18n="dlNotesLabel">ما الجديد في هذا الإصدار</div>
             <div class="dl-notes" id="dlReleaseNotes">
-              <strong>تحديث WAFORA v1.1.0</strong><br/>
-              • نظام إشعارات جانبية احترافي يتطابق تماماً مع الوضع الداكن والنهاري مع شعار كل تاجر.<br/>
-              • توحيد صور المنتجات بين التطبيق والموقع بنفس الصورة الأصلية دون اختلاف.<br/>
-              • تطوير قسم المطبخ مع حذف الطلب وإظهار خلفية قائمة مناطق التوصيل بوضوح.<br/>
-              • تحسين نظام التحديث المباشر داخل التطبيق ودعم النص العريض.<br/>
-              • إضافة خريطة GPS وإحداثيات الفرع، ورفع إيصال التحويل الإلزامي، وتقييم العملاء بعد التسليم.
+              <strong>تحديث WAFORA v1.2.0</strong><br/>
+              • أقسام منتجات ديناميكية بالكامل لكل متجر (إضافة وتعديل وحذف وترتيب وإخفاء).<br/>
+              • إضافات وأحجام وأسعار مرنة لكل منتج بتصميم مضغوط وسهل التعديل.<br/>
+              • نقل تلقائي لكل الإحصائيات وحذف الرابط القديم نهائياً عند تغيير رابط المتجر.<br/>
+              • تحسين استجابة الموقع والسلة والهيدر مع حركة انتقال متوهجة لأقسام المنيو.<br/>
+              • تحسينات في الأداء والأمان وتحديث التطبيق المباشر.
             </div>
 
             <a class="dl-primary-btn disabled" id="downloadApkBtn" href="#" rel="noopener noreferrer" download>
@@ -2335,7 +2755,7 @@
         if (typeof val === "string") fields[k] = { stringValue: val };
         else if (typeof val === "boolean") fields[k] = { booleanValue: val };
         else if (typeof val === "number") {
-          fields[k] = Number.isInteger(val) && (k === "visitCount" || k === "orderCount")
+          fields[k] = Number.isInteger(val) && (k === "visitCount" || k === "orderCount" || k === "rating")
             ? { integerValue: String(val) }
             : { doubleValue: Number(val.toFixed(2)) };
         }
@@ -2855,6 +3275,8 @@
       $("orderTracker").classList.remove("show");
       $("toolbarSection").style.display = "none";
       $("productGrid").style.display = "none";
+      const revSec = $("reviewsSection");
+      if (revSec) revSec.classList.remove("show");
     }
 
     function hideWelcomeHub() {
@@ -2870,6 +3292,8 @@
       $("heroSection").style.display = hideMenu ? "none" : "grid";
       $("toolbarSection").style.display = hideMenu ? "none" : "flex";
       $("productGrid").style.display = hideMenu ? "none" : "grid";
+      const revSec = $("reviewsSection");
+      if (revSec && hideMenu) revSec.classList.remove("show");
     }
 
     function hideNotice() {
@@ -2997,8 +3421,10 @@
               const rawId = String(parts[0] || "").trim().toUpperCase().replace(/[^A-Z0-9_\-]+/g, "_").replace(/^[_-]+|[_-]+$/g, "").slice(0, 40);
               const ar = String(parts[1] || "").trim().slice(0, 40);
               const en = String(parts[2] || "").trim().slice(0, 40);
+              const rawVis = String(parts[3] ?? "").trim().toLowerCase();
+              const visible = rawVis !== "0" && rawVis !== "false";
               if (rawId.length < 2 || (!ar && !en)) return null;
-              return { id: rawId, ar: ar || en, en: en || ar };
+              return { id: rawId, ar: ar || en, en: en || ar, visible };
             }).filter(Boolean)
           : []
       };
@@ -3015,26 +3441,264 @@
       return true;
     }
 
+    function maskPhone(raw) {
+      const s = String(raw || "").trim();
+      if (/^[0-9]{3}[•*]{3,5}[0-9]{3}$/.test(s)) return s.replace(/\*/g, "•");
+      const digits = s.replace(/\D+/g, "");
+      if (digits.length < 6) return "";
+      return `${digits.slice(0, 3)}••••${digits.slice(-3)}`;
+    }
+
+    function parsePurchasedItems(itemsSummary) {
+      return String(itemsSummary || "")
+        .split(/\r?\n|\s*\|\s*/)
+        .map(line => line.replace(/\s*[—–-]\s*[\d.,]+\s*(ج\.م|EGP|SAR|AED|USD|\$)?\s*$/i, "").trim())
+        .filter(Boolean)
+        .slice(0, 8);
+    }
+
+    function extractShortProductLabel(itemLine) {
+      return String(itemLine || "")
+        .replace(/^\d+\s*[x×]\s*/i, "")
+        .replace(/\s*\+.*$/, "")
+        .replace(/\s*\([^)]*\)\s*$/, "")
+        .trim();
+    }
+
+    function formatReviewDate(ts) {
+      if (!ts) return "";
+      try {
+        const d = typeof ts === "string" ? new Date(ts) : (ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts));
+        if (isNaN(d.getTime())) return "";
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        return `${dd}/${mm}/${d.getFullYear()}`;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    let shopReviewsCache = [];
+    let activeReviewStarFilter = "ALL";
+    let activeReviewProdFilter = "ALL";
+
+    function renderReviewsSection() {
+      const sec = $("reviewsSection");
+      const grid = $("productGrid");
+      if (!sec) return;
+      if (!shopReviewsCache.length) {
+        sec.classList.remove("show");
+        sec.innerHTML = "";
+        if (grid) grid.classList.remove("has-reviews-below");
+        return;
+      }
+      if (grid) grid.classList.add("has-reviews-below");
+      sec.classList.add("show");
+
+      const total = shopReviewsCache.length;
+      const avg = shopReviewsCache.reduce((s, r) => s + r.rating, 0) / total;
+      const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+      shopReviewsCache.forEach(r => { counts[r.rating] = (counts[r.rating] || 0) + 1; });
+
+      // Collect unique reviewed product labels
+      const prodCounts = {};
+      shopReviewsCache.forEach(r => {
+        const seen = new Set();
+        r.products.forEach(line => {
+          const shortName = extractShortProductLabel(line);
+          if (shortName && shortName.length >= 2 && !seen.has(shortName)) {
+            seen.add(shortName);
+            prodCounts[shortName] = (prodCounts[shortName] || 0) + 1;
+          }
+        });
+      });
+      const topProducts = Object.entries(prodCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([name]) => name);
+
+      if (activeReviewProdFilter !== "ALL" && !topProducts.includes(activeReviewProdFilter)) {
+        activeReviewProdFilter = "ALL";
+      }
+
+      const filtered = shopReviewsCache.filter(r => {
+        if (activeReviewStarFilter === "5" && r.rating !== 5) return false;
+        if (activeReviewStarFilter === "4" && r.rating !== 4) return false;
+        if (activeReviewStarFilter === "LOW" && r.rating > 3) return false;
+        if (activeReviewProdFilter !== "ALL") {
+          const hasProd = r.products.some(line => extractShortProductLabel(line) === activeReviewProdFilter);
+          if (!hasProd) return false;
+        }
+        return true;
+      });
+
+      const roundedStars = Math.round(avg);
+      const barsHtml = [5, 4, 3, 2, 1].map(n => {
+        const pct = total ? Math.round((counts[n] / total) * 100) : 0;
+        return `
+          <div class="rating-bar-row">
+            <span>${n} ★</span>
+            <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${pct}%;"></div></div>
+            <span style="text-align:end;">${counts[n]}</span>
+          </div>
+        `;
+      }).join("");
+
+      const starFiltersHtml = [
+        { id: "ALL", label: lang === "ar" ? `الكل (${total})` : `All (${total})` },
+        { id: "5", label: `5 ★ (${counts[5]})` },
+        { id: "4", label: `4 ★ (${counts[4]})` },
+        { id: "LOW", label: lang === "ar" ? `3 ★ وأقل (${counts[3] + counts[2] + counts[1]})` : `≤ 3 ★ (${counts[3] + counts[2] + counts[1]})` }
+      ].map(f => `<button type="button" class="rev-filter-chip${activeReviewStarFilter === f.id ? " active" : ""}" data-star-filter="${f.id}">${f.label}</button>`).join("");
+
+      const prodFiltersHtml = topProducts.length > 0
+        ? topProducts.map(name => `<button type="button" class="rev-filter-chip${activeReviewProdFilter === name ? " active" : ""}" data-prod-filter="${esc(name)}">🛍 ${esc(name)}</button>`).join("")
+        : "";
+
+      const cardsHtml = filtered.length
+        ? filtered.map(r => {
+            const initial = (r.customerLabel || "ع").trim().charAt(0).toUpperCase() || "★";
+            const starsStr = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+            const phoneBadge = r.phoneMasked
+              ? `<span class="review-phone-pill" title="${lang === "ar" ? "رقم مخفي لحماية الخصوصية" : "Masked for privacy"}">📱 ${esc(r.phoneMasked)}</span>`
+              : "";
+            const productsBox = r.products.length
+              ? `
+                <div class="review-products-box">
+                  <div class="review-products-label">🛍 ${lang === "ar" ? "المنتجات المشتراة" : "Purchased Items"}</div>
+                  <div class="review-products-list">
+                    ${r.products.map(p => `<span class="review-prod-chip">${esc(p)}</span>`).join("")}
+                  </div>
+                </div>
+              `
+              : "";
+            const commentBox = r.comment
+              ? `<div class="review-comment-box">${esc(r.comment)}</div>`
+              : "";
+            const dateStr = formatReviewDate(r.createdAt);
+            const orderTag = r.orderNumber ? `#${esc(r.orderNumber)}` : "";
+            return `
+              <article class="review-card">
+                <div class="review-card-top">
+                  <div class="review-avatar" aria-hidden="true">${esc(initial)}</div>
+                  <div class="review-author-meta">
+                    <div class="review-author-row">
+                      <span class="review-author-name">${esc(r.customerLabel)}</span>
+                      <span class="review-verified-pill">✓ ${lang === "ar" ? "مشتري موثّق" : "Verified Buyer"}</span>
+                    </div>
+                    ${phoneBadge}
+                  </div>
+                </div>
+                <div class="review-stars-date">
+                  <span class="review-stars-row" aria-label="${r.rating} / 5">${starsStr}</span>
+                  ${dateStr ? `<span class="review-date-pill">${dateStr}</span>` : ""}
+                </div>
+                ${productsBox}
+                ${commentBox}
+                ${orderTag ? `<div class="review-card-foot"><span>${lang === "ar" ? "طلب مكتمل" : "Completed order"}</span><span style="font-family:'JetBrains Mono',monospace;">${orderTag}</span></div>` : ""}
+              </article>
+            `;
+          }).join("")
+        : `<div class="reviews-empty-filter">${lang === "ar" ? "لا توجد تقييمات مطابقة لهذا الفلتر حالياً." : "No reviews match this filter yet."}</div>`;
+
+      sec.innerHTML = `
+        <div class="reviews-head">
+          <div>
+            <h2 class="reviews-title">⭐ ${lang === "ar" ? "تقييمات العملاء الموثّقة" : "Verified Customer Reviews"}</h2>
+            <p class="reviews-sub">${lang === "ar" ? "آراء حقيقية مع المنتجات المشتراة — تظهر أول 3 وآخر 3 أرقام فقط لحماية الخصوصية." : "Real feedback linked to purchased items — phone numbers show only the first & last 3 digits."}</p>
+          </div>
+        </div>
+        <div class="reviews-summary-card">
+          <div class="reviews-score-box">
+            <div class="reviews-big-score">${avg.toFixed(1)}</div>
+            <div class="reviews-big-stars">${"★".repeat(roundedStars)}${"☆".repeat(5 - roundedStars)}</div>
+            <div class="reviews-score-count">${lang === "ar" ? `${total} تقييم موثّق` : `${total} verified reviews`}</div>
+          </div>
+          <div class="rating-bars">${barsHtml}</div>
+        </div>
+        <div class="reviews-filter-row" role="group" aria-label="Filter reviews">
+          ${starFiltersHtml}
+          ${prodFiltersHtml}
+        </div>
+        <div class="reviews-grid">${cardsHtml}</div>
+      `;
+
+      sec.querySelectorAll("[data-star-filter]").forEach(btn => {
+        btn.onclick = () => {
+          activeReviewStarFilter = btn.getAttribute("data-star-filter") || "ALL";
+          renderReviewsSection();
+        };
+      });
+      sec.querySelectorAll("[data-prod-filter]").forEach(btn => {
+        btn.onclick = () => {
+          const val = btn.getAttribute("data-prod-filter") || "ALL";
+          activeReviewProdFilter = activeReviewProdFilter === val ? "ALL" : val;
+          renderReviewsSection();
+        };
+      });
+    }
+
     async function loadShopReviewsSummary(shopId) {
       const badge = $("shopRatingBadge");
-      if (!badge || !shopId) return;
+      if (!shopId) {
+        shopReviewsCache = [];
+        renderReviewsSection();
+        if (badge) badge.classList.remove("show");
+        return;
+      }
       try {
         const res = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/reviews?pageSize=100&t=${Date.now()}`);
-        if (!res.ok) { badge.classList.remove("show"); return; }
-        const data = await res.json();
-        const docs = Array.isArray(data.documents) ? data.documents : [];
-        const ratings = docs.map(d => Number((fsObj(d) || {}).rating || 0)).filter(n => n >= 1 && n <= 5);
-        if (!ratings.length) {
-          badge.classList.remove("show");
+        if (!res.ok) {
+          shopReviewsCache = [];
+          renderReviewsSection();
+          if (badge) badge.classList.remove("show");
           return;
         }
-        const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
-        badge.textContent = lang === "ar"
-          ? `⭐ ${avg.toFixed(1)} (${ratings.length} تقييم)`
-          : `⭐ ${avg.toFixed(1)} (${ratings.length} reviews)`;
-        badge.classList.add("show");
+        const data = await res.json();
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        const parsed = docs
+          .map(d => fsObj(d))
+          .filter(o => o && Number(o.rating) >= 1 && Number(o.rating) <= 5)
+          .map(o => ({
+            id: o._id || "",
+            customerLabel: String(o.customerLabel || (lang === "ar" ? "عميل" : "Customer")).trim(),
+            phoneMasked: maskPhone(o.phoneMasked || ""),
+            rating: Math.max(1, Math.min(5, Math.round(Number(o.rating)))),
+            comment: String(o.comment || "").trim(),
+            orderNumber: String(o.orderNumber || "").trim(),
+            itemsSummary: String(o.itemsSummary || "").trim(),
+            products: parsePurchasedItems(o.itemsSummary || ""),
+            createdAt: o.createdAt || null
+          }))
+          .sort((a, b) => {
+            const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return tb - ta;
+          });
+        shopReviewsCache = parsed;
+        renderReviewsSection();
+        if (badge) {
+          if (!parsed.length) {
+            badge.classList.remove("show");
+          } else {
+            const avg = parsed.reduce((a, b) => a + b.rating, 0) / parsed.length;
+            badge.textContent = lang === "ar"
+              ? `⭐ ${avg.toFixed(1)} (${parsed.length} تقييم)`
+              : `⭐ ${avg.toFixed(1)} (${parsed.length} reviews)`;
+            badge.title = lang === "ar" ? "اضغط لعرض التقييمات" : "Click to view reviews";
+            badge.onclick = () => {
+              const sec = $("reviewsSection");
+              if (sec && sec.classList.contains("show")) {
+                sec.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
+            };
+            badge.classList.add("show");
+          }
+        }
       } catch (_) {
-        badge.classList.remove("show");
+        shopReviewsCache = [];
+        renderReviewsSection();
+        if (badge) badge.classList.remove("show");
       }
     }
 
@@ -3617,6 +4281,7 @@
       renderWalletsUI();
       renderCats();
       renderProducts();
+      renderReviewsSection();
       renderCart();
       updateMemberNavButton();
       if (cachedRelease && verifiedMember) renderReleaseCard(cachedRelease);
@@ -3628,50 +4293,115 @@
 
     function getEffectiveCategories() {
       const seen = new Set(["ALL"]);
-      const list = [{ id: "ALL", ar: "الكل", en: "All" }];
-      const base = Array.isArray(shopConfig.categories) && shopConfig.categories.length
-        ? shopConfig.categories
-        : DEFAULT_CATS.slice(1);
+      const hidden = new Set();
+      const list = [{ id: "ALL", ar: "الكل", en: "All", visible: true }];
+      const hasCustom = Array.isArray(shopConfig.categories) && shopConfig.categories.length > 0;
+      const base = hasCustom ? shopConfig.categories : DEFAULT_CATS.slice(1);
       base.forEach(c => {
         if (!c || !c.id || seen.has(c.id)) return;
         seen.add(c.id);
-        list.push({ id: c.id, ar: c.ar || c.en || c.id, en: c.en || c.ar || c.id });
+        if (c.visible === false) {
+          hidden.add(c.id);
+          return;
+        }
+        list.push({ id: c.id, ar: c.ar || c.en || c.id, en: c.en || c.ar || c.id, visible: true });
       });
       if (Array.isArray(products)) {
         products.forEach(p => {
           const cid = String(p && p.cat || "").trim();
-          if (!cid || seen.has(cid)) return;
+          if (!cid || seen.has(cid) || hidden.has(cid)) return;
           seen.add(cid);
-          list.push({ id: cid, ar: cid, en: cid });
+          list.push({ id: cid, ar: cid, en: cid, visible: true });
         });
       }
-      if (activeCat !== "ALL" && !seen.has(activeCat)) {
+      if (activeCat !== "ALL" && (hidden.has(activeCat) || !list.some(c => c.id === activeCat))) {
         activeCat = "ALL";
       }
       return list;
     }
 
+    function getHiddenCategorySet() {
+      const hidden = new Set();
+      if (Array.isArray(shopConfig.categories)) {
+        shopConfig.categories.forEach(c => {
+          if (c && c.id && c.visible === false) hidden.add(c.id);
+        });
+      }
+      return hidden;
+    }
+
+    let lastCategoriesSig = "";
     function renderCats() {
       const bar = $("categoriesBar");
-      bar.innerHTML = "";
-      getEffectiveCategories().forEach(c => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cat-chip" + (activeCat === c.id ? " active" : "");
-        btn.textContent = lang === "ar" ? c.ar : c.en;
-        btn.onclick = () => { activeCat = c.id; renderCats(); renderProducts(); };
-        bar.appendChild(btn);
-      });
+      const cats = getEffectiveCategories();
+      const sig = `${lang}::${cats.map(c => `${c.id}|${c.ar}|${c.en}`).join(",")}`;
+      if (sig !== lastCategoriesSig || bar.children.length !== cats.length) {
+        lastCategoriesSig = sig;
+        bar.innerHTML = "";
+        cats.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.catId = c.id;
+          btn.className = "cat-chip" + (activeCat === c.id ? " active" : "");
+          btn.setAttribute("aria-pressed", activeCat === c.id ? "true" : "false");
+          btn.textContent = lang === "ar" ? c.ar : c.en;
+          btn.addEventListener("animationend", () => {
+            btn.classList.remove("chip-activate-pulse");
+          });
+          btn.onclick = () => {
+            if (activeCat === c.id) {
+              btn.classList.remove("chip-activate-pulse");
+              void btn.offsetWidth;
+              btn.classList.add("chip-activate-pulse");
+              return;
+            }
+            activeCat = c.id;
+            Array.from(bar.children).forEach(el => {
+              const isSelected = el.dataset.catId === activeCat;
+              el.classList.toggle("active", isSelected);
+              el.setAttribute("aria-pressed", isSelected ? "true" : "false");
+              el.classList.remove("chip-activate-pulse");
+              if (isSelected) {
+                void el.offsetWidth;
+                el.classList.add("chip-activate-pulse");
+                try {
+                  el.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+                } catch (_) {}
+              }
+            });
+            renderProducts();
+          };
+          bar.appendChild(btn);
+        });
+      } else {
+        Array.from(bar.children).forEach(el => {
+          const isSelected = el.dataset.catId === activeCat;
+          el.classList.toggle("active", isSelected);
+          el.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        });
+      }
     }
 
     function renderProducts() {
       const q = $("searchInput").value.trim().toLowerCase();
       const grid = $("productGrid");
       grid.innerHTML = "";
-      const filtered = products.filter(p =>
-        (activeCat === "ALL" || p.cat === activeCat) &&
-        (!q || p.nameAr.toLowerCase().includes(q) || p.nameEn.toLowerCase().includes(q))
-      );
+      const hiddenCats = getHiddenCategorySet();
+      const effCats = getEffectiveCategories();
+      const orderMap = {};
+      effCats.forEach((c, idx) => { orderMap[c.id] = idx; });
+      const filtered = products
+        .filter(p =>
+          !hiddenCats.has(p.cat) &&
+          (activeCat === "ALL" || p.cat === activeCat) &&
+          (!q || p.nameAr.toLowerCase().includes(q) || p.nameEn.toLowerCase().includes(q))
+        )
+        .slice()
+        .sort((a, b) => {
+          const oa = orderMap[a.cat] ?? 999;
+          const ob = orderMap[b.cat] ?? 999;
+          return oa - ob;
+        });
       if (isLoadingMenu && !products.length) {
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 12px;">${
           lang === "ar"
@@ -4087,14 +4817,34 @@
       } catch (_) {}
 
       let selectedStars = 5;
+      const existingMaskedPhone = maskPhone(rcp.phoneMasked || "");
+      const phoneUiHtml = existingMaskedPhone
+        ? `<div class="rcp-phone-preview">🔒 ${lang === "ar" ? "سيظهر رقمك مخفياً:" : "Displayed masked:"} <span style="font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate;">${esc(existingMaskedPhone)}</span></div>`
+        : `<input type="tel" class="rcp-phone-input" id="ratingPhoneInput" maxlength="20" placeholder="${lang === "ar" ? "رقم هاتفك لإظهار أول 3 وآخر 3 أرقام فقط (اختياري)" : "Phone (shows first 3 & last 3 digits only, optional)"}" />
+           <div class="rcp-phone-preview" id="ratingPhonePreview" style="display:none;"></div>`;
       mount.innerHTML = `
         <div style="font-weight:800;font-size:0.92rem;">${lang === "ar" ? "قيّم تجربتك بعد استلام الطلب" : "Rate your delivered order"}</div>
         <div class="rating-stars" role="group" aria-label="Rating">
           ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn on" data-star="${n}" aria-label="${n} stars">★</button>`).join("")}
         </div>
+        ${phoneUiHtml}
         <textarea class="rating-comment" id="ratingCommentInput" maxlength="400" placeholder="${lang === "ar" ? "اكتب رأيك في الجودة والتوصيل (اختياري)" : "Share feedback on quality & delivery (optional)"}"></textarea>
         <button type="button" class="rcp-btn primary" id="submitRatingBtn" style="width:100%;min-height:44px;">${lang === "ar" ? "إرسال التقييم" : "Submit Rating"}</button>
       `;
+
+      const phoneInput = mount.querySelector("#ratingPhoneInput");
+      const phonePreview = mount.querySelector("#ratingPhonePreview");
+      if (phoneInput && phonePreview) {
+        phoneInput.oninput = () => {
+          const m = maskPhone(phoneInput.value);
+          if (m) {
+            phonePreview.style.display = "inline-flex";
+            phonePreview.innerHTML = `🔒 ${lang === "ar" ? "سيظهر رقمك:" : "Shown as:"} <span style="font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate;">${esc(m)}</span>`;
+          } else {
+            phonePreview.style.display = "none";
+          }
+        };
+      }
 
       const starBtns = mount.querySelectorAll(".star-btn");
       const paintStars = () => {
@@ -4108,18 +4858,39 @@
       });
 
       const submitBtn = mount.querySelector("#submitRatingBtn");
+      let errBox = mount.querySelector("#ratingErrBox");
+      if (!errBox) {
+        errBox = document.createElement("div");
+        errBox.id = "ratingErrBox";
+        errBox.style.cssText = "display:none;margin-top:8px;font-size:0.78rem;color:#B91C1C;font-weight:700;text-align:center;";
+        mount.appendChild(errBox);
+      }
+      const showErr = (msg) => {
+        errBox.textContent = msg;
+        errBox.style.display = "block";
+      };
       submitBtn.onclick = async () => {
+        errBox.style.display = "none";
         submitBtn.disabled = true;
         submitBtn.textContent = lang === "ar" ? "جاري الإرسال..." : "Submitting...";
+        const cleanRating = Math.max(1, Math.min(5, Math.round(Number(selectedStars) || 5)));
         const comment = (mount.querySelector("#ratingCommentInput")?.value || "").trim().slice(0, 400);
+        const customerLabel = String(rcp.customerLabel || "").trim().slice(0, 100) || (lang === "ar" ? "عميل" : "Customer");
+        const phoneMasked = existingMaskedPhone || maskPhone(phoneInput ? phoneInput.value : "");
+        const itemsSummary = String(rcp.itemsSummary || "").trim().slice(0, 600);
         const reviewDoc = {
-          shopId,
-          receiptKey,
-          orderNumber: String(rcp.orderNumber || "").slice(0, 40),
-          rating: selectedStars,
+          shopId: String(shopId),
+          receiptKey: String(receiptKey),
+          orderNumber: String(rcp.orderNumber || "").trim().slice(0, 40),
+          rating: cleanRating,
           comment,
-          customerLabel: String(rcp.customerLabel || (lang === "ar" ? "عميل" : "Customer")).slice(0, 100)
+          customerLabel
         };
+        if (phoneMasked) reviewDoc.phoneMasked = phoneMasked;
+        if (itemsSummary) reviewDoc.itemsSummary = itemsSummary;
+        const reviewFields = toFsFields(reviewDoc);
+        // Ensure Firestore receives an exact integerValue to satisfy `data.rating is int`
+        reviewFields.rating = { integerValue: String(cleanRating) };
         try {
           const res = await fetch(FIRESTORE_COMMIT, {
             method: "POST",
@@ -4129,7 +4900,7 @@
                 {
                   update: {
                     name: `${DOCS_PREFIX}/storefronts/${shopId}/reviews/${receiptKey}`,
-                    fields: toFsFields(reviewDoc)
+                    fields: reviewFields
                   },
                   updateTransforms: [
                     { fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }
@@ -4139,10 +4910,22 @@
               ]
             })
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            if (res.status === 409 || errText.includes("ALREADY_EXISTS")) {
+              mount.innerHTML = `
+                <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم تسجيل تقييمك لهذا الطلب مسبقاً — شكراً لك! ⭐" : "This order has already been rated — thank you! ⭐"}</div>
+              `;
+              loadShopReviewsSummary(shopId);
+              return;
+            }
+            console.error("Review submit HTTP error:", res.status, errText);
+            throw new Error(`HTTP ${res.status}`);
+          }
           mount.innerHTML = `
             <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم إرسال تقييمك بنجاح — شكراً لك! ⭐" : "Review submitted — thank you! ⭐"}</div>
-            <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(selectedStars)}${"☆".repeat(5 - selectedStars)}</div>
+            <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(cleanRating)}${"☆".repeat(5 - cleanRating)}</div>
+            ${phoneMasked ? `<div style="font-size:0.74rem;color:#6F5441;font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(phoneMasked)}</div>` : ""}
             ${comment ? `<div style="font-size:0.8rem;color:#3D291C;">${esc(comment)}</div>` : ""}
           `;
           loadShopReviewsSummary(shopId);
@@ -4151,7 +4934,11 @@
           console.error("Review submit failed:", err);
           submitBtn.disabled = false;
           submitBtn.textContent = lang === "ar" ? "إرسال التقييم" : "Submit Rating";
-          alert(lang === "ar" ? "تعذر إرسال التقييم — حاول مرة أخرى" : "Could not submit review — try again");
+          showErr(
+            lang === "ar"
+              ? "تعذر إرسال التقييم — تأكد أن الطلب مكتمل وحاول مرة أخرى."
+              : "Could not submit review — ensure the order is completed and try again."
+          );
         }
       };
     }
@@ -4177,15 +4964,22 @@
 
     function handleIncomingReceiptData(shopId, receiptKey, data) {
       if (!data) return;
+      const prev = activeReceipt;
       const prevStatus = lastObservedReceiptStatus;
       const nextStatus = data.status || "PENDING";
       const merged = {
-        ...(activeReceipt || {}),
+        ...(prev || {}),
         ...data,
         shopId,
         receiptKey,
-        logoDataUrl: shopConfig.logoDataUrl || (activeReceipt ? activeReceipt.logoDataUrl : "")
+        logoDataUrl: shopConfig.logoDataUrl || (prev ? prev.logoDataUrl : "")
       };
+      const changed = !prev ||
+        prev.receiptKey !== receiptKey ||
+        prev.status !== nextStatus ||
+        (prev.notes || "") !== (merged.notes || "") ||
+        Number(prev.total || 0) !== Number(merged.total || 0) ||
+        (prev.orderNumber || "") !== (merged.orderNumber || "");
       activeReceipt = merged;
       lastObservedReceiptStatus = nextStatus;
       if (prevStatus && prevStatus !== nextStatus) {
@@ -4195,11 +4989,15 @@
       if (!directReceiptKey) {
         localStorage.setItem(lastReceiptKey(), JSON.stringify(merged));
         updateTrackerBanner(merged);
-        if ($("receiptModal").classList.contains("open")) {
-          renderReceiptInto($("receiptModalMount"), merged, false);
+        const modalMount = $("receiptModalMount");
+        if ($("receiptModal").classList.contains("open") && (changed || !modalMount.querySelector("#rcpRatingMount") && nextStatus === "COMPLETED")) {
+          renderReceiptInto(modalMount, merged, false);
         }
       } else {
-        renderReceiptInto($("directReceiptMount"), merged, true);
+        const directMount = $("directReceiptMount");
+        if (changed || (!directMount.querySelector(".receipt-card") || (!directMount.querySelector("#rcpRatingMount") && nextStatus === "COMPLETED"))) {
+          renderReceiptInto(directMount, merged, true);
+        }
       }
     }
 
@@ -4426,6 +5224,8 @@
         taxAmount: tax,
         total
       };
+      const maskedCustPhone = maskPhone(custPhone);
+      if (maskedCustPhone) receiptObj.phoneMasked = maskedCustPhone;
       if (paymentRef) receiptObj.paymentRef = paymentRef.slice(0, 80);
       if (appliedCouponCode && disc > 0) receiptObj.couponCode = appliedCouponCode.slice(0, 40);
       if (fullNotes) receiptObj.notes = fullNotes.slice(0, 300);
@@ -5210,11 +6010,11 @@
     }
 
     const DEFAULT_RELEASE_META = {
-      versionName: "1.1.0",
+      versionName: "1.2.0",
       sizeLabel: "40 MB",
-      dateLabel: "23/12/2026",
-      notesAr: "<B>تحديث WAFORA v1.1.0</B>\n• نظام إشعارات جانبية احترافي يتطابق تماماً مع الوضع الداكن والنهاري مع شعار كل تاجر.\n• توحيد صور المنتجات بين التطبيق والموقع بنفس الصورة الأصلية دون اختلاف.\n• تطوير قسم المطبخ مع حذف الطلب وإظهار خلفية قائمة مناطق التوصيل بوضوح.\n• تحسين نظام التحديث المباشر داخل التطبيق ودعم النص العريض.\n• إضافة خريطة GPS وإحداثيات الفرع، ورفع إيصال التحويل الإلزامي، وتقييم العملاء بعد التسليم.",
-      notesEn: "<B>WAFORA Update v1.1.0</B>\n• Refined side notifications matching dark & light themes with each merchant's own logo.\n• Identical product images synced directly between the app and website.\n• Redesigned Kitchen queue with order deletion and solid delivery area dropdown.\n• Improved direct in-app updater with bold release note formatting.\n• Branch GPS coordinates, required transfer receipt upload, and post-delivery reviews."
+      dateLabel: "24/12/2026",
+      notesAr: "<B>تحديث WAFORA v1.2.0</B>\n• أقسام منتجات ديناميكية بالكامل لكل متجر (إضافة وتعديل وحذف وترتيب وإخفاء).\n• إضافات وأحجام وأسعار مرنة لكل منتج بتصميم مضغوط وسهل التعديل.\n• نقل تلقائي لكل الإحصائيات وحذف الرابط القديم نهائياً عند تغيير رابط المتجر.\n• تحسين استجابة الموقع والسلة والهيدر مع حركة انتقال متوهجة لأقسام المنيو.\n• تحسينات في الأداء والأمان وتحديث التطبيق المباشر.",
+      notesEn: "<B>WAFORA Update v1.2.0</B>\n• Fully dynamic per-shop menu categories (add, edit, delete, reorder, and toggle visibility).\n• Flexible per-product add-ons and size pricing with compact tap-to-expand editors.\n• Changing a shop link now transfers all stats and permanently deletes the old link.\n• Responsive mobile header/cart polish with smooth scale and glow animations on category chips.\n• General performance, security, and direct in-app updater improvements."
     };
 
     function formatReleaseDateDisplay(isoDate) {
