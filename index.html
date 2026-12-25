@@ -1096,6 +1096,92 @@
       border: 1px solid rgba(31, 226, 135, 0.48);
       border-radius: 10px; padding: 4px 10px; font-weight: 800; font-size: 0.9rem;
       backdrop-filter: blur(6px);
+      display: inline-flex; align-items: baseline; gap: 6px;
+    }
+    .price-tag.has-discount {
+      background: rgba(20, 8, 10, 0.92);
+      border-color: rgba(255, 107, 74, 0.72);
+      box-shadow: 0 4px 16px rgba(255, 59, 92, 0.28);
+    }
+    .price-old {
+      font-size: 0.72rem; font-weight: 700;
+      color: rgba(255, 255, 255, 0.62);
+      text-decoration: line-through;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .card.has-discount {
+      border-color: rgba(255, 92, 87, 0.58);
+      box-shadow: 0 10px 26px rgba(255, 59, 92, 0.14);
+    }
+    .card.has-discount:hover {
+      border-color: rgba(255, 122, 24, 0.88);
+      box-shadow: 0 14px 32px rgba(255, 59, 92, 0.24);
+    }
+    .discount-ribbon {
+      position: absolute; top: 10px; inset-inline-start: 10px; z-index: 3;
+      background: linear-gradient(135deg, #FF2E54, #FF7A18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem; font-weight: 900; line-height: 1.2;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 18px rgba(255, 46, 84, 0.45);
+      animation: discPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes discPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(255, 46, 84, 0.42); }
+      50% { transform: scale(1.05); box-shadow: 0 8px 24px rgba(255, 122, 24, 0.62); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .discount-ribbon { animation: none; }
+    }
+    .card-rating-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      min-height: 22px;
+    }
+    .card-rating-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      border: 1px solid rgba(255, 184, 46, 0.45);
+      background: rgba(255, 184, 46, 0.13);
+      color: var(--gold);
+      font-size: 0.74rem; font-weight: 800; line-height: 1.2;
+      cursor: pointer; font-family: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .card-rating-pill:hover {
+      background: rgba(255, 184, 46, 0.24);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .card-rating-pill .rat-stars { color: #FFB82E; letter-spacing: -0.02em; }
+    .card-rating-pill .rat-count { color: var(--muted); font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 0.7rem; }
+    .card-save-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 59, 92, 0.14);
+      border: 1px solid rgba(255, 92, 87, 0.42);
+      color: #FF6B7B;
+      font-size: 0.71rem; font-weight: 800; line-height: 1.2;
+    }
+    body.light-theme .card-save-chip {
+      background: rgba(220, 38, 38, 0.09);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #C81E1E;
+    }
+    body.light-theme .card-rating-pill {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(217, 119, 6, 0.4);
+      color: #B45309;
+    }
+    body.light-theme .card-rating-pill .rat-stars { color: #D97706; }
+    .modal-meta-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 8px;
+    }
+    .modal-hero .discount-ribbon {
+      top: 12px; inset-inline-start: 12px; font-size: 0.82rem; padding: 5px 12px;
     }
     .card-addons-pill {
       position: absolute; bottom: 9px; inset-inline-start: 10px; z-index: 2;
@@ -2098,7 +2184,9 @@
       </div>
       <div class="modal-hero" id="modalHeroWrap">
         <img id="modalHeroImg" alt="" />
+        <span class="discount-ribbon" id="modalDiscountRibbon" style="display:none;"></span>
       </div>
+      <div class="modal-meta-bar" id="modalMetaBar" style="display:none;"></div>
       <p id="modalDesc" style="color:var(--muted);font-size:0.86rem;margin-bottom:8px;"></p>
       <div class="opt-group">
         <h4 data-i18n="chooseSize">اختر الحجم</h4>
@@ -3418,12 +3506,20 @@
       const minAddons = (Number.isFinite(rawMin) && rawMin > 0)
         ? Math.min(maxAddons, Math.floor(rawMin))
         : 0;
+      const rawBasePrice = Math.max(0, Number(p.basePrice || 0));
+      const rawDiscPct = Number(p.discountPercent || 0);
+      const discountPercent = Number.isFinite(rawDiscPct) ? Math.max(0, Math.min(90, rawDiscPct)) : 0;
+      const effectivePrice = (discountPercent > 0 && rawBasePrice > 0)
+        ? Math.round(rawBasePrice * (1 - discountPercent / 100) * 100) / 100
+        : rawBasePrice;
       return {
         id,
         cat: p.category || "WAFFLES",
         imageKey: p.imageKey || "waffle",
         imageDataUrl: isSafeProductImageUrl(p.imageDataUrl) ? p.imageDataUrl.trim() : "",
-        price: Number(p.basePrice || 0),
+        originalPrice: rawBasePrice,
+        discountPercent,
+        price: effectivePrice,
         nameAr: p.nameAr || p.nameEn || "صنف",
         nameEn: p.nameEn || p.nameAr || "Item",
         descAr: p.descriptionAr || "",
@@ -3698,27 +3794,61 @@
       });
     }
 
+    function normalizeMatchLabel(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getProductRating(product) {
+      if (!product || !shopReviewsCache.length) return null;
+      const nAr = normalizeMatchLabel(product.nameAr);
+      const nEn = normalizeMatchLabel(product.nameEn);
+      if (!nAr && !nEn) return null;
+      let sum = 0;
+      let count = 0;
+      let matchedFilterLabel = "";
+      shopReviewsCache.forEach(r => {
+        if (!Array.isArray(r.products) || !r.products.length) return;
+        let hitLabel = "";
+        for (const line of r.products) {
+          const shortLbl = extractShortProductLabel(line);
+          const nLine = normalizeMatchLabel(shortLbl);
+          if (!nLine) continue;
+          if ((nAr && (nLine === nAr || nLine.includes(nAr) || nAr.includes(nLine))) ||
+              (nEn && (nLine === nEn || nLine.includes(nEn) || nEn.includes(nLine)))) {
+            hitLabel = shortLbl;
+            break;
+          }
+        }
+        if (hitLabel) {
+          sum += r.rating;
+          count += 1;
+          if (!matchedFilterLabel) matchedFilterLabel = hitLabel;
+        }
+      });
+      if (!count) return null;
+      return { avg: sum / count, count, filterLabel: matchedFilterLabel };
+    }
+
     async function loadShopReviewsSummary(shopId) {
       const badge = $("shopRatingBadge");
       if (!shopId) {
         shopReviewsCache = [];
         renderReviewsSection();
+        renderProducts();
         if (badge) badge.classList.remove("show");
         return;
       }
       try {
-        const res = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/reviews?pageSize=100&t=${Date.now()}`);
-        if (!res.ok) {
-          shopReviewsCache = [];
-          renderReviewsSection();
-          if (badge) badge.classList.remove("show");
-          return;
-        }
-        const data = await res.json();
-        const docs = Array.isArray(data.documents) ? data.documents : [];
-        const parsed = docs
-          .map(d => fsObj(d))
-          .filter(o => o && Number(o.rating) >= 1 && Number(o.rating) <= 5)
+        const rawDocs = await restRunQueryString(`/storefronts/${encodeURIComponent(shopId)}`, "reviews", "status", "APPROVED", 100);
+        const parsed = rawDocs
+          .filter(o => o && Number(o.rating) >= 1 && Number(o.rating) <= 5 && (o.approved === true || o.status === "APPROVED"))
           .map(o => ({
             id: o._id || "",
             customerLabel: String(o.customerLabel || (lang === "ar" ? "عميل" : "Customer")).trim(),
@@ -3737,6 +3867,7 @@
           });
         shopReviewsCache = parsed;
         renderReviewsSection();
+        renderProducts();
         if (badge) {
           if (!parsed.length) {
             badge.classList.remove("show");
@@ -3758,6 +3889,7 @@
       } catch (_) {
         shopReviewsCache = [];
         renderReviewsSection();
+        renderProducts();
         if (badge) badge.classList.remove("show");
       }
     }
@@ -3912,6 +4044,29 @@
                 field: { fieldPath },
                 op: "EQUAL",
                 value: { booleanValue: boolValue }
+              }
+            },
+            limit
+          }
+        })
+      }, 10000);
+      if (!res.ok) throw new Error(`runQuery ${collectionId} HTTP ${res.status}`);
+      const rows = await res.json();
+      return rows.filter(r => r.document).map(r => fsObj(r.document));
+    }
+
+    async function restRunQueryString(parentPath, collectionId, fieldPath, stringValue, limit = 100) {
+      const res = await fetchWithTimeout(`${FIRESTORE_BASE}${parentPath}:runQuery?t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath },
+                op: "EQUAL",
+                value: { stringValue }
               }
             },
             limit
@@ -4479,22 +4634,42 @@
         return;
       }
       filtered.forEach(p => {
+        const hasDisc = p.discountPercent > 0 && p.originalPrice > p.price;
+        const saveAmt = hasDisc ? Math.max(0, p.originalPrice - p.price) : 0;
+        const prodRating = getProductRating(p);
         const card = document.createElement("article");
-        card.className = "card";
+        card.className = hasDisc ? "card has-discount" : "card";
         const title = lang === "ar" ? p.nameAr : p.nameEn;
         const imgSrc = resolveProductImage(p);
         const fallbackSrc = resolveProductImage({ imageKey: p.imageKey });
         const addonsBadge = Array.isArray(p.addons) && p.addons.length
           ? `<span class="card-addons-pill">+${p.addons.length} ${lang === "ar" ? "إضافات" : "add-ons"}</span>`
           : "";
+        const discRibbon = hasDisc
+          ? `<span class="discount-ribbon">🔥 ${lang === "ar" ? `خصم ${Math.round(p.discountPercent)}%` : `-${Math.round(p.discountPercent)}% OFF`}</span>`
+          : "";
+        const priceHtml = hasDisc
+          ? `<span class="price-tag has-discount"><span class="price-old">${p.originalPrice.toFixed(0)}</span><span>${p.price.toFixed(0)} ${esc(shopConfig.currency)}</span></span>`
+          : `<span class="price-tag">${p.price.toFixed(0)} ${esc(shopConfig.currency)}</span>`;
+        const ratingPillHtml = prodRating
+          ? `<button type="button" class="card-rating-pill" data-jump-prod="${esc(prodRating.filterLabel)}" title="${lang === "ar" ? "اضغط لعرض تقييمات هذا الصنف" : "View reviews for this item"}"><span class="rat-stars">★</span><span>${prodRating.avg.toFixed(1)}</span><span class="rat-count">(${prodRating.count})</span></button>`
+          : "";
+        const saveChipHtml = hasDisc && saveAmt > 0
+          ? `<span class="card-save-chip">${lang === "ar" ? `وفّر ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}` : `Save ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}`}</span>`
+          : "";
+        const metaRowHtml = (ratingPillHtml || saveChipHtml)
+          ? `<div class="card-rating-row">${ratingPillHtml}${saveChipHtml}</div>`
+          : "";
         card.innerHTML = `
           <div class="card-art">
             <img class="card-img" alt="${esc(title)}" loading="lazy" />
-            <span class="price-tag">${p.price.toFixed(0)} ${esc(shopConfig.currency)}</span>
+            ${discRibbon}
+            ${priceHtml}
             ${addonsBadge}
           </div>
           <div class="card-body">
             <div class="card-title">${esc(title)}</div>
+            ${metaRowHtml}
             <div class="card-desc">${esc(lang === "ar" ? p.descAr : p.descEn)}</div>
             <button class="add-btn" type="button">${esc(I18N[lang].customize)}</button>
           </div>`;
@@ -4507,6 +4682,18 @@
           }
         };
         imgEl.src = imgSrc;
+        const jumpBtn = card.querySelector(".card-rating-pill");
+        if (jumpBtn) {
+          jumpBtn.onclick = ev => {
+            ev.stopPropagation();
+            activeReviewProdFilter = jumpBtn.getAttribute("data-jump-prod") || "ALL";
+            renderReviewsSection();
+            const sec = $("reviewsSection");
+            if (sec && sec.classList.contains("show")) {
+              sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          };
+        }
         card.querySelector(".add-btn").onclick = () => openModal(p);
         grid.appendChild(card);
       });
@@ -4577,6 +4764,38 @@
           if (heroImg.src !== heroFallback) heroImg.src = heroFallback;
         };
         heroImg.src = heroSrc;
+      }
+      const hasDisc = p.discountPercent > 0 && p.originalPrice > p.price;
+      const modalDiscRib = $("modalDiscountRibbon");
+      if (modalDiscRib) {
+        if (hasDisc) {
+          modalDiscRib.textContent = lang === "ar"
+            ? `🔥 خصم ${Math.round(p.discountPercent)}%`
+            : `🔥 -${Math.round(p.discountPercent)}% OFF`;
+          modalDiscRib.style.display = "inline-flex";
+        } else {
+          modalDiscRib.style.display = "none";
+        }
+      }
+      const modalMetaBar = $("modalMetaBar");
+      if (modalMetaBar) {
+        const parts = [];
+        const pr = getProductRating(p);
+        if (pr) {
+          const starsTxt = "★".repeat(Math.round(pr.avg)) + "☆".repeat(5 - Math.round(pr.avg));
+          parts.push(`<span class="card-rating-pill" style="cursor:default;"><span class="rat-stars">${starsTxt}</span><span>${pr.avg.toFixed(1)}</span><span class="rat-count">(${pr.count})</span></span>`);
+        }
+        if (hasDisc) {
+          const saveAmt = Math.max(0, p.originalPrice - p.price);
+          parts.push(`<span class="card-save-chip">${lang === "ar" ? `بدلاً من ${p.originalPrice.toFixed(0)} — وفّر ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}` : `Was ${p.originalPrice.toFixed(0)} — Save ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}`}</span>`);
+        }
+        if (parts.length) {
+          modalMetaBar.innerHTML = parts.join("");
+          modalMetaBar.style.display = "flex";
+        } else {
+          modalMetaBar.innerHTML = "";
+          modalMetaBar.style.display = "none";
+        }
       }
       $("qtyVal").textContent = "1";
       $("modalSizes").innerHTML = p.sizes.map((s, i) => `
@@ -4867,8 +5086,14 @@
         if (checkRes.ok) {
           const existing = fsObj(await checkRes.json());
           const stars = Math.max(1, Math.min(5, Number(existing.rating || 5)));
+          const stMod = String(existing.status || (existing.approved ? "APPROVED" : "PENDING")).toUpperCase();
+          const stHeadline = stMod === "APPROVED"
+            ? (lang === "ar" ? "شكراً لتقييمك! ⭐ تقييمك منشور الآن على الموقع." : "Thanks for rating! ⭐ Your review is live on the website.")
+            : stMod === "REJECTED"
+              ? (lang === "ar" ? "شكراً لمشاركتك رأيك." : "Thanks for sharing your feedback.")
+              : (lang === "ar" ? "شكراً لتقييمك! ⭐ بانتظار موافقة المتجر للظهور على الموقع." : "Thanks for rating! ⭐ Pending shop approval to appear on the website.");
           mount.innerHTML = `
-            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "شكراً لتقييمك! ⭐" : "Thanks for rating! ⭐"}</div>
+            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${stHeadline}</div>
             <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</div>
             ${existing.comment ? `<div style="font-size:0.8rem;color:#3D291C;">${esc(existing.comment)}</div>` : ""}
           `;
@@ -4944,13 +5169,16 @@
           orderNumber: String(rcp.orderNumber || "").trim().slice(0, 40),
           rating: cleanRating,
           comment,
-          customerLabel
+          customerLabel,
+          status: "PENDING",
+          approved: false
         };
         if (phoneMasked) reviewDoc.phoneMasked = phoneMasked;
         if (itemsSummary) reviewDoc.itemsSummary = itemsSummary;
         const reviewFields = toFsFields(reviewDoc);
         // Ensure Firestore receives an exact integerValue to satisfy `data.rating is int`
         reviewFields.rating = { integerValue: String(cleanRating) };
+        reviewFields.approved = { booleanValue: false };
         try {
           const res = await fetch(FIRESTORE_COMMIT, {
             method: "POST",
@@ -4983,13 +5211,12 @@
             throw new Error(`HTTP ${res.status}`);
           }
           mount.innerHTML = `
-            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم إرسال تقييمك بنجاح — شكراً لك! ⭐" : "Review submitted — thank you! ⭐"}</div>
+            <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم إرسال تقييمك بنجاح! ⭐ سيظهر على الموقع فور موافقة المتجر عليه." : "Review submitted! ⭐ It will appear on the website once the shop approves it."}</div>
             <div style="font-size:1.3rem;color:#F59E0B;margin:4px 0;">${"★".repeat(cleanRating)}${"☆".repeat(5 - cleanRating)}</div>
             ${phoneMasked ? `<div style="font-size:0.74rem;color:#6F5441;font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(phoneMasked)}</div>` : ""}
             ${comment ? `<div style="font-size:0.8rem;color:#3D291C;">${esc(comment)}</div>` : ""}
           `;
-          loadShopReviewsSummary(shopId);
-          showToast(lang === "ar" ? "شكراً لتقييمك ⭐" : "Thanks for your review ⭐");
+          showToast(lang === "ar" ? "تم إرسال تقييمك بانتظار موافقة المتجر ⭐" : "Review sent for shop approval ⭐");
         } catch (err) {
           console.error("Review submit failed:", err);
           submitBtn.disabled = false;
