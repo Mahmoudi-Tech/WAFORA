@@ -2529,6 +2529,8 @@
       orangeCash: "",
       etisalatCash: "",
       walletNote: "",
+      deliveryPricingMode: "PER_KM",
+      deliveryFlatFee: 20,
       categories: [],
       coupons: {}
     };
@@ -3102,7 +3104,15 @@
         return;
       }
       const hasShopGps = hasValidCoords(shopConfig.shopLat, shopConfig.shopLng);
-      if (hasShopGps) {
+      const isFixed = String(shopConfig.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED";
+      if (isFixed) {
+        const flat = Math.max(0, Number(shopConfig.deliveryFlatFee || 0));
+        const cur = shopConfig.currency || "EGP";
+        customerGpsPin.distKm = 0;
+        txt.textContent = lang === "ar"
+          ? `GPS مرفق للمندوب ✓ • توصيل ثابت ${flat.toFixed(0)} ${cur}`
+          : `GPS attached ✓ • Flat delivery ${flat.toFixed(0)} ${cur}`;
+      } else if (hasShopGps) {
         const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
         customerGpsPin.distKm = dKm;
         txt.textContent = lang === "ar"
@@ -3185,7 +3195,10 @@
       }
       const areaName = lang === "ar" ? selectedDeliveryArea.ar : selectedDeliveryArea.en;
       const cur = shopConfig.currency || "EGP";
-      badge.innerHTML = `<span>📍 ${esc(areaName)} — ${lang === "ar" ? "التوصيل" : "Delivery"}: ${Number(selectedDeliveryArea.fee).toFixed(2)} ${esc(cur)}</span><button type="button" class="area-fee-clear" id="clearAreaBtn">${lang === "ar" ? "تغيير" : "Change"}</button>`;
+      const isFixed = String(shopConfig.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED";
+      const displayFee = isFixed ? Math.max(0, Number(shopConfig.deliveryFlatFee || 0)) : Number(selectedDeliveryArea.fee);
+      const feeSuffix = isFixed ? (lang === "ar" ? " (ثابت)" : " (Flat)") : "";
+      badge.innerHTML = `<span>📍 ${esc(areaName)} — ${lang === "ar" ? "التوصيل" : "Delivery"}: ${displayFee.toFixed(2)} ${esc(cur)}${feeSuffix}</span><button type="button" class="area-fee-clear" id="clearAreaBtn">${lang === "ar" ? "تغيير" : "Change"}</button>`;
       badge.style.display = "flex";
       const clr = $("clearAreaBtn");
       if (clr) {
@@ -3217,9 +3230,14 @@
         return;
       }
       const cur = shopConfig.currency || "EGP";
+      const isFixed = String(shopConfig.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED";
+      const flatFee = Math.max(0, Number(shopConfig.deliveryFlatFee || 0));
       dd.innerHTML = matches.map((a, idx) => {
         const label = lang === "ar" ? a.ar : a.en;
-        return `<button type="button" class="area-option" data-idx="${idx}"><span>📍 ${esc(label)}</span><small>${Number(a.fee).toFixed(0)} ${esc(cur)}</small></button>`;
+        const rightTag = isFixed
+          ? `${flatFee.toFixed(0)} ${esc(cur)} • ${lang === "ar" ? "ثابت" : "Flat"}`
+          : `${Number(a.fee).toFixed(0)} ${esc(cur)}`;
+        return `<button type="button" class="area-option" data-idx="${idx}"><span>📍 ${esc(label)}</span><small>${rightTag}</small></button>`;
       }).join("");
       dd.querySelectorAll(".area-option").forEach(btn => {
         btn.onmousedown = ev => {
@@ -3563,6 +3581,8 @@
         shopLng: Number(sf.shopLng || 0),
         deliveryBaseFee: Number(sf.deliveryBaseFee || 0),
         deliveryPerKmFee: Number(sf.deliveryPerKmFee || 0),
+        deliveryPricingMode: String(sf.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED" ? "FIXED" : "PER_KM",
+        deliveryFlatFee: Number(sf.deliveryFlatFee ?? 20),
         deliveryZones: Array.isArray(sf.deliveryZonesJson)
           ? sf.deliveryZonesJson.map(raw => {
               const parts = String(raw || "").split("|");
@@ -3643,9 +3663,35 @@
       const grid = $("productGrid");
       if (!sec) return;
       if (!shopReviewsCache.length) {
-        sec.classList.remove("show");
-        sec.innerHTML = "";
-        if (grid) grid.classList.remove("has-reviews-below");
+        if (isLive && shopConfig.shopId && !directReceiptKey) {
+          if (grid) grid.classList.add("has-reviews-below");
+          sec.classList.add("show");
+          const emptyTitle = lang === "ar" ? "تقييمات العملاء الموثّقة" : "Verified Customer Reviews";
+          const emptyBody = lang === "ar"
+            ? "لا توجد تقييمات منشورة بعد. بعد استلام طلبك يمكنك ترك تقييمك من صفحة الإيصال ليظهر هنا مباشرة بعد موافقة المتجر."
+            : "No published reviews yet. After receiving your order, submit your rating from the receipt page and it will appear here once approved.";
+          const emptyChip = lang === "ar" ? "موثّق بطلب حقيقي ✓" : "Verified Orders ✓";
+          sec.innerHTML = `
+            <div class="reviews-header">
+              <div class="reviews-title-block">
+                <div class="reviews-kicker">⭐ ${esc(emptyChip)}</div>
+                <h2 class="reviews-heading">${esc(emptyTitle)}</h2>
+                <p style="margin:6px 0 0;color:var(--muted);font-size:0.88rem;line-height:1.55;max-width:560px;">${esc(emptyBody)}</p>
+              </div>
+              <div class="reviews-score-card" style="opacity:0.85;">
+                <div class="reviews-score-num">—</div>
+                <div>
+                  <div class="reviews-stars-lg" style="opacity:0.45;">☆☆☆☆☆</div>
+                  <div class="reviews-count">${lang === "ar" ? "0 تقييم منشور" : "0 published reviews"}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          sec.classList.remove("show");
+          sec.innerHTML = "";
+          if (grid) grid.classList.remove("has-reviews-below");
+        }
         return;
       }
       if (grid) grid.classList.add("has-reviews-below");
@@ -4873,10 +4919,14 @@
       let deliveryFee = 0;
       let deliveryLabelDetail = "";
       if (isDelivery) {
+        const isFixed = String(shopConfig.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED";
         const hasShopGps = hasValidCoords(shopConfig.shopLat, shopConfig.shopLng);
         const hasPin = customerGpsPin && hasValidCoords(customerGpsPin.lat, customerGpsPin.lng);
         const hasDistRate = (Number(shopConfig.deliveryBaseFee) || 0) > 0 || (Number(shopConfig.deliveryPerKmFee) || 0) > 0;
-        if (hasPin && hasShopGps && hasDistRate) {
+        if (isFixed) {
+          deliveryFee = Math.max(0, Number(shopConfig.deliveryFlatFee || 0));
+          deliveryLabelDetail = lang === "ar" ? "سعر ثابت" : "Flat fee";
+        } else if (hasPin && hasShopGps && hasDistRate) {
           const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
           deliveryFee = computeDistanceFee(shopConfig.deliveryBaseFee, shopConfig.deliveryPerKmFee, dKm);
           deliveryLabelDetail = lang === "ar" ? `GPS ${dKm.toFixed(1)} كم` : `GPS ${dKm.toFixed(1)} km`;
