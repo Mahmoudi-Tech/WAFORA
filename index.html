@@ -3110,8 +3110,8 @@
         const cur = shopConfig.currency || "EGP";
         customerGpsPin.distKm = 0;
         txt.textContent = lang === "ar"
-          ? `GPS مرفق للمندوب ✓ • توصيل ثابت ${flat.toFixed(0)} ${cur}`
-          : `GPS attached ✓ • Flat delivery ${flat.toFixed(0)} ${cur}`;
+          ? `GPS مرفق للمندوب ✓ • التوصيل: ${flat.toFixed(0)} ${cur}`
+          : `GPS attached ✓ • Delivery: ${flat.toFixed(0)} ${cur}`;
       } else if (hasShopGps) {
         const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
         customerGpsPin.distKm = dKm;
@@ -3197,8 +3197,7 @@
       const cur = shopConfig.currency || "EGP";
       const isFixed = String(shopConfig.deliveryPricingMode || "PER_KM").toUpperCase() === "FIXED";
       const displayFee = isFixed ? Math.max(0, Number(shopConfig.deliveryFlatFee || 0)) : Number(selectedDeliveryArea.fee);
-      const feeSuffix = isFixed ? (lang === "ar" ? " (ثابت)" : " (Flat)") : "";
-      badge.innerHTML = `<span>📍 ${esc(areaName)} — ${lang === "ar" ? "التوصيل" : "Delivery"}: ${displayFee.toFixed(2)} ${esc(cur)}${feeSuffix}</span><button type="button" class="area-fee-clear" id="clearAreaBtn">${lang === "ar" ? "تغيير" : "Change"}</button>`;
+      badge.innerHTML = `<span>📍 ${esc(areaName)} — ${lang === "ar" ? "التوصيل" : "Delivery"}: ${displayFee.toFixed(2)} ${esc(cur)}</span><button type="button" class="area-fee-clear" id="clearAreaBtn">${lang === "ar" ? "تغيير" : "Change"}</button>`;
       badge.style.display = "flex";
       const clr = $("clearAreaBtn");
       if (clr) {
@@ -3235,7 +3234,7 @@
       dd.innerHTML = matches.map((a, idx) => {
         const label = lang === "ar" ? a.ar : a.en;
         const rightTag = isFixed
-          ? `${flatFee.toFixed(0)} ${esc(cur)} • ${lang === "ar" ? "ثابت" : "Flat"}`
+          ? `${flatFee.toFixed(0)} ${esc(cur)}`
           : `${Number(a.fee).toFixed(0)} ${esc(cur)}`;
         return `<button type="button" class="area-option" data-idx="${idx}"><span>📍 ${esc(label)}</span><small>${rightTag}</small></button>`;
       }).join("");
@@ -4925,7 +4924,7 @@
         const hasDistRate = (Number(shopConfig.deliveryBaseFee) || 0) > 0 || (Number(shopConfig.deliveryPerKmFee) || 0) > 0;
         if (isFixed) {
           deliveryFee = Math.max(0, Number(shopConfig.deliveryFlatFee || 0));
-          deliveryLabelDetail = lang === "ar" ? "سعر ثابت" : "Flat fee";
+          deliveryLabelDetail = "";
         } else if (hasPin && hasShopGps && hasDistRate) {
           const dKm = haversineKm(shopConfig.shopLat, shopConfig.shopLng, customerGpsPin.lat, customerGpsPin.lng);
           deliveryFee = computeDistanceFee(shopConfig.deliveryBaseFee, shopConfig.deliveryPerKmFee, dKm);
@@ -5258,7 +5257,12 @@
               return;
             }
             console.error("Review submit HTTP error:", res.status, errText);
-            throw new Error(`HTTP ${res.status}`);
+            const errMsg = res.status === 403 || errText.includes("PERMISSION_DENIED")
+              ? (lang === "ar"
+                ? "تم رفض حفظ التقييم (تأكد من تحديث حالة الطلب إلى مكتمل وأن رقم الهاتف صحيح إن كُتب)"
+                : "Review blocked by permissions (verify the order is COMPLETED and phone format is valid).")
+              : `HTTP ${res.status}`;
+            throw new Error(errMsg);
           }
           mount.innerHTML = `
             <div style="font-weight:800;font-size:0.9rem;color:#166534;">${lang === "ar" ? "تم إرسال تقييمك بنجاح! ⭐ سيظهر على الموقع فور موافقة المتجر عليه." : "Review submitted! ⭐ It will appear on the website once the shop approves it."}</div>
@@ -5272,9 +5276,11 @@
           submitBtn.disabled = false;
           submitBtn.textContent = lang === "ar" ? "إرسال التقييم" : "Submit Rating";
           showErr(
-            lang === "ar"
-              ? "تعذر إرسال التقييم — تأكد أن الطلب مكتمل وحاول مرة أخرى."
-              : "Could not submit review — ensure the order is completed and try again."
+            err && err.message && err.message.length > 10 && !err.message.startsWith("HTTP ")
+              ? err.message
+              : (lang === "ar"
+                ? "تعذر إرسال التقييم — تأكد أن الطلب مكتمل وحاول مرة أخرى."
+                : "Could not submit review — ensure the order is completed and try again.")
           );
         }
       };
