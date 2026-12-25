@@ -304,10 +304,115 @@
       border-color: var(--orange);
       box-shadow: 0 0 12px rgba(255, 143, 31, 0.26);
     }
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+    .reviews-slider-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .reviews-slider-track {
+      display: flex;
+      flex-direction: row;
       gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 2px 6px;
+    }
+    .reviews-slider-track::-webkit-scrollbar {
+      display: none;
+    }
+    .reviews-slider-track .review-card {
+      flex: 0 0 calc((100% - 28px) / 3);
+      min-width: 0;
+      scroll-snap-align: start;
+      scroll-snap-stop: normal;
+    }
+    @media (max-width: 899px) {
+      .reviews-slider-track .review-card {
+        flex: 0 0 calc((100% - 14px) / 2);
+      }
+    }
+    @media (max-width: 639px) {
+      .reviews-slider-track .review-card {
+        flex: 0 0 86%;
+      }
+    }
+    .reviews-slider-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 2px 2px 0;
+    }
+    .reviews-slider-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: "JetBrains Mono", "Cairo", monospace;
+    }
+    .reviews-slider-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .reviews-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .reviews-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      border: none;
+      padding: 0;
+      background: var(--border);
+      cursor: pointer;
+      transition: width 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .reviews-dot.active {
+      width: 24px;
+      background: var(--orange);
+      box-shadow: 0 0 10px rgba(255, 143, 31, 0.45);
+    }
+    .reviews-nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.25rem;
+      line-height: 1;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.16s ease;
+    }
+    .reviews-nav-btn:hover:not(:disabled) {
+      border-color: var(--orange);
+      background: rgba(255, 143, 31, 0.14);
+      color: var(--orange);
+      transform: translateY(-1px);
+    }
+    .reviews-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .reviews-swipe-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .review-card {
       background: var(--surface);
@@ -3656,6 +3761,32 @@
     let shopReviewsCache = [];
     let activeReviewStarFilter = "ALL";
     let activeReviewProdFilter = "ALL";
+    let activeReviewPage = 0;
+    let reviewsResizeBound = false;
+
+    function getReviewsPerView() {
+      const w = window.innerWidth || 1024;
+      if (w >= 900) return 3;
+      if (w >= 640) return 2;
+      return 1;
+    }
+
+    function scrollReviewsTrackToPage(track, pageIdx, totalCards, perView, instant) {
+      if (!track) return;
+      const cards = track.querySelectorAll(".review-card");
+      if (!cards.length) return;
+      const totalPages = Math.max(1, Math.ceil(totalCards / perView));
+      const clampedPage = Math.max(0, Math.min(totalPages - 1, pageIdx));
+      const targetIdx = Math.min(cards.length - 1, clampedPage * perView);
+      const targetCard = cards[targetIdx];
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = targetCard.getBoundingClientRect();
+      const isRtl = getComputedStyle(track).direction === "rtl";
+      const delta = isRtl
+        ? (cardRect.right - trackRect.right)
+        : (cardRect.left - trackRect.left);
+      track.scrollBy({ left: delta, behavior: instant ? "auto" : "smooth" });
+    }
 
     function renderReviewsSection() {
       const sec = $("reviewsSection");
@@ -3802,6 +3933,55 @@
           }).join("")
         : `<div class="reviews-empty-filter">${lang === "ar" ? "لا توجد تقييمات مطابقة لهذا الفلتر حالياً." : "No reviews match this filter yet."}</div>`;
 
+      const perView = getReviewsPerView();
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / perView));
+      if (activeReviewPage >= totalPages) activeReviewPage = totalPages - 1;
+      if (activeReviewPage < 0) activeReviewPage = 0;
+      const showSliderNav = totalFiltered > perView;
+      const rangeStart = totalFiltered ? (activeReviewPage * perView + 1) : 0;
+      const rangeEnd = Math.min(totalFiltered, (activeReviewPage + 1) * perView);
+      const rangeText = lang === "ar"
+        ? `عرض ${rangeStart}–${rangeEnd} من ${totalFiltered} • صفحة ${activeReviewPage + 1}/${totalPages}`
+        : `Showing ${rangeStart}–${rangeEnd} of ${totalFiltered} • Page ${activeReviewPage + 1}/${totalPages}`;
+      const isRtlDoc = lang === "ar";
+      const prevArrow = isRtlDoc ? "›" : "‹";
+      const nextArrow = isRtlDoc ? "‹" : "›";
+      const maxDots = 7;
+      const dotIndices = [];
+      if (totalPages <= maxDots) {
+        for (let i = 0; i < totalPages; i++) dotIndices.push(i);
+      } else {
+        let startDot = Math.max(0, activeReviewPage - 3);
+        let endDot = Math.min(totalPages - 1, startDot + maxDots - 1);
+        startDot = Math.max(0, endDot - maxDots + 1);
+        for (let i = startDot; i <= endDot; i++) dotIndices.push(i);
+      }
+      const dotsHtml = dotIndices.map(idx =>
+        `<button type="button" class="reviews-dot${idx === activeReviewPage ? " active" : ""}" data-rev-dot="${idx}" aria-label="${lang === "ar" ? `صفحة ${idx + 1}` : `Page ${idx + 1}`}"></button>`
+      ).join("");
+
+      const sliderBodyHtml = filtered.length
+        ? `
+          <div class="reviews-slider-wrap">
+            <div class="reviews-slider-track" id="reviewsSliderTrack" role="region" aria-label="${lang === "ar" ? "شريط تقييمات العملاء" : "Customer reviews carousel"}">
+              ${cardsHtml}
+            </div>
+            ${showSliderNav ? `
+              <div class="reviews-slider-nav">
+                <div class="reviews-slider-meta" id="reviewsSliderMeta">${rangeText}</div>
+                <div class="reviews-slider-controls">
+                  <span class="reviews-swipe-hint">${lang === "ar" ? "اسحب للتنقل" : "Swipe to browse"}</span>
+                  <button type="button" class="reviews-nav-btn" id="reviewsPrevBtn" aria-label="${lang === "ar" ? "التقييمات السابقة" : "Previous reviews"}" ${activeReviewPage <= 0 ? "disabled" : ""}>${prevArrow}</button>
+                  <div class="reviews-dots" id="reviewsSliderDots">${dotsHtml}</div>
+                  <button type="button" class="reviews-nav-btn" id="reviewsNextBtn" aria-label="${lang === "ar" ? "التقييمات التالية" : "Next reviews"}" ${activeReviewPage >= totalPages - 1 ? "disabled" : ""}>${nextArrow}</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `
+        : cardsHtml;
+
       sec.innerHTML = `
         <div class="reviews-head">
           <div>
@@ -3821,12 +4001,103 @@
           ${starFiltersHtml}
           ${prodFiltersHtml}
         </div>
-        <div class="reviews-grid">${cardsHtml}</div>
+        ${sliderBodyHtml}
       `;
+
+      const track = $("reviewsSliderTrack");
+      const metaEl = $("reviewsSliderMeta");
+      const prevBtn = $("reviewsPrevBtn");
+      const nextBtn = $("reviewsNextBtn");
+      const dotsWrap = $("reviewsSliderDots");
+
+      const syncSliderUI = pageIdx => {
+        const clamped = Math.max(0, Math.min(totalPages - 1, pageIdx));
+        activeReviewPage = clamped;
+        const rStart = totalFiltered ? (clamped * perView + 1) : 0;
+        const rEnd = Math.min(totalFiltered, (clamped + 1) * perView);
+        if (metaEl) {
+          metaEl.textContent = lang === "ar"
+            ? `عرض ${rStart}–${rEnd} من ${totalFiltered} • صفحة ${clamped + 1}/${totalPages}`
+            : `Showing ${rStart}–${rEnd} of ${totalFiltered} • Page ${clamped + 1}/${totalPages}`;
+        }
+        if (prevBtn) prevBtn.disabled = clamped <= 0;
+        if (nextBtn) nextBtn.disabled = clamped >= totalPages - 1;
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll("[data-rev-dot]").forEach(d => {
+            const idx = Number(d.getAttribute("data-rev-dot"));
+            d.classList.toggle("active", idx === clamped);
+          });
+        }
+      };
+
+      if (track && showSliderNav) {
+        if (activeReviewPage > 0) {
+          scrollReviewsTrackToPage(track, activeReviewPage, totalFiltered, perView, true);
+        }
+        let rafPending = false;
+        track.addEventListener("scroll", () => {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            rafPending = false;
+            const cards = track.querySelectorAll(".review-card");
+            if (!cards.length) return;
+            const trackRect = track.getBoundingClientRect();
+            const isRtl = getComputedStyle(track).direction === "rtl";
+            let nearestIdx = 0;
+            let bestDist = Infinity;
+            cards.forEach((c, i) => {
+              const r = c.getBoundingClientRect();
+              const dist = Math.abs(isRtl ? (r.right - trackRect.right) : (r.left - trackRect.left));
+              if (dist < bestDist) {
+                bestDist = dist;
+                nearestIdx = i;
+              }
+            });
+            const pageFromScroll = Math.min(totalPages - 1, Math.round(nearestIdx / perView));
+            syncSliderUI(pageFromScroll);
+          });
+        }, { passive: true });
+      }
+      if (prevBtn && track) {
+        prevBtn.onclick = () => {
+          const next = Math.max(0, activeReviewPage - 1);
+          syncSliderUI(next);
+          scrollReviewsTrackToPage(track, next, totalFiltered, perView, false);
+        };
+      }
+      if (nextBtn && track) {
+        nextBtn.onclick = () => {
+          const next = Math.min(totalPages - 1, activeReviewPage + 1);
+          syncSliderUI(next);
+          scrollReviewsTrackToPage(track, next, totalFiltered, perView, false);
+        };
+      }
+      sec.querySelectorAll("[data-rev-dot]").forEach(dot => {
+        dot.onclick = () => {
+          const targetPage = Number(dot.getAttribute("data-rev-dot") || 0);
+          syncSliderUI(targetPage);
+          scrollReviewsTrackToPage(track, targetPage, totalFiltered, perView, false);
+        };
+      });
+
+      if (!reviewsResizeBound) {
+        reviewsResizeBound = true;
+        let lastPerView = perView;
+        window.addEventListener("resize", () => {
+          const nowPerView = getReviewsPerView();
+          if (nowPerView !== lastPerView) {
+            lastPerView = nowPerView;
+            activeReviewPage = 0;
+            if (shopReviewsCache.length) renderReviewsSection();
+          }
+        }, { passive: true });
+      }
 
       sec.querySelectorAll("[data-star-filter]").forEach(btn => {
         btn.onclick = () => {
           activeReviewStarFilter = btn.getAttribute("data-star-filter") || "ALL";
+          activeReviewPage = 0;
           renderReviewsSection();
         };
       });
@@ -3834,6 +4105,7 @@
         btn.onclick = () => {
           const val = btn.getAttribute("data-prod-filter") || "ALL";
           activeReviewProdFilter = activeReviewProdFilter === val ? "ALL" : val;
+          activeReviewPage = 0;
           renderReviewsSection();
         };
       });
@@ -4732,6 +5004,7 @@
           jumpBtn.onclick = ev => {
             ev.stopPropagation();
             activeReviewProdFilter = jumpBtn.getAttribute("data-jump-prod") || "ALL";
+            activeReviewPage = 0;
             renderReviewsSection();
             const sec = $("reviewsSection");
             if (sec && sec.classList.contains("show")) {
