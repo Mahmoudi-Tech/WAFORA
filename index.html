@@ -1385,34 +1385,6 @@
       padding-top: 2px;
     }
     .change-input-wrap.show { display: flex; }
-    .change-quick-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .change-pill {
-      border: 1px solid rgba(31, 226, 135, 0.45);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 99px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      font-family: "JetBrains Mono", "Cairo", monospace;
-      cursor: pointer;
-      min-height: 34px;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-    .change-pill:hover {
-      border-color: var(--green);
-      background: rgba(31, 226, 135, 0.14);
-      color: var(--green);
-    }
-    .change-pill.active {
-      background: var(--green);
-      color: #0E1626;
-      border-color: var(--green);
-    }
     .change-result-hint {
       font-size: 0.78rem;
       font-weight: 800;
@@ -2604,12 +2576,6 @@
           </label>
           <div class="change-input-wrap" id="changeInputWrap">
             <input id="changeAmountInput" type="number" inputmode="decimal" min="1" step="any" placeholder="اكتب المبلغ (مثال: 200)" />
-            <div class="change-quick-row" id="changeQuickRow">
-              <button type="button" class="change-pill" data-change-val="100">100</button>
-              <button type="button" class="change-pill" data-change-val="200">200</button>
-              <button type="button" class="change-pill" data-change-val="500">500</button>
-              <button type="button" class="change-pill" data-change-val="1000">1000</button>
-            </div>
             <div class="change-result-hint" id="changeResultHint" role="status"></div>
           </div>
         </div>
@@ -5400,10 +5366,6 @@
       const rawVal = inp ? inp.value.trim() : "";
       const enteredNum = Number(rawVal);
       const { total } = calcTotals();
-      box.querySelectorAll("[data-change-val]").forEach(btn => {
-        const bVal = Number(btn.getAttribute("data-change-val"));
-        btn.classList.toggle("active", rawVal !== "" && enteredNum === bVal);
-      });
       if (!isChecked) {
         hint.classList.remove("show", "ok", "warn");
         return;
@@ -6233,14 +6195,6 @@
     if ($("changeAmountInput")) {
       $("changeAmountInput").oninput = updateChangeBoxUI;
     }
-    document.querySelectorAll("[data-change-val]").forEach(btn => {
-      btn.onclick = () => {
-        const val = btn.getAttribute("data-change-val") || "";
-        if ($("changeAmountInput")) $("changeAmountInput").value = val;
-        if ($("needChangeChk")) $("needChangeChk").checked = true;
-        updateChangeBoxUI();
-      };
-    });
     if ($("myGpsBtn")) {
       $("myGpsBtn").onclick = () => {
         if (!navigator.geolocation) {
