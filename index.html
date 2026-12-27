@@ -3986,7 +3986,6 @@
               ? `<div class="review-comment-box">${esc(r.comment)}</div>`
               : "";
             const dateStr = formatReviewDate(r.createdAt);
-            const orderTag = r.orderNumber ? `#${esc(r.orderNumber)}` : "";
             return `
               <article class="review-card">
                 <div class="review-card-top">
@@ -4005,7 +4004,6 @@
                 </div>
                 ${productsBox}
                 ${commentBox}
-                ${orderTag ? `<div class="review-card-foot"><span>${lang === "ar" ? "طلب مكتمل" : "Completed order"}</span><span style="font-family:'JetBrains Mono',monospace;">${orderTag}</span></div>` : ""}
               </article>
             `;
           }).join("")
