@@ -1349,6 +1349,99 @@
       border-radius: 10px; padding: 7px 10px; cursor: pointer; font-weight: 700;
     }
     .cash-hint.show { display: block; }
+    .change-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(31, 226, 135, 0.07);
+      border: 1px solid rgba(31, 226, 135, 0.38);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-top: 2px;
+    }
+    .change-box.show { display: flex; }
+    .change-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+      min-height: 28px;
+    }
+    .change-toggle-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .change-input-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+    }
+    .change-input-wrap.show { display: flex; }
+    .change-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .change-pill {
+      border: 1px solid rgba(31, 226, 135, 0.45);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-family: "JetBrains Mono", "Cairo", monospace;
+      cursor: pointer;
+      min-height: 34px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .change-pill:hover {
+      border-color: var(--green);
+      background: rgba(31, 226, 135, 0.14);
+      color: var(--green);
+    }
+    .change-pill.active {
+      background: var(--green);
+      color: #0E1626;
+      border-color: var(--green);
+    }
+    .change-result-hint {
+      font-size: 0.78rem;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: none;
+    }
+    .change-result-hint.show { display: block; }
+    .change-result-hint.ok {
+      background: rgba(31, 226, 135, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(31, 226, 135, 0.38);
+    }
+    .change-result-hint.warn {
+      background: rgba(255, 77, 94, 0.13);
+      color: #FF4D5E;
+      border: 1px solid rgba(255, 77, 94, 0.42);
+    }
+    .rcp-change-highlight {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ECFDF5;
+      border: 1px solid #34D399;
+      color: #065F46;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
     .hero-brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
     .hero-uploaded-logo {
       width: 62px; height: 62px; border-radius: 16px; object-fit: cover;
@@ -2503,6 +2596,24 @@
         </div>
         <div class="cash-hint" id="cartCashHint"></div>
 
+        <!-- Optional Change for Cash / Home Delivery -->
+        <div class="change-box show" id="cartChangeBox">
+          <label class="change-toggle-row" for="needChangeChk">
+            <input type="checkbox" id="needChangeChk" />
+            <span id="needChangeLabel">💵 إحضار فكة لمبلغ</span>
+          </label>
+          <div class="change-input-wrap" id="changeInputWrap">
+            <input id="changeAmountInput" type="number" inputmode="decimal" min="1" step="any" placeholder="اكتب المبلغ (مثال: 200)" />
+            <div class="change-quick-row" id="changeQuickRow">
+              <button type="button" class="change-pill" data-change-val="100">100</button>
+              <button type="button" class="change-pill" data-change-val="200">200</button>
+              <button type="button" class="change-pill" data-change-val="500">500</button>
+              <button type="button" class="change-pill" data-change-val="1000">1000</button>
+            </div>
+            <div class="change-result-hint" id="changeResultHint" role="status"></div>
+          </div>
+        </div>
+
         <!-- Dynamic Wallet Numbers Card -->
         <div class="wallet-box" id="cartWalletBox">
           <div class="wallet-box-title" data-i18n="transferTo">حوّل الإجمالي لأحد الأرقام التالية:</div>
@@ -3506,6 +3617,7 @@
       }
 
       cartBox.classList.toggle("show", showInCart);
+      updateChangeBoxUI();
       if (showInCart) {
         if (wallets.length > 0) {
           cartList.innerHTML = wallets.map(w => `
@@ -5256,7 +5368,69 @@
       }
       $("sumTax").textContent = fmt(tax);
       $("sumTotal").textContent = fmt(total);
+      updateChangeBoxUI();
       updateMobileCartFloat();
+    }
+
+    function shouldShowChangeBox() {
+      const f = $("fulfillmentSel") ? $("fulfillmentSel").value : "DELIVERY";
+      const p = $("paymentSel") ? $("paymentSel").value : "CASH";
+      return f === "DELIVERY" || p === "CASH";
+    }
+
+    function updateChangeBoxUI() {
+      const box = $("cartChangeBox");
+      if (!box) return;
+      const visible = shouldShowChangeBox();
+      box.classList.toggle("show", visible);
+      const lbl = $("needChangeLabel");
+      if (lbl) {
+        lbl.textContent = lang === "ar" ? "💵 إحضار فكة لمبلغ" : "💵 Bring change for amount";
+      }
+      const inp = $("changeAmountInput");
+      if (inp) {
+        inp.placeholder = lang === "ar" ? "اكتب المبلغ (مثال: 200)" : "Enter amount (e.g. 200)";
+      }
+      const chk = $("needChangeChk");
+      const wrap = $("changeInputWrap");
+      const hint = $("changeResultHint");
+      const isChecked = Boolean(visible && chk && chk.checked);
+      if (wrap) wrap.classList.toggle("show", isChecked);
+      if (!hint) return;
+      const rawVal = inp ? inp.value.trim() : "";
+      const enteredNum = Number(rawVal);
+      const { total } = calcTotals();
+      box.querySelectorAll("[data-change-val]").forEach(btn => {
+        const bVal = Number(btn.getAttribute("data-change-val"));
+        btn.classList.toggle("active", rawVal !== "" && enteredNum === bVal);
+      });
+      if (!isChecked) {
+        hint.classList.remove("show", "ok", "warn");
+        return;
+      }
+      if (!rawVal) {
+        hint.classList.remove("show", "ok", "warn");
+        return;
+      }
+      if (!Number.isFinite(enteredNum) || enteredNum <= 0) {
+        hint.className = "change-result-hint show warn";
+        hint.textContent = lang === "ar" ? "أدخل مبلغاً صحيحاً." : "Please enter a valid amount.";
+        return;
+      }
+      if (total > 0 && enteredNum + 0.001 < total) {
+        hint.className = "change-result-hint show warn";
+        hint.textContent = lang === "ar"
+          ? `المبلغ أقل من إجمالي الطلب (${fmt(total)})`
+          : `Amount is less than order total (${fmt(total)})`;
+        return;
+      }
+      const changeDue = Math.max(0, enteredNum - total);
+      hint.className = "change-result-hint show ok";
+      hint.textContent = changeDue <= 0.01
+        ? (lang === "ar" ? "✓ مبلغ مطابق لإجمالي الطلب تماماً." : "✓ Exact order amount — no change needed.")
+        : (lang === "ar"
+          ? `✓ الفكة المطلوبة من المندوب: ${fmt(changeDue)}`
+          : `✓ Change due to customer: ${fmt(changeDue)}`);
     }
 
     window.updateCartItemQty = (idx, delta) => {
@@ -5362,7 +5536,12 @@
           <div class="rcp-dashed"></div>
           <div style="font-size:0.78rem;font-weight:800;color:#3D291C;margin-bottom:6px;">${lang === "ar" ? "تفاصيل الطلب" : "Order Items"}</div>
           <div class="rcp-items">${esc(rcp.itemsSummary || "")}</div>
-          ${rcp.notes ? `<div class="rcp-notes">📝 ${esc(rcp.notes)}</div>` : ""}
+          ${rcp.notes ? (() => {
+            const parts = String(rcp.notes).split("|").map(s => s.trim()).filter(Boolean);
+            const changePart = parts.find(p => p.includes("فكة لمبلغ") || p.toLowerCase().includes("change for"));
+            const restParts = parts.filter(p => p !== changePart).join(" | ");
+            return `${changePart ? `<div class="rcp-change-highlight">${esc(changePart)}</div>` : ""}${restParts ? `<div class="rcp-notes">📝 ${esc(restParts)}</div>` : ""}`;
+          })() : ""}
 
           <div class="rcp-dashed"></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "المجموع الفرعي" : "Subtotal"}</span><strong>${fmt(rcp.subtotal, cur)}</strong></div>
@@ -5793,13 +5972,37 @@
         return alert(lang === "ar" ? "افتح رابط متجر فعّال أولاً لإرسال الطلب مباشرة للتطبيق" : "Open an active shop link first to submit live orders");
       }
 
+      const { sub, disc, tax, deliveryFee, deliveryLabelDetail, total } = calcTotals();
+      let changeNote = "";
+      if (shouldShowChangeBox() && $("needChangeChk") && $("needChangeChk").checked) {
+        const rawChange = $("changeAmountInput") ? $("changeAmountInput").value.trim() : "";
+        const changeBill = Number(rawChange);
+        if (!rawChange || !Number.isFinite(changeBill) || changeBill <= 0) {
+          $("changeAmountInput")?.focus();
+          return alert(lang === "ar" ? "من فضلك اكتب المبلغ المطلوب إحضار فكة له" : "Please enter the amount you need change for");
+        }
+        if (changeBill + 0.001 < total) {
+          $("changeAmountInput")?.focus();
+          return alert(lang === "ar"
+            ? `المبلغ المكتوب (${fmt(changeBill)}) أقل من إجمالي الطلب (${fmt(total)})`
+            : `Entered amount (${fmt(changeBill)}) is less than the order total (${fmt(total)})`);
+        }
+        const changeDue = Math.max(0, changeBill - total);
+        changeNote = lang === "ar"
+          ? (changeDue <= 0.01
+              ? `💵 إحضار فكة لمبلغ: ${fmt(changeBill)}`
+              : `💵 إحضار فكة لمبلغ: ${fmt(changeBill)} (الباقي: ${fmt(changeDue)})`)
+          : (changeDue <= 0.01
+              ? `💵 Change for: ${fmt(changeBill)}`
+              : `💵 Change for: ${fmt(changeBill)} (Change due: ${fmt(changeDue)})`);
+      }
+
       const btnMain = $("submitOrderBtn");
       const btnWa = $("whatsappBtn");
       btnMain.disabled = true; btnWa.disabled = true;
       const oldMainText = btnMain.textContent;
       btnMain.textContent = lang === "ar" ? "جاري إرسال الطلب للمتجر..." : "Sending order live...";
 
-      const { sub, disc, tax, deliveryFee, deliveryLabelDetail, total } = calcTotals();
       const orderNumber = `WF-${Math.floor(1000 + Math.random() * 9000)}`;
       const orderId = randomId("web_", 14);
       const receiptKey = randomId("rcp_", 18);
@@ -5818,9 +6021,7 @@
       const deliveryTag = (deliveryFee > 0)
         ? `التوصيل${deliveryLabelDetail ? ` (${deliveryLabelDetail})` : ""}: ${fmt(deliveryFee)}`
         : "";
-      const fullNotes = deliveryTag
-        ? (notes ? `${notes} | ${deliveryTag}` : deliveryTag)
-        : notes;
+      const fullNotes = [changeNote, notes, deliveryTag].filter(Boolean).join(" | ");
 
       const webOrderObj = {
         shopId,
@@ -5940,6 +6141,8 @@
         if ($("paymentReceiptFile")) $("paymentReceiptFile").value = "";
         updateReceiptUploadUI();
         $("custNotes").value = "";
+        if ($("needChangeChk")) $("needChangeChk").checked = false;
+        if ($("changeAmountInput")) $("changeAmountInput").value = "";
         localStorage.removeItem(cartKey());
         renderCart();
         showToast(lang === "ar" ? `تم إرسال الطلب #${orderNumber} للتطبيق بنجاح ✓` : `Order #${orderNumber} sent live ✓`);
@@ -6018,8 +6221,26 @@
       if (!isDelivery) clearAreaError();
       updateSelectedAreaBadge();
       updateGpsStatusUI();
+      updateChangeBoxUI();
       renderCart();
     };
+    if ($("needChangeChk")) {
+      $("needChangeChk").onchange = () => {
+        updateChangeBoxUI();
+        if ($("needChangeChk").checked) $("changeAmountInput")?.focus();
+      };
+    }
+    if ($("changeAmountInput")) {
+      $("changeAmountInput").oninput = updateChangeBoxUI;
+    }
+    document.querySelectorAll("[data-change-val]").forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.getAttribute("data-change-val") || "";
+        if ($("changeAmountInput")) $("changeAmountInput").value = val;
+        if ($("needChangeChk")) $("needChangeChk").checked = true;
+        updateChangeBoxUI();
+      };
+    });
     if ($("myGpsBtn")) {
       $("myGpsBtn").onclick = () => {
         if (!navigator.geolocation) {
