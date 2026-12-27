@@ -1241,6 +1241,70 @@
     @media (prefers-reduced-motion: reduce) {
       .discount-ribbon { animation: none; }
     }
+    .card-timer-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(255, 184, 46, 0.55);
+      background: rgba(255, 184, 46, 0.14);
+      color: var(--gold);
+      font-size: 0.72rem; font-weight: 800; line-height: 1.2;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      white-space: nowrap;
+    }
+    .shop-promo-banner {
+      position: relative;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 0 0 14px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 122, 24, 0.2), rgba(255, 184, 46, 0.14)), var(--card);
+      border: 1px solid rgba(255, 184, 46, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+    }
+    .shop-promo-banner.has-bg {
+      min-height: 148px;
+      padding: 0;
+    }
+    .shop-promo-banner-media {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+    }
+    .shop-promo-banner-scrim {
+      position: relative; z-index: 1; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 18px 22px;
+      background: linear-gradient(90deg, rgba(9, 14, 24, 0.82) 0%, rgba(9, 14, 24, 0.42) 65%, rgba(9, 14, 24, 0.65) 100%);
+      color: #FFFFFF;
+    }
+    [dir="rtl"] .shop-promo-banner-scrim {
+      background: linear-gradient(270deg, rgba(9, 14, 24, 0.82) 0%, rgba(9, 14, 24, 0.42) 65%, rgba(9, 14, 24, 0.65) 100%);
+    }
+    .shop-promo-banner-copy {
+      display: flex; flex-direction: column; gap: 5px; max-width: 680px;
+    }
+    .shop-promo-banner-title {
+      font-size: clamp(1.05rem, 2.2vw, 1.38rem); font-weight: 900; line-height: 1.25;
+      color: inherit;
+    }
+    .shop-promo-banner-sub {
+      font-size: 0.86rem; opacity: 0.88; line-height: 1.45;
+    }
+    .shop-promo-banner-cta {
+      flex-shrink: 0; border: 0; border-radius: 999px;
+      padding: 10px 18px; min-height: 44px;
+      background: linear-gradient(135deg, var(--green), #28C76F);
+      color: #06130D; font-weight: 900; font-size: 0.85rem;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 8px 20px rgba(40, 199, 111, 0.34);
+    }
+    .shop-promo-banner-cta:hover { filter: brightness(1.06); }
+    @media (max-width: 640px) {
+      .shop-promo-banner, .shop-promo-banner-scrim {
+        flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px;
+      }
+      .shop-promo-banner-cta { width: 100%; text-align: center; }
+    }
     .card-rating-row {
       display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
       min-height: 22px;
@@ -2331,6 +2395,9 @@
         <div class="step" data-st="READY" data-i18n="stReady">جاهز للتسليم</div>
       </div>
     </section>
+
+    <!-- Optional Per-Shop Promo Banner (gated by plan/admin) -->
+    <section class="shop-promo-banner" id="shopPromoBanner" style="display:none;" aria-label="Promo Banner"></section>
 
     <!-- Toolbar -->
     <section class="toolbar" id="toolbarSection">
@@ -3708,7 +3775,11 @@
         : 0;
       const rawBasePrice = Math.max(0, Number(p.basePrice || 0));
       const rawDiscPct = Number(p.discountPercent || 0);
-      const discountPercent = Number.isFinite(rawDiscPct) ? Math.max(0, Math.min(90, rawDiscPct)) : 0;
+      const rawDiscountEnds = Number(p.discountEndsAtMillis || 0);
+      const discountEndsAtMillis = (Number.isFinite(rawDiscountEnds) && rawDiscountEnds > 0) ? Math.floor(rawDiscountEnds) : 0;
+      const discountExpired = discountEndsAtMillis > 0 && discountEndsAtMillis <= Date.now();
+      const rawSafePct = Number.isFinite(rawDiscPct) ? Math.max(0, Math.min(90, rawDiscPct)) : 0;
+      const discountPercent = discountExpired ? 0 : rawSafePct;
       const effectivePrice = (discountPercent > 0 && rawBasePrice > 0)
         ? Math.round(rawBasePrice * (1 - discountPercent / 100) * 100) / 100
         : rawBasePrice;
@@ -3719,6 +3790,7 @@
         imageDataUrl: isSafeProductImageUrl(p.imageDataUrl) ? p.imageDataUrl.trim() : "",
         originalPrice: rawBasePrice,
         discountPercent,
+        discountEndsAtMillis,
         price: effectivePrice,
         nameAr: p.nameAr || p.nameEn || "صنف",
         nameEn: p.nameEn || p.nameAr || "Item",
@@ -3729,6 +3801,22 @@
         minAddons,
         maxAddons
       };
+    }
+
+    function isProductDiscountActive(p) {
+      if (!p || !(p.discountPercent > 0) || !(p.originalPrice > p.price)) return false;
+      if (p.discountEndsAtMillis > 0 && p.discountEndsAtMillis <= Date.now()) return false;
+      return true;
+    }
+
+    function formatRemainingShort(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      if (days > 0) return lang === "ar" ? `${days}ي ${hours}س` : `${days}d ${hours}h`;
+      if (hours > 0) return lang === "ar" ? `${hours}س ${mins}د` : `${hours}h ${mins}m`;
+      return lang === "ar" ? `${Math.max(1, mins)}د` : `${Math.max(1, mins)}m`;
     }
 
     function applyStorefrontData(shopId, sf) {
@@ -3754,6 +3842,11 @@
         currency: sf.currency || "EGP",
         taxRate: Number(sf.taxRatePercent ?? 14) / 100,
         logoDataUrl: isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "",
+        bannerEnabled: Boolean(sf.bannerEnabled),
+        bannerTitle: String(sf.bannerTitle || "").trim().slice(0, 100),
+        bannerSubtitle: String(sf.bannerSubtitle || "").trim().slice(0, 180),
+        bannerCtaText: String(sf.bannerCtaText || "").trim().slice(0, 40),
+        bannerImageDataUrl: isSafeProductImageUrl(sf.bannerImageDataUrl) ? sf.bannerImageDataUrl.trim() : "",
         vodafoneCash: (sf.vodafoneCash || "").trim(),
         instaPay: (sf.instaPay || "").trim(),
         orangeCash: (sf.orangeCash || "").trim(),
@@ -4580,7 +4673,8 @@
             if (c.code) {
               next[String(c.code).toUpperCase()] = {
                 percentOff: Number(c.percentOff || 0),
-                minOrder: Number(c.minOrder || 0)
+                minOrder: Number(c.minOrder || 0),
+                endsAtMillis: Number(c.endsAtMillis || 0)
               };
             }
           });
@@ -4625,7 +4719,8 @@
         if (c.code) {
           nextCoupons[String(c.code).toUpperCase()] = {
             percentOff: Number(c.percentOff || 0),
-            minOrder: Number(c.minOrder || 0)
+            minOrder: Number(c.minOrder || 0),
+            endsAtMillis: Number(c.endsAtMillis || 0)
           };
         }
       });
@@ -4848,7 +4943,10 @@
       } else {
         $("addressLabel").style.display = "none";
       }
-      const cpnCodes = Object.keys(shopConfig.coupons || {});
+      const cpnCodes = Object.keys(shopConfig.coupons || {}).filter(k => {
+        const entry = shopConfig.coupons[k];
+        return entry && !(entry.endsAtMillis > 0 && entry.endsAtMillis <= Date.now());
+      });
       if (cpnCodes.length) {
         $("couponBanner").style.display = "inline-block";
         $("couponBanner").textContent = (lang === "ar" ? "🎁 كود خصم: " : "🎁 Promo: ") + cpnCodes[0];
@@ -4856,9 +4954,50 @@
       } else {
         $("couponBanner").style.display = "none";
       }
+      renderShopPromoBanner();
       const taxPct = Math.round((shopConfig.taxRate || 0) * 100);
       $("taxLabel").textContent = `${lang === "ar" ? "الضريبة" : "Tax"} (${taxPct}%)`;
       if ($("taxRow")) $("taxRow").style.display = taxPct > 0 ? "flex" : "none";
+    }
+
+    function renderShopPromoBanner() {
+      const el = $("shopPromoBanner");
+      if (!el) return;
+      const enabled = Boolean(shopConfig.bannerEnabled);
+      const title = (shopConfig.bannerTitle || "").trim();
+      const sub = (shopConfig.bannerSubtitle || "").trim();
+      const cta = (shopConfig.bannerCtaText || "").trim();
+      const img = isSafeProductImageUrl(shopConfig.bannerImageDataUrl) ? shopConfig.bannerImageDataUrl.trim() : "";
+      if (!enabled || (!title && !img)) {
+        el.style.display = "none";
+        el.innerHTML = "";
+        el.classList.remove("has-bg");
+        return;
+      }
+      el.style.display = "flex";
+      const copyHtml = `<div class="shop-promo-banner-copy">
+        ${title ? `<div class="shop-promo-banner-title">${esc(title)}</div>` : ""}
+        ${sub ? `<div class="shop-promo-banner-sub">${esc(sub)}</div>` : ""}
+      </div>`;
+      const ctaHtml = cta
+        ? `<button type="button" class="shop-promo-banner-cta" id="shopPromoBannerCta">${esc(cta)}</button>`
+        : "";
+      if (img) {
+        el.classList.add("has-bg");
+        el.innerHTML = `<img class="shop-promo-banner-media" alt="${esc(title || "Promo")}" /><div class="shop-promo-banner-scrim">${copyHtml}${ctaHtml}</div>`;
+        const mediaEl = el.querySelector(".shop-promo-banner-media");
+        if (mediaEl) mediaEl.src = img;
+      } else {
+        el.classList.remove("has-bg");
+        el.innerHTML = `${copyHtml}${ctaHtml}`;
+      }
+      const ctaBtn = el.querySelector("#shopPromoBannerCta");
+      if (ctaBtn) {
+        ctaBtn.onclick = () => {
+          const target = $("categoriesBar") || $("productGrid");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      }
     }
 
     function applyLang() {
@@ -5027,8 +5166,9 @@
         return;
       }
       filtered.forEach(p => {
-        const hasDisc = p.discountPercent > 0 && p.originalPrice > p.price;
-        const saveAmt = hasDisc ? Math.max(0, p.originalPrice - p.price) : 0;
+        const hasDisc = isProductDiscountActive(p);
+        const effPrice = hasDisc ? p.price : p.originalPrice;
+        const saveAmt = hasDisc ? Math.max(0, p.originalPrice - effPrice) : 0;
         const prodRating = getProductRating(p);
         const card = document.createElement("article");
         card.className = hasDisc ? "card has-discount" : "card";
@@ -5042,16 +5182,19 @@
           ? `<span class="discount-ribbon">🔥 ${lang === "ar" ? `خصم ${Math.round(p.discountPercent)}%` : `-${Math.round(p.discountPercent)}% OFF`}</span>`
           : "";
         const priceHtml = hasDisc
-          ? `<span class="price-tag has-discount"><span class="price-old">${p.originalPrice.toFixed(0)}</span><span>${p.price.toFixed(0)} ${esc(shopConfig.currency)}</span></span>`
-          : `<span class="price-tag">${p.price.toFixed(0)} ${esc(shopConfig.currency)}</span>`;
+          ? `<span class="price-tag has-discount"><span class="price-old">${p.originalPrice.toFixed(0)}</span><span>${effPrice.toFixed(0)} ${esc(shopConfig.currency)}</span></span>`
+          : `<span class="price-tag">${effPrice.toFixed(0)} ${esc(shopConfig.currency)}</span>`;
         const ratingPillHtml = prodRating
           ? `<button type="button" class="card-rating-pill" data-jump-prod="${esc(prodRating.filterLabel)}" title="${lang === "ar" ? "اضغط لعرض تقييمات هذا الصنف" : "View reviews for this item"}"><span class="rat-stars">★</span><span>${prodRating.avg.toFixed(1)}</span><span class="rat-count">(${prodRating.count})</span></button>`
           : "";
         const saveChipHtml = hasDisc && saveAmt > 0
           ? `<span class="card-save-chip">${lang === "ar" ? `وفّر ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}` : `Save ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}`}</span>`
           : "";
-        const metaRowHtml = (ratingPillHtml || saveChipHtml)
-          ? `<div class="card-rating-row">${ratingPillHtml}${saveChipHtml}</div>`
+        const timerChipHtml = hasDisc && p.discountEndsAtMillis > Date.now()
+          ? `<span class="card-timer-pill">⏱ ${formatRemainingShort(p.discountEndsAtMillis - Date.now())}</span>`
+          : "";
+        const metaRowHtml = (ratingPillHtml || saveChipHtml || timerChipHtml)
+          ? `<div class="card-rating-row">${ratingPillHtml}${saveChipHtml}${timerChipHtml}</div>`
           : "";
         card.innerHTML = `
           <div class="card-art">
@@ -5159,7 +5302,7 @@
         };
         heroImg.src = heroSrc;
       }
-      const hasDisc = p.discountPercent > 0 && p.originalPrice > p.price;
+      const hasDisc = isProductDiscountActive(p);
       const modalDiscRib = $("modalDiscountRibbon");
       if (modalDiscRib) {
         if (hasDisc) {
@@ -5182,6 +5325,9 @@
         if (hasDisc) {
           const saveAmt = Math.max(0, p.originalPrice - p.price);
           parts.push(`<span class="card-save-chip">${lang === "ar" ? `بدلاً من ${p.originalPrice.toFixed(0)} — وفّر ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}` : `Was ${p.originalPrice.toFixed(0)} — Save ${saveAmt.toFixed(0)} ${esc(shopConfig.currency)}`}</span>`);
+          if (p.discountEndsAtMillis > Date.now()) {
+            parts.push(`<span class="card-timer-pill">⏱ ${formatRemainingShort(p.discountEndsAtMillis - Date.now())}</span>`);
+          }
         }
         if (parts.length) {
           modalMetaBar.innerHTML = parts.join("");
@@ -5226,7 +5372,8 @@
     function updateModalBtn() {
       const size = activeProd.sizes[activeSizeIdx] || { extra: 0 };
       const addons = getSelectedAddons();
-      const unit = activeProd.price + size.extra + addons.reduce((s, a) => s + a.p, 0);
+      const baseUnit = isProductDiscountActive(activeProd) ? activeProd.price : activeProd.originalPrice;
+      const unit = baseUnit + size.extra + addons.reduce((s, a) => s + a.p, 0);
       $("confirmAddBtn").textContent = `${I18N[lang].addToCart} • ${fmt(unit * activeQty)}`;
     }
 
@@ -5244,7 +5391,8 @@
         return;
       }
       const size = activeProd.sizes[activeSizeIdx] || { ar: "عادي", en: "Regular", extra: 0 };
-      const unit = activeProd.price + size.extra + addons.reduce((s, a) => s + a.p, 0);
+      const baseUnit = isProductDiscountActive(activeProd) ? activeProd.price : activeProd.originalPrice;
+      const unit = baseUnit + size.extra + addons.reduce((s, a) => s + a.p, 0);
       cart.push({
         id: Date.now() + Math.random(),
         nameAr: activeProd.nameAr, nameEn: activeProd.nameEn,
@@ -6160,6 +6308,12 @@
       const code = $("couponInput").value.trim().toUpperCase();
       const entry = shopConfig.coupons[code];
       const { sub } = calcTotals();
+      if (entry && entry.endsAtMillis > 0 && entry.endsAtMillis <= Date.now()) {
+        discountPct = 0; appliedCouponCode = "";
+        renderCart();
+        alert(lang === "ar" ? "انتهت صلاحية كود الخصم" : "This promo code has expired");
+        return;
+      }
       if (entry && sub >= (entry.minOrder || 0)) {
         discountPct = Number(entry.percentOff || 0);
         appliedCouponCode = code;
