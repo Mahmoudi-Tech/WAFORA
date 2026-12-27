@@ -5655,7 +5655,7 @@
           <div class="rcp-meta"><span>${lang === "ar" ? "المصدر" : "Source"}</span><strong>${rcp.source === "POS" ? (lang === "ar" ? "كاشير الفرع" : "POS") : (lang === "ar" ? "الموقع أونلاين 🌐" : "Online Web 🌐")}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "الاستلام" : "Fulfillment"}</span><strong>${esc(fulfillmentLabel(rcp.fulfillment))}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "طريقة الدفع" : "Payment"}</span><strong>${esc(paymentLabel(rcp.paymentMethod))}</strong></div>
-          ${rcp.assignedDriverName ? `<div class="rcp-meta"><span>${lang === "ar" ? "مندوب التوصيل 🛵" : "Delivery Driver 🛵"}</span><strong>${esc(rcp.assignedDriverName)}</strong></div>` : ""}
+          ${rcp.assignedDriverName ? `<div class="rcp-meta"><span>${lang === "ar" ? "مندوب التوصيل" : "Delivery Driver"}</span><strong>${esc(rcp.assignedDriverName)}${rcp.assignedDriverVehicle ? ` • ${esc(driverVehicleLabel(rcp.assignedDriverVehicle))}` : ""}</strong></div>` : ""}
           ${rcp.paymentRef ? `<div class="rcp-meta"><span>${lang === "ar" ? "مرجع التحويل" : "Transfer Ref"}</span><strong style="font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(rcp.paymentRef)}</strong></div>` : ""}
 
           <div class="rcp-dashed"></div>
@@ -5863,13 +5863,22 @@
       };
     }
 
+    function driverVehicleLabel(vt) {
+      const v = String(vt || "").toUpperCase();
+      if (v === "BIKE") return lang === "ar" ? "🚲 عجلة" : "🚲 Bike";
+      if (v === "CAR") return lang === "ar" ? "🚗 سيارة" : "🚗 Car";
+      if (v === "MOTORCYCLE") return lang === "ar" ? "🏍️ موتوسيكل" : "🏍️ Motorcycle";
+      return lang === "ar" ? "🏍️ موتوسيكل" : "🏍️ Motorcycle";
+    }
+
     function updateTrackerBanner(rcp) {
       if (!rcp || directReceiptKey) return;
       $("orderTracker").classList.add("show");
       $("trackerOrderNo").textContent = `#${rcp.orderNumber}`;
       $("trackerTitle").textContent = I18N[lang].received;
+      const vehSuffix = rcp.assignedDriverVehicle ? ` (${driverVehicleLabel(rcp.assignedDriverVehicle)})` : "";
       $("trackerSub").textContent = `${lang === "ar" ? "الحالة الحالية:" : "Current status:"} ${statusLabel(rcp.status || "PENDING")}` +
-        (rcp.assignedDriverName ? ` • ${lang === "ar" ? "المندوب:" : "Driver:"} ${rcp.assignedDriverName}` : "");
+        (rcp.assignedDriverName ? ` • ${lang === "ar" ? "المندوب:" : "Driver:"} ${rcp.assignedDriverName}${vehSuffix}` : "");
       const order = ["PENDING", "ACCEPTED", "PREPARING", "READY", "OUT_FOR_DELIVERY", "COMPLETED"];
       const idx = order.indexOf(rcp.status || "PENDING");
       $("trackerSteps").querySelectorAll(".step").forEach(stepEl => {
@@ -5899,6 +5908,7 @@
         prev.receiptKey !== receiptKey ||
         prev.status !== nextStatus ||
         (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
+        (prev.assignedDriverVehicle || "") !== (merged.assignedDriverVehicle || "") ||
         (prev.notes || "") !== (merged.notes || "") ||
         Number(prev.total || 0) !== Number(merged.total || 0) ||
         (prev.orderNumber || "") !== (merged.orderNumber || "");
