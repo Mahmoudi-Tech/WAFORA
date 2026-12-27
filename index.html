@@ -1698,7 +1698,7 @@
       border-radius: 20px; padding: 16px; margin: 14px 0 16px; display: none;
     }
     .tracker.show { display: block; }
-    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
     .step {
       text-align: center; padding: 8px 4px; border-radius: 12px;
       background: var(--surface-elev); border: 1px solid var(--border);
@@ -1744,7 +1744,7 @@
       border-radius: 99px; font-size: 0.8rem; font-weight: 800;
       background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;
     }
-    .rcp-status.ACCEPTED, .rcp-status.PREPARING { background: #E0F2FE; color: #075985; border-color: #47C1FF; }
+    .rcp-status.ACCEPTED, .rcp-status.PREPARING, .rcp-status.OUT_FOR_DELIVERY { background: #E0F2FE; color: #075985; border-color: #47C1FF; }
     .rcp-status.READY, .rcp-status.COMPLETED { background: #DCFCE7; color: #166534; border-color: #22C55E; }
     .rcp-status.REJECTED { background: #FEE2E2; color: #991B1B; border-color: #EF4444; }
 
@@ -2260,8 +2260,8 @@
       <div id="directReceiptMount"></div>
     </section>
 
-    <!-- Live Sync Status & Shop Link Switcher -->
-    <div class="sync-bar" id="syncBar">
+    <!-- Live Sync Status & Shop Link Switcher (visible only on main homepage / search notices) -->
+    <div class="sync-bar" id="syncBar" style="display:none;">
       <div class="sync-status">
         <span class="dot" id="syncDot"></span>
         <span id="syncText">جاري الاتصال ببيانات المتجر...</span>
@@ -2393,6 +2393,7 @@
         <div class="step" data-st="ACCEPTED" data-i18n="stAccepted">مقبول</div>
         <div class="step" data-st="PREPARING" data-i18n="stPrep">جاري التحضير</div>
         <div class="step" data-st="READY" data-i18n="stReady">جاهز للتسليم</div>
+        <div class="step" data-st="OUT_FOR_DELIVERY" data-i18n="stOutForDelivery">جاري التوصيل 🛵</div>
       </div>
     </section>
 
@@ -2799,7 +2800,8 @@
       ACCEPTED: { ar: "تم قبول الطلب", en: "Accepted" },
       PREPARING: { ar: "جاري التحضير", en: "Preparing" },
       READY: { ar: "جاهز للتسليم", en: "Ready" },
-      COMPLETED: { ar: "مكتمل", en: "Completed" },
+      OUT_FOR_DELIVERY: { ar: "جاري التوصيل 🛵", en: "Out for Delivery" },
+      COMPLETED: { ar: "تم التوصيل ✅", en: "Delivered" },
       REJECTED: { ar: "مرفوض", en: "Rejected" }
     };
 
@@ -2820,7 +2822,7 @@
         subtotal: "المجموع الفرعي", discount: "الخصم", total: "الإجمالي",
         submitOrder: "إرسال الطلب الآن للمتجر وإصدار الوصل", sendWa: "إرسال للمتجر + فتح واتساب",
         emptyCart: "السلة فارغة — أضف أصنافك المفضلة",
-        stPending: "قيد الانتظار", stAccepted: "مقبول", stPrep: "جاري التحضير", stReady: "جاهز للتسليم",
+        stPending: "قيد الانتظار", stAccepted: "مقبول", stPrep: "جاري التحضير", stReady: "جاهز للتسليم", stOutForDelivery: "جاري التوصيل 🛵",
         received: "تم إرسال طلبك مباشرة إلى تطبيق المتجر!",
         openSlugBtn: "بحث / فتح",
         slugPlaceholder: "ابحث باسم المتجر أو المعرف...",
@@ -2896,7 +2898,7 @@
         subtotal: "Subtotal", discount: "Discount", total: "Total",
         submitOrder: "Submit Order Live & Get QR Receipt", sendWa: "Send Live + Open WhatsApp",
         emptyCart: "Your cart is empty — add your favorites",
-        stPending: "Pending", stAccepted: "Accepted", stPrep: "Preparing", stReady: "Ready",
+        stPending: "Pending", stAccepted: "Accepted", stPrep: "Preparing", stReady: "Ready", stOutForDelivery: "Out for Delivery",
         received: "Order sent live to the shop app!",
         openSlugBtn: "Search / Open",
         slugPlaceholder: "Search shop name or slug...",
@@ -3683,9 +3685,13 @@
     }
 
     function showWelcomeHub() {
+      const sb = $("syncBar");
+      if (sb) sb.style.display = "flex";
       $("noticeBox").classList.remove("show");
       $("welcomeHub").classList.add("show");
       $("heroSection").style.display = "none";
+      const bannerEl = $("shopPromoBanner");
+      if (bannerEl) bannerEl.style.display = "none";
       $("walletsStrip").classList.remove("show");
       $("orderTracker").classList.remove("show");
       $("toolbarSection").style.display = "none";
@@ -3701,10 +3707,14 @@
 
     function showNotice(titleAr, titleEn, descAr, descEn, hideMenu = true) {
       hideWelcomeHub();
+      const sb = $("syncBar");
+      if (sb && hideMenu && !directReceiptKey) sb.style.display = "flex";
       $("noticeBox").classList.add("show");
       $("noticeTitle").textContent = lang === "ar" ? titleAr : titleEn;
       $("noticeDesc").textContent = lang === "ar" ? descAr : descEn;
       $("heroSection").style.display = hideMenu ? "none" : "grid";
+      const bannerEl = $("shopPromoBanner");
+      if (bannerEl && hideMenu) bannerEl.style.display = "none";
       $("toolbarSection").style.display = hideMenu ? "none" : "flex";
       $("productGrid").style.display = hideMenu ? "none" : "grid";
       const revSec = $("reviewsSection");
@@ -3714,6 +3724,8 @@
     function hideNotice() {
       hideWelcomeHub();
       $("noticeBox").classList.remove("show");
+      const sb = $("syncBar");
+      if (sb) sb.style.display = "none";
       if (!directReceiptKey) {
         $("heroSection").style.display = "grid";
         $("toolbarSection").style.display = "flex";
@@ -4747,6 +4759,8 @@
 
     async function loadShopByIdDirect(shopId, slugHint = "") {
       isLoadingMenu = true;
+      const sb = $("syncBar");
+      if (sb) sb.style.display = "none";
       setSyncState("loading", "جاري تحميل المنيو والأسعار المباشرة...", "Loading live menu & prices...");
       renderProducts();
       try {
@@ -4771,6 +4785,8 @@
       } catch (err) {
         console.warn("Direct shop load error:", err);
         isLoadingMenu = false;
+        const sb = $("syncBar");
+        if (sb && !directReceiptKey) sb.style.display = "flex";
         setSyncState("err", "تعذر تحميل بيانات المتجر — اضغط ↻ للمحاولة", "Failed to load shop — tap ↻ to retry");
         renderProducts();
       } finally {
@@ -5639,6 +5655,7 @@
           <div class="rcp-meta"><span>${lang === "ar" ? "المصدر" : "Source"}</span><strong>${rcp.source === "POS" ? (lang === "ar" ? "كاشير الفرع" : "POS") : (lang === "ar" ? "الموقع أونلاين 🌐" : "Online Web 🌐")}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "الاستلام" : "Fulfillment"}</span><strong>${esc(fulfillmentLabel(rcp.fulfillment))}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "طريقة الدفع" : "Payment"}</span><strong>${esc(paymentLabel(rcp.paymentMethod))}</strong></div>
+          ${rcp.assignedDriverName ? `<div class="rcp-meta"><span>${lang === "ar" ? "مندوب التوصيل 🛵" : "Delivery Driver 🛵"}</span><strong>${esc(rcp.assignedDriverName)}</strong></div>` : ""}
           ${rcp.paymentRef ? `<div class="rcp-meta"><span>${lang === "ar" ? "مرجع التحويل" : "Transfer Ref"}</span><strong style="font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(rcp.paymentRef)}</strong></div>` : ""}
 
           <div class="rcp-dashed"></div>
@@ -5851,8 +5868,9 @@
       $("orderTracker").classList.add("show");
       $("trackerOrderNo").textContent = `#${rcp.orderNumber}`;
       $("trackerTitle").textContent = I18N[lang].received;
-      $("trackerSub").textContent = `${lang === "ar" ? "الحالة الحالية:" : "Current status:"} ${statusLabel(rcp.status || "PENDING")}`;
-      const order = ["PENDING", "ACCEPTED", "PREPARING", "READY", "COMPLETED"];
+      $("trackerSub").textContent = `${lang === "ar" ? "الحالة الحالية:" : "Current status:"} ${statusLabel(rcp.status || "PENDING")}` +
+        (rcp.assignedDriverName ? ` • ${lang === "ar" ? "المندوب:" : "Driver:"} ${rcp.assignedDriverName}` : "");
+      const order = ["PENDING", "ACCEPTED", "PREPARING", "READY", "OUT_FOR_DELIVERY", "COMPLETED"];
       const idx = order.indexOf(rcp.status || "PENDING");
       $("trackerSteps").querySelectorAll(".step").forEach(stepEl => {
         const s = stepEl.getAttribute("data-st");
@@ -5880,6 +5898,7 @@
       const changed = !prev ||
         prev.receiptKey !== receiptKey ||
         prev.status !== nextStatus ||
+        (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
         (prev.notes || "") !== (merged.notes || "") ||
         Number(prev.total || 0) !== Number(merged.total || 0) ||
         (prev.orderNumber || "") !== (merged.orderNumber || "");
