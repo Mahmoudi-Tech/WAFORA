@@ -1786,6 +1786,11 @@
       color: #9A5B13;
       border-color: #F0CFA0;
     }
+    .order-chat-badge.is-waiting {
+      background: #EBF4FF;
+      color: #1D4E89;
+      border-color: #B8D4F5;
+    }
     .order-chat-badge.is-closed {
       background: #EFEBE6;
       color: #6E5B4B;
@@ -1795,10 +1800,23 @@
       background: #D98A1F;
       box-shadow: 0 0 0 0 rgba(217, 138, 31, 0.5);
     }
+    .order-chat-live-dot.is-waiting {
+      background: #3B82F6;
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.45);
+    }
     .order-chat-live-dot.is-closed {
       background: #9B8A79;
       box-shadow: none;
       animation: none;
+    }
+    .order-chat-waiting-body {
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #4A392B;
+      line-height: 1.55;
+      background: #FAF5EC;
     }
     .order-chat-notice {
       padding: 7px 12px;
@@ -5558,14 +5576,16 @@
 
     function notifyNewChatMessages(list) {
       if (!Array.isArray(list) || !list.length) return;
-      const keys = list.map(m => m._id || `${m.senderRole || ""}_${m._tsMillis || m.createdAt || ""}_${m.text || ""}`);
+      const visible = list.filter(m => String(m.alertType || "MESSAGE").toUpperCase() !== "HELP_REQUEST");
+      if (!visible.length) return;
+      const keys = visible.map(m => m._id || `${m.senderRole || ""}_${m._tsMillis || m.createdAt || ""}_${m.text || ""}`);
       if (!orderChatInitialLoaded) {
         keys.forEach(k => orderChatSeenIds.add(k));
         orderChatInitialLoaded = true;
         return;
       }
       let freshIncoming = null;
-      list.forEach((m, i) => {
+      visible.forEach((m, i) => {
         const k = keys[i];
         if (!orderChatSeenIds.has(k)) {
           orderChatSeenIds.add(k);
@@ -7876,19 +7896,43 @@
           </div>
           ${rcp.fulfillment === "DELIVERY" && rcp.shopId && rcp.receiptKey && rcp.receiptKey.length >= 12 && st !== "REJECTED" ? (() => {
             const cw = getReceiptChatWindow(rcp);
+            if (cw.waitingForDriver) {
+              return `
+              <div class="order-chat-card no-print is-waiting" id="orderChatWaitingCard">
+                <div class="order-chat-head">
+                  <div class="order-chat-title-wrap">
+                    <span class="order-chat-live-dot is-waiting" aria-hidden="true"></span>
+                    <div class="order-chat-title">${esc(lang === "ar" ? "محادثة مندوب التوصيل" : "Delivery Driver Chat")}</div>
+                  </div>
+                  <span class="order-chat-badge is-waiting">${lang === "ar" ? "بانتظار المندوب" : "Awaiting Driver"}</span>
+                </div>
+                <div class="order-chat-waiting-body">
+                  ${lang === "ar"
+                    ? "⏳ سيتم فتح المحادثة المباشرة تلقائياً فور تعيين مندوب التوصيل لطلبك."
+                    : "⏳ Live chat will open automatically as soon as a delivery driver is assigned to your order."}
+                </div>
+              </div>`;
+            }
+            const closedByLabel = cw.closedBy === "DRIVER"
+              ? (lang === "ar" ? "المندوب" : "the driver")
+              : (lang === "ar" ? "إدارة المتجر" : "store management");
             const badgeCls = cw.isClosed ? "is-closed" : (cw.isDelivered ? "is-grace" : "");
             const badgeText = cw.isClosed
               ? (lang === "ar" ? "مغلقة" : "Closed")
               : (cw.isDelivered
                   ? (lang === "ar" ? `متاح • ${formatChatRemaining(cw.remainingMs)}` : `Open • ${formatChatRemaining(cw.remainingMs)}`)
                   : (lang === "ar" ? "مباشر" : "Live"));
-            const noticeHtml = cw.isClosed
-              ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب." : "🔒 Chat automatically closed 3 hours after delivery."}</div>`
-              : (cw.isDelivered
-                  ? `<div class="order-chat-notice" id="orderChatWindowNotice">${lang === "ar" ? `✓ تم استلام الطلب — المحادثة متاحة لمدة 3 ساعات فقط (متبقي: ${formatChatRemaining(cw.remainingMs)})` : `✓ Order delivered — chat remains open for 3 hours only (${formatChatRemaining(cw.remainingMs)} left)`}</div>`
-                  : "");
+            const noticeHtml = cw.closedByStaff
+              ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? `🔒 تم إغلاق المحادثة بواسطة ${closedByLabel}.` : `🔒 Chat was closed by ${closedByLabel}.`}</div>`
+              : (cw.isClosed
+                  ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب." : "🔒 Chat automatically closed 3 hours after delivery."}</div>`
+                  : (cw.isDelivered
+                      ? `<div class="order-chat-notice" id="orderChatWindowNotice">${lang === "ar" ? `✓ تم استلام الطلب — المحادثة متاحة لمدة 3 ساعات فقط (متبقي: ${formatChatRemaining(cw.remainingMs)})` : `✓ Order delivered — chat remains open for 3 hours only (${formatChatRemaining(cw.remainingMs)} left)`}</div>`
+                      : ""));
             const footerHtml = cw.isClosed
-              ? `<div class="chat-closed-footer" id="orderChatFooter">${lang === "ar" ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه." : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above."}</div>`
+              ? `<div class="chat-closed-footer" id="orderChatFooter">${cw.closedByStaff
+                  ? (lang === "ar" ? `أُغلقت المحادثة من قِبل ${closedByLabel}. يمكنك مراجعة الرسائل السابقة أعلاه.` : `Chat closed by ${closedByLabel}. You can view previous messages above.`)
+                  : (lang === "ar" ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه." : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.")}</div>`
               : `<div class="chat-quick-row" id="orderChatQuickRow">
                 ${(lang === "ar"
                   ? ["عند البوابة 📍", "رن الجرس لو سمحت", "كم الوقت المتبقي؟", "معك فكة؟"]
@@ -7964,26 +8008,44 @@
       return fallback;
     }
 
+    function receiptHasDriver(rcp) {
+      if (!rcp) return false;
+      return Boolean(
+        (rcp.assignedDriverName && String(rcp.assignedDriverName).trim()) ||
+        (rcp.deliveryTaskId && String(rcp.deliveryTaskId).trim())
+      );
+    }
+
     function getReceiptChatWindow(rcp) {
       const st = String((rcp && rcp.status) || "PENDING").toUpperCase();
       const dst = String((rcp && rcp.deliveryStatus) || "").toUpperCase();
       const isRejected = st === "REJECTED";
       const isDelivered = st === "COMPLETED" || dst === "DELIVERED";
+      const hasDriver = receiptHasDriver(rcp);
       if (isRejected) {
-        return { isDelivered: false, isClosed: true, remainingMs: 0, deliveredMs: 0, closesAtMs: 0, isRejected: true };
+        return { isDelivered: false, isClosed: true, waitingForDriver: false, closedByStaff: false, closedBy: "", remainingMs: 0, deliveredMs: 0, closesAtMs: 0, isRejected: true };
+      }
+      if (rcp && rcp.chatClosed === true) {
+        return { isDelivered, isClosed: true, waitingForDriver: false, closedByStaff: true, closedBy: String(rcp.chatClosedBy || "SHOP").toUpperCase(), remainingMs: 0, deliveredMs: 0, closesAtMs: 0, isRejected: false };
+      }
+      if (!hasDriver && !isDelivered) {
+        return { isDelivered: false, isClosed: false, waitingForDriver: true, closedByStaff: false, closedBy: "", remainingMs: Infinity, deliveredMs: 0, closesAtMs: 0, isRejected: false };
       }
       if (!isDelivered) {
-        return { isDelivered: false, isClosed: false, remainingMs: Infinity, deliveredMs: 0, closesAtMs: 0, isRejected: false };
+        return { isDelivered: false, isClosed: false, waitingForDriver: false, closedByStaff: false, closedBy: "", remainingMs: Infinity, deliveredMs: 0, closesAtMs: 0, isRejected: false };
       }
       const deliveredMs = parseAnyTimestampMillis(rcp.deliveredAt) || parseAnyTimestampMillis(rcp.updatedAt) || parseAnyTimestampMillis(rcp.createdAt);
       if (!deliveredMs) {
-        return { isDelivered: true, isClosed: false, remainingMs: CHAT_POST_DELIVERY_WINDOW_MS, deliveredMs: 0, closesAtMs: 0, isRejected: false };
+        return { isDelivered: true, isClosed: false, waitingForDriver: false, closedByStaff: false, closedBy: "", remainingMs: CHAT_POST_DELIVERY_WINDOW_MS, deliveredMs: 0, closesAtMs: 0, isRejected: false };
       }
       const closesAtMs = deliveredMs + CHAT_POST_DELIVERY_WINDOW_MS;
       const remainingMs = closesAtMs - Date.now();
       return {
         isDelivered: true,
         isClosed: remainingMs <= 0,
+        waitingForDriver: false,
+        closedByStaff: false,
+        closedBy: "",
         remainingMs: Math.max(0, remainingMs),
         deliveredMs,
         closesAtMs,
@@ -8019,7 +8081,10 @@
     function renderOrderChatMessages() {
       const box = document.querySelector("#orderChatMsgs");
       if (!box) return;
-      if (!Array.isArray(orderChatMessages) || !orderChatMessages.length) {
+      const visibleMsgs = Array.isArray(orderChatMessages)
+        ? orderChatMessages.filter(m => String(m.alertType || "MESSAGE").toUpperCase() !== "HELP_REQUEST")
+        : [];
+      if (!visibleMsgs.length) {
         if (orderChatLoadState === "loading") {
           box.innerHTML = `<div class="chat-empty-note">${lang === "ar" ? "جاري تحميل المحادثة..." : "Loading messages..."}</div>`;
           return;
@@ -8037,7 +8102,7 @@
         return;
       }
       const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 64;
-      box.innerHTML = orderChatMessages.map(m => {
+      box.innerHTML = visibleMsgs.map(m => {
         const role = String(m.senderRole || "CUSTOMER").toUpperCase();
         const isMine = role === "CUSTOMER";
         const roleTag = isMine
@@ -8056,7 +8121,7 @@
             <div>${esc(m.text || "")}</div>
           </div>`;
       }).join("");
-      if (prevScrollBottom || orderChatMessages.length <= 6) {
+      if (prevScrollBottom || visibleMsgs.length <= 6) {
         box.scrollTop = box.scrollHeight;
       }
     }
@@ -8071,6 +8136,9 @@
       const notice = card.querySelector("#orderChatWindowNotice");
       if (cw.isClosed) {
         const wasOpen = !card.classList.contains("is-closed");
+        const closedByLabel = cw.closedBy === "DRIVER"
+          ? (lang === "ar" ? "المندوب" : "the driver")
+          : (lang === "ar" ? "إدارة المتجر" : "store management");
         card.classList.add("is-closed");
         if (badge) {
           badge.className = "order-chat-badge is-closed";
@@ -8079,9 +8147,11 @@
         if (dot) dot.className = "order-chat-live-dot is-closed";
         if (notice) {
           notice.className = "order-chat-notice is-closed";
-          notice.textContent = lang === "ar"
-            ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب."
-            : "🔒 Chat automatically closed 3 hours after delivery.";
+          notice.textContent = cw.closedByStaff
+            ? (lang === "ar" ? `🔒 تم إغلاق المحادثة بواسطة ${closedByLabel}.` : `🔒 Chat was closed by ${closedByLabel}.`)
+            : (lang === "ar"
+                ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب."
+                : "🔒 Chat automatically closed 3 hours after delivery.");
         }
         if (wasOpen) {
           const qr = card.querySelector("#orderChatQuickRow");
@@ -8092,9 +8162,11 @@
             const foot = document.createElement("div");
             foot.className = "chat-closed-footer";
             foot.id = "orderChatFooter";
-            foot.textContent = lang === "ar"
-              ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه."
-              : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.";
+            foot.textContent = cw.closedByStaff
+              ? (lang === "ar" ? `أُغلقت المحادثة من قِبل ${closedByLabel}. يمكنك مراجعة الرسائل السابقة أعلاه.` : `Chat closed by ${closedByLabel}. You can view previous messages above.`)
+              : (lang === "ar"
+                  ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه."
+                  : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.");
             card.appendChild(foot);
           }
           renderOrderChatMessages();
@@ -8685,10 +8757,14 @@
         receiptKey,
         logoDataUrl: shopConfig.logoDataUrl || (prev ? prev.logoDataUrl : "")
       };
+      const hadDriverBefore = receiptHasDriver(prev);
+      const hasDriverNow = receiptHasDriver(merged);
       const changed = !prev ||
         prev.receiptKey !== receiptKey ||
         prev.status !== nextStatus ||
         (prev.deliveryStatus || "") !== (merged.deliveryStatus || "") ||
+        Boolean(prev.chatClosed) !== Boolean(merged.chatClosed) ||
+        (prev.chatClosedBy || "") !== (merged.chatClosedBy || "") ||
         timestampToIso(prev.deliveredAt, "") !== timestampToIso(merged.deliveredAt, "") ||
         (nextStatus === "COMPLETED" && timestampToIso(prev.updatedAt, "") !== timestampToIso(merged.updatedAt, "")) ||
         (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
@@ -8703,7 +8779,20 @@
         syncOrderChatWindowUI(merged);
       }
       lastObservedReceiptStatus = nextStatus;
-      if (prevStatus && prevStatus !== nextStatus) {
+      if (prev && !hadDriverBefore && hasDriverNow && merged.fulfillment === "DELIVERY" && nextStatus !== "REJECTED") {
+        playChatBellChime();
+        showToast(
+          lang === "ar"
+            ? `تم تعيين المندوب (${merged.assignedDriverName || ""}) — فُتحت المحادثة المباشرة الآن 💬`
+            : `Driver assigned (${merged.assignedDriverName || ""}) — live chat is now open 💬`,
+          {
+            tone: "success",
+            icon: "🛵",
+            label: lang === "ar" ? `طلب #${merged.orderNumber || ""}` : `Order #${merged.orderNumber || ""}`,
+            duration: 6000
+          }
+        );
+      } else if (prevStatus && prevStatus !== nextStatus) {
         playStatusChime();
         showToast(`${lang === "ar" ? "تحديث حالة الطلب:" : "Order update:"} ${statusLabel(nextStatus)}`, {
           tone: nextStatus === "REJECTED" ? "error" : (nextStatus === "COMPLETED" ? "success" : "info"),
@@ -8747,11 +8836,13 @@
             const createdIso = timestampToIso(raw.createdAt, activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
             const updatedIso = timestampToIso(raw.updatedAt, "");
             const deliveredIso = timestampToIso(raw.deliveredAt, "");
+            const chatClosedIso = timestampToIso(raw.chatClosedAt, "");
             handleIncomingReceiptData(shopId, receiptKey, {
               ...raw,
               createdAt: createdIso,
               ...(updatedIso ? { updatedAt: updatedIso } : {}),
-              ...(deliveredIso ? { deliveredAt: deliveredIso } : {})
+              ...(deliveredIso ? { deliveredAt: deliveredIso } : {}),
+              ...(chatClosedIso ? { chatClosedAt: chatClosedIso } : {})
             });
           } else {
             handleDeletedReceipt(activeReceipt ? activeReceipt.orderNumber : "");
