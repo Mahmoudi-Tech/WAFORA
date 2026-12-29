@@ -1825,10 +1825,92 @@
     .order-lookup-btn:hover { background: var(--green); color: #FFFFFF; }
     .order-lookup-btn:disabled { opacity: 0.65; cursor: wait; }
     .order-lookup-msg {
-      margin-top: 8px; font-size: 0.8rem; font-weight: 600; display: none;
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
-    .order-lookup-msg.err { display: block; color: var(--red); }
-    .order-lookup-msg.ok { display: block; color: var(--green); }
+    .order-lookup-msg.err,
+    .order-lookup-msg.ok,
+    .order-lookup-msg.warn { display: flex; }
+    .order-lookup-msg.err {
+      background: var(--red-soft);
+      border-color: rgba(180, 35, 24, 0.30);
+      border-inline-start: 4px solid var(--red);
+    }
+    .order-lookup-msg.ok {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      border-inline-start: 4px solid var(--green);
+    }
+    .order-lookup-msg.warn {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      border-inline-start: 4px solid var(--gold);
+    }
+    .olm-avatar {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--card-solid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .olm-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .olm-body { flex: 1 1 auto; min-width: 0; }
+    .olm-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .olm-shop { color: var(--text); font-weight: 800; }
+    .olm-text { word-break: break-word; }
+    .order-lookup-msg.err .olm-text { color: var(--red); }
+    .order-lookup-msg.ok .olm-text { color: var(--green); }
+    .order-lookup-msg.warn .olm-text { color: var(--gold); }
+    .olm-close {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .olm-close:hover {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
 
     /* Authentic Thermal Paper Receipt Card */
     .receipt-view { display: none; max-width: 440px; margin: 22px auto 60px; padding: 0 4px; }
@@ -1963,15 +2045,265 @@
     }
     .area-error-msg.show { display: block; }
 
-    /* Toast */
+    /* Shop-Branded Editorial Toast Notification */
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px);
-      background: #1F1813; color: #FAF6F0; border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 10px 18px; border-radius: 99px; font-weight: 600; font-size: 0.84rem;
-      z-index: 120; box-shadow: 0 12px 28px rgba(31, 24, 19, 0.28);
-      transition: transform 0.25s ease; pointer-events: none;
+      --toast-accent: var(--green);
+      --toast-accent-soft: var(--green-soft);
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(calc(100% + 120px)) scale(0.97);
+      width: min(440px, calc(100vw - 24px));
+      background: var(--card-solid);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-inline-start: 4px solid var(--toast-accent);
+      border-radius: 16px;
+      padding: 11px 12px 14px;
+      z-index: 160;
+      box-shadow: 0 18px 44px rgba(31, 24, 19, 0.20), 0 4px 12px rgba(31, 24, 19, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0.22s ease;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    html[data-theme="dark"] .toast {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.34);
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .toast[data-tone="success"] { --toast-accent: var(--green); --toast-accent-soft: var(--green-soft); }
+    .toast[data-tone="deleted"],
+    .toast[data-tone="error"] { --toast-accent: var(--red); --toast-accent-soft: var(--red-soft); }
+    .toast[data-tone="warning"] { --toast-accent: var(--gold); --toast-accent-soft: var(--gold-soft); }
+    .toast[data-tone="info"] { --toast-accent: var(--orange); --toast-accent-soft: var(--orange-soft); }
+
+    .toast-logo-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      border-radius: 13px;
+      overflow: visible;
+    }
+    .toast-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .toast-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .toast-tone-badge {
+      position: absolute;
+      bottom: -4px;
+      inset-inline-end: -4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--toast-accent);
+      color: #FFFFFF;
+      border: 2px solid var(--card-solid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(31, 24, 19, 0.22);
+    }
+    .toast-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: start;
+    }
+    .toast-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .toast-shop {
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--text);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toast-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--toast-accent-soft);
+      color: var(--toast-accent);
+      letter-spacing: 0.01em;
+    }
+    .toast-msg {
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.42;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .toast-thumb {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .toast-thumb.show { display: block; }
+    .toast-close {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .toast-close:hover {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      inset-inline-start: 0;
+      height: 3px;
+      width: 100%;
+      background: var(--toast-accent);
+      opacity: 0.85;
+      transform-origin: right center;
+    }
+    html[dir="ltr"] .toast-progress { transform-origin: left center; }
+    .toast.show .toast-progress {
+      animation: waforaToastProgress var(--toast-dur, 3800ms) linear forwards;
+    }
+    .toast:hover .toast-progress,
+    .toast:focus-within .toast-progress {
+      animation-play-state: paused;
+    }
+    @keyframes waforaToastProgress {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toast { transition: opacity 0.18s ease, visibility 0.18s ease; }
+      .toast.show .toast-progress { animation: none; transform: scaleX(1); }
+    }
+
+    /* Branded Direct Receipt Deleted Card */
+    .deleted-receipt-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--red);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      max-width: 440px;
+      margin: 12px auto;
+    }
+    .deleted-receipt-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      margin: 0 auto 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .deleted-receipt-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .deleted-receipt-shop {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .deleted-receipt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .deleted-receipt-card h2 {
+      font-size: 1.2rem;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .deleted-receipt-card p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .deleted-receipt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 12px;
+      border: none;
+      background: var(--text);
+      color: var(--bg);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .deleted-receipt-btn:hover { background: var(--green); color: #FFFFFF; }
 
     footer {
       border-top: 1px solid var(--border); padding: 26px 0 34px;
@@ -2231,7 +2563,11 @@
       .nav-actions .snow-btn { font-size: 1rem; padding: 10px 8px; }
       .mobile-cart-float.show { display: flex; }
       .field input, .field select, .field textarea, .search-input, .welcome-search-input { font-size: 16px; }
-      .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); text-align: center; }
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 20px);
+        max-width: 440px;
+      }
     }
 
     @media (max-width: 780px) {
@@ -2308,7 +2644,7 @@
     @media print {
       body { background: #FFFFFF !important; color: #000000 !important; }
       header, footer, .mobile-nav-backdrop, .mobile-cart-float, .sync-bar, .notice-box, .welcome-hub, #snowCanvas, .hero, .wallets-strip, .tracker,
-      .toolbar, .grid, .drawer-overlay, .toast, .no-print, .rcp-actions { display: none !important; }
+      .toolbar, .grid, .drawer-overlay, .toast, .order-lookup-msg, .no-print, .rcp-actions { display: none !important; }
       .overlay { position: static !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; display: none; }
       .overlay.open.print-target { display: block !important; }
       .overlay.open.print-target .modal { box-shadow: none !important; border: none !important; padding: 0 !important; max-height: none !important; background: transparent !important; max-width: 100% !important; }
@@ -2891,7 +3227,22 @@
     <span class="mobile-cart-float-total" id="mobileCartFloatTotal">0.00 EGP</span>
   </button>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true" data-tone="info">
+    <div class="toast-logo-wrap">
+      <div class="toast-logo" id="toastLogoBox" aria-hidden="true">W</div>
+      <span class="toast-tone-badge" id="toastToneBadge" aria-hidden="true">•</span>
+    </div>
+    <div class="toast-body">
+      <div class="toast-meta">
+        <span class="toast-shop" id="toastShopName">WAFORA</span>
+        <span class="toast-tag" id="toastTagLabel">إشعار</span>
+      </div>
+      <div class="toast-msg" id="toastMsgText"></div>
+    </div>
+    <img class="toast-thumb" id="toastThumbImg" alt="" />
+    <button type="button" class="toast-close" id="toastCloseBtn" aria-label="إخفاء الإشعار">✕</button>
+    <div class="toast-progress" id="toastProgressBar" aria-hidden="true"></div>
+  </div>
 
   <footer>
     <div class="container footer-inner">
@@ -3131,12 +3482,148 @@
       return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    function showToast(msg) {
+    function getNotificationShopInfo(overrides = {}) {
+      const fallbackName = lang === "ar"
+        ? (shopConfig.nameAr || shopConfig.nameEn || "WAFORA")
+        : (shopConfig.nameEn || shopConfig.nameAr || "WAFORA");
+      const name = String(overrides.shopName || fallbackName || "WAFORA").trim() || "WAFORA";
+      const rawLogo = overrides.logoDataUrl !== undefined ? overrides.logoDataUrl : shopConfig.logoDataUrl;
+      const safeLogo = isSafeLogoDataUrl(rawLogo) ? rawLogo.trim() : "";
+      const initial = name.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 1).toUpperCase() || "W";
+      return { name, safeLogo, initial };
+    }
+
+    function renderLogoInto(el, safeLogo, name, initial) {
+      if (!el) return;
+      if (safeLogo) {
+        el.innerHTML = `<img src="${safeLogo}" alt="${esc(name)}" />`;
+      } else {
+        el.innerHTML = `<img src="${DEFAULT_LOGO_DATA_URL}" alt="${esc(name || "WAFORA")}" />`;
+      }
+      el.setAttribute("data-initial", initial || "W");
+    }
+
+    function inferToastMeta(msg, explicitTone) {
+      const s = String(msg || "");
+      let tone = explicitTone || "";
+      if (!tone) {
+        if (/تم حذف|حُذفت|لم تعد متاحة|deleted|no longer available/i.test(s)) tone = "deleted";
+        else if (/خطأ|تعذر|غير صحيح|غير متاح|اسمح|مرفوض|error|failed|invalid|unsupported/i.test(s)) tone = "error";
+        else if (/يرجى|تأكد|تحذير|انتبه|please|warning/i.test(s)) tone = "warning";
+        else if (/✓|✅|⭐|تم |بنجاح|copied|applied|sent|pinned|uploaded|approved/i.test(s)) tone = "success";
+        else tone = "info";
+      }
+      if (tone === "deleted") return { tone, icon: "!", label: lang === "ar" ? "فاتورة محذوفة" : "Invoice Deleted" };
+      if (tone === "error") return { tone, icon: "!", label: lang === "ar" ? "تنبيه هام" : "Notice" };
+      if (tone === "warning") return { tone, icon: "!", label: lang === "ar" ? "تنبيه" : "Warning" };
+      if (tone === "success") return { tone, icon: "✓", label: lang === "ar" ? "تم بنجاح" : "Success" };
+      return { tone: "info", icon: "i", label: lang === "ar" ? "تحديث مباشر" : "Live Update" };
+    }
+
+    let _toastHideTimer = null;
+    let _toastRemainingMs = 3800;
+    let _toastStartedAt = 0;
+    let _toastPaused = false;
+
+    function hideToast() {
       const t = $("toast");
-      t.textContent = msg;
+      clearTimeout(_toastHideTimer);
+      _toastHideTimer = null;
+      _toastPaused = false;
+      if (!t) return;
+      t.classList.remove("show");
+      t.setAttribute("aria-hidden", "true");
+    }
+
+    function scheduleToastHide(delayMs) {
+      clearTimeout(_toastHideTimer);
+      _toastRemainingMs = Math.max(800, Number(delayMs || 3800));
+      _toastStartedAt = Date.now();
+      _toastHideTimer = setTimeout(() => hideToast(), _toastRemainingMs);
+    }
+
+    function bindToastInteractions() {
+      const t = $("toast");
+      if (!t || t.dataset.bound === "1") return;
+      t.dataset.bound = "1";
+      const closeBtn = $("toastCloseBtn");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", e => {
+          e.stopPropagation();
+          hideToast();
+        });
+      }
+      t.addEventListener("mouseenter", () => {
+        if (!t.classList.contains("show") || _toastPaused) return;
+        _toastPaused = true;
+        clearTimeout(_toastHideTimer);
+        _toastRemainingMs = Math.max(1200, _toastRemainingMs - (Date.now() - _toastStartedAt));
+      });
+      t.addEventListener("mouseleave", () => {
+        if (!t.classList.contains("show") || !_toastPaused) return;
+        _toastPaused = false;
+        scheduleToastHide(_toastRemainingMs);
+      });
+      // Swipe down to dismiss on touch devices
+      let startY = null;
+      t.addEventListener("touchstart", e => {
+        if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+      }, { passive: true });
+      t.addEventListener("touchend", e => {
+        if (startY === null || !e.changedTouches || !e.changedTouches.length) return;
+        const dy = e.changedTouches[0].clientY - startY;
+        startY = null;
+        if (dy > 28) hideToast();
+      }, { passive: true });
+    }
+
+    function showToast(msg, opts = {}) {
+      const t = $("toast");
+      if (!t) return;
+      bindToastInteractions();
+      const text = String(msg || "").trim();
+      if (!text) return;
+      const meta = inferToastMeta(text, opts.tone);
+      const shopInfo = getNotificationShopInfo(opts);
+      const dur = Number(opts.duration) > 0
+        ? Number(opts.duration)
+        : (meta.tone === "deleted" || meta.tone === "error" ? 5500 : 3800);
+
+      t.setAttribute("data-tone", meta.tone);
+      t.style.setProperty("--toast-dur", `${dur}ms`);
+      renderLogoInto($("toastLogoBox"), shopInfo.safeLogo, shopInfo.name, shopInfo.initial);
+      if ($("toastToneBadge")) $("toastToneBadge").textContent = opts.icon || meta.icon;
+      if ($("toastShopName")) $("toastShopName").textContent = shopInfo.name;
+      if ($("toastTagLabel")) $("toastTagLabel").textContent = opts.label || meta.label;
+      if ($("toastMsgText")) $("toastMsgText").textContent = text;
+      if ($("toastCloseBtn")) $("toastCloseBtn").setAttribute("aria-label", lang === "ar" ? "إخفاء الإشعار" : "Dismiss notification");
+
+      const thumb = $("toastThumbImg");
+      if (thumb) {
+        const rawImg = opts.imageUrl || "";
+        const safeImg = isSafeProductImageUrl(rawImg) ? rawImg.trim() : "";
+        if (safeImg) {
+          thumb.src = safeImg;
+          thumb.alt = shopInfo.name;
+          thumb.classList.add("show");
+        } else {
+          thumb.removeAttribute("src");
+          thumb.classList.remove("show");
+        }
+      }
+
+      // Restart progress bar cleanly
+      const bar = $("toastProgressBar");
+      if (bar) {
+        bar.style.animation = "none";
+        void bar.offsetWidth;
+        bar.style.animation = "";
+      }
+
+      t.setAttribute("aria-hidden", "false");
       t.classList.add("show");
-      clearTimeout(window._waforaToast);
-      window._waforaToast = setTimeout(() => t.classList.remove("show"), 2500);
+      _toastPaused = false;
+      scheduleToastHide(dur);
     }
 
     function copyText(text) {
@@ -3751,6 +4238,7 @@
     let liveMode = "rest";
     let activeReceipt = null;
     let receiptPollTimer = null;
+    let receiptListenGen = 0;
     let menuPollTimer = null;
     let lastObservedReceiptStatus = "";
     let fbSdk = null;
@@ -3968,13 +4456,34 @@
     }
 
     function stopReceiptListener() {
+      receiptListenGen += 1;
       if (unsubReceipt) { try { unsubReceipt(); } catch (_) {} unsubReceipt = null; }
       if (unsubLookup) { try { unsubLookup(); } catch (_) {} unsubLookup = null; }
       clearInterval(receiptPollTimer);
       receiptPollTimer = null;
     }
 
+    function renderBrandedDeletedReceiptCard(mount, shownNo, opts = {}) {
+      if (!mount) return;
+      const shopInfo = getNotificationShopInfo(opts);
+      const backHref = currentSlug ? `/?shop=${encodeURIComponent(currentSlug)}` : "/";
+      const logoInner = `<img src="${shopInfo.safeLogo || DEFAULT_LOGO_DATA_URL}" alt="${esc(shopInfo.name)}" />`;
+      const numLabel = shownNo ? ` #${esc(shownNo)}` : "";
+      mount.innerHTML = `
+        <div class="deleted-receipt-card" role="alert">
+          <div class="deleted-receipt-logo">${logoInner}</div>
+          <div class="deleted-receipt-shop">${esc(shopInfo.name)}</div>
+          <div class="deleted-receipt-pill">${lang === "ar" ? "فاتورة محذوفة" : "Invoice Deleted"}</div>
+          <h2>${lang === "ar" ? `تم حذف الفاتورة${numLabel}` : `Invoice${numLabel} Deleted`}</h2>
+          <p>${lang === "ar" ? "تم حذف هذه الفاتورة من المتجر ولم تعد متاحة على الموقع." : "This invoice was deleted by the store and is no longer available on the website."}</p>
+          <a href="${backHref}" class="deleted-receipt-btn">${lang === "ar" ? "العودة لقائمة المتجر" : "Back to Store Menu"}</a>
+        </div>
+      `;
+    }
+
     function handleDeletedReceipt(deletedOrderNo) {
+      const prevShopName = (activeReceipt && (lang === "ar" ? (activeReceipt.shopNameAr || activeReceipt.shopNameEn) : (activeReceipt.shopNameEn || activeReceipt.shopNameAr))) || "";
+      const prevShopLogo = (activeReceipt && activeReceipt.logoDataUrl) || shopConfig.logoDataUrl || "";
       const shownNo = deletedOrderNo || (activeReceipt ? activeReceipt.orderNumber : "");
       stopReceiptListener();
       try { localStorage.removeItem(lastReceiptKey()); } catch (_) {}
@@ -3987,17 +4496,27 @@
         syncBodyScrollLock();
       }
       if (directReceiptKey) {
-        const mount = $("directReceiptMount");
-        if (mount) {
-          mount.innerHTML = `<div class="notice-box show"><h2>${lang === "ar" ? "تم حذف هذه الفاتورة" : "Invoice Deleted"}</h2><p>${lang === "ar" ? "تم حذف هذه الفاتورة من المتجر ولم تعد متاحة على الموقع." : "This invoice was deleted by the store and is no longer available."}</p></div>`;
-        }
+        renderBrandedDeletedReceiptCard($("directReceiptMount"), shownNo, {
+          shopName: prevShopName,
+          logoDataUrl: prevShopLogo
+        });
         return;
       }
       const msg = lang === "ar"
         ? `تم حذف الفاتورة${shownNo ? ` #${shownNo}` : ""} من المتجر ولم تعد متاحة.`
         : `Invoice${shownNo ? ` #${shownNo}` : ""} was deleted by the store and is no longer available.`;
-      showOrderLookupMsg("err", msg);
-      showToast(msg);
+      showOrderLookupMsg("err", msg, {
+        label: lang === "ar" ? "فاتورة محذوفة" : "Invoice Deleted",
+        shopName: prevShopName,
+        logoDataUrl: prevShopLogo
+      });
+      showToast(msg, {
+        tone: "deleted",
+        label: lang === "ar" ? "فاتورة محذوفة" : "Invoice Deleted",
+        shopName: prevShopName,
+        logoDataUrl: prevShopLogo,
+        duration: 5500
+      });
     }
 
     function mapMenuDoc(id, p) {
@@ -6170,11 +6689,45 @@
       }
     }
 
-    function showOrderLookupMsg(kind, text) {
+    function clearOrderLookupMsg() {
       const el = $("orderLookupMsg");
       if (!el) return;
-      el.className = `order-lookup-msg${kind ? ` ${kind}` : ""}`;
-      el.textContent = text || "";
+      el.className = "order-lookup-msg";
+      el.innerHTML = "";
+    }
+
+    function showOrderLookupMsg(kind, text, opts = {}) {
+      const el = $("orderLookupMsg");
+      if (!el) return;
+      if (!kind || !text) {
+        clearOrderLookupMsg();
+        return;
+      }
+      const shopInfo = getNotificationShopInfo(opts);
+      const label = opts.label || (
+        kind === "ok"
+          ? (lang === "ar" ? "تم العثور على الطلب" : "Order Found")
+          : kind === "warn"
+            ? (lang === "ar" ? "تنبيه" : "Notice")
+            : (lang === "ar" ? "تنبيه الفاتورة" : "Invoice Alert")
+      );
+      el.className = `order-lookup-msg ${kind}`;
+      el.innerHTML = `
+        <div class="olm-avatar" aria-hidden="true">
+          <img src="${shopInfo.safeLogo || DEFAULT_LOGO_DATA_URL}" alt="${esc(shopInfo.name)}" />
+        </div>
+        <div class="olm-body">
+          <div class="olm-meta">
+            <span class="olm-shop">${esc(shopInfo.name)}</span>
+            <span>•</span>
+            <span>${esc(label)}</span>
+          </div>
+          <div class="olm-text">${esc(text)}</div>
+        </div>
+        <button type="button" class="olm-close" aria-label="${lang === "ar" ? "إخفاء الإشعار" : "Dismiss"}">✕</button>
+      `;
+      const btn = el.querySelector(".olm-close");
+      if (btn) btn.addEventListener("click", clearOrderLookupMsg);
     }
 
     function watchOrderLookupLive(shopId, lookupId, receiptKey) {
@@ -6184,9 +6737,11 @@
       }
       stopReceiptListener();
       if (!shopId || !lookupId) return;
+      const gen = receiptListenGen;
       if (fbSdk) {
         const { db, doc, onSnapshot } = fbSdk;
         unsubLookup = onSnapshot(doc(db, "storefronts", shopId, "order_lookups", lookupId), snap => {
+          if (gen !== receiptListenGen) return;
           if (snap.exists()) {
             const raw = snap.data();
             const createdIso = raw.createdAt && typeof raw.createdAt.toDate === "function"
@@ -6316,7 +6871,13 @@
       lastObservedReceiptStatus = nextStatus;
       if (prevStatus && prevStatus !== nextStatus) {
         playStatusChime();
-        showToast(`${lang === "ar" ? "تحديث حالة الطلب:" : "Order update:"} ${statusLabel(nextStatus)}`);
+        showToast(`${lang === "ar" ? "تحديث حالة الطلب:" : "Order update:"} ${statusLabel(nextStatus)}`, {
+          tone: nextStatus === "REJECTED" ? "error" : (nextStatus === "COMPLETED" ? "success" : "info"),
+          label: lang === "ar" ? `طلب #${merged.orderNumber || ""}` : `Order #${merged.orderNumber || ""}`,
+          shopName: lang === "ar" ? (merged.shopNameAr || merged.shopNameEn || "") : (merged.shopNameEn || merged.shopNameAr || ""),
+          logoDataUrl: merged.logoDataUrl || shopConfig.logoDataUrl || "",
+          duration: 5000
+        });
       }
       if (!directReceiptKey) {
         localStorage.setItem(lastReceiptKey(), JSON.stringify(merged));
@@ -6336,9 +6897,11 @@
     function watchReceiptLive(shopId, receiptKey) {
       stopReceiptListener();
       if (!shopId || !receiptKey) return;
+      const gen = receiptListenGen;
       if (fbSdk) {
         const { db, doc, onSnapshot } = fbSdk;
         unsubReceipt = onSnapshot(doc(db, "storefronts", shopId, "receipts", receiptKey), snap => {
+          if (gen !== receiptListenGen) return;
           if (snap.exists()) {
             const raw = snap.data();
             const createdIso = raw.createdAt && typeof raw.createdAt.toDate === "function"
@@ -6349,6 +6912,7 @@
             handleDeletedReceipt(activeReceipt ? activeReceipt.orderNumber : "");
           }
         }, () => {
+          if (gen !== receiptListenGen) return;
           receiptPollTimer = setInterval(() => {
             if (!document.hidden) pollReceiptStatus(shopId, receiptKey);
           }, 6000);
@@ -6377,14 +6941,17 @@
 
     async function pollReceiptStatus(shopId, receiptKey) {
       if (!shopId || !receiptKey) return;
+      const gen = receiptListenGen;
       try {
         const res = await fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/receipts/${encodeURIComponent(receiptKey)}?t=${Date.now()}`);
+        if (gen !== receiptListenGen) return;
         if (res.status === 404) {
           handleDeletedReceipt(activeReceipt ? activeReceipt.orderNumber : "");
           return;
         }
         if (!res.ok) return;
         const data = fsObj(await res.json());
+        if (gen !== receiptListenGen) return;
         handleIncomingReceiptData(shopId, receiptKey, data);
       } catch (e) {
         console.warn("Receipt status poll error:", e);
@@ -6429,16 +6996,13 @@
           fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}/receipts/${encodeURIComponent(directReceiptKey)}?t=${Date.now()}`),
           fetch(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}?t=${Date.now()}`).catch(() => null)
         ]);
-        if (!rcpRes.ok) {
-          mount.innerHTML = `<div class="notice-box show"><h2>${lang === "ar" ? "تعذر العثور على الوصل" : "Receipt Not Found"}</h2><p>${lang === "ar" ? "تأكد من صحة الباركود أو تواصل مع المتجر." : "Verify the QR code or contact the store."}</p></div>`;
-          return;
-        }
-        const data = fsObj(await rcpRes.json());
         if (sfRes && sfRes.ok) {
           const sf = fsObj(await sfRes.json());
           shopConfig = {
             ...shopConfig,
             shopId,
+            nameAr: sf.nameAr || sf.nameEn || shopConfig.nameAr || "WAFORA",
+            nameEn: sf.nameEn || sf.nameAr || shopConfig.nameEn || "WAFORA",
             logoDataUrl: isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "",
             vodafoneCash: (sf.vodafoneCash || "").trim(),
             instaPay: (sf.instaPay || "").trim(),
@@ -6447,7 +7011,17 @@
             walletNote: (sf.walletNote || "").trim()
           };
           applyShopLogoUI(shopConfig.logoDataUrl);
+          const sfTitle = lang === "ar" ? (shopConfig.nameAr || shopConfig.nameEn) : (shopConfig.nameEn || shopConfig.nameAr);
+          if (sfTitle && $("brandTitle")) $("brandTitle").textContent = sfTitle;
         }
+        if (!rcpRes.ok) {
+          renderBrandedDeletedReceiptCard(mount, "", {
+            shopName: lang === "ar" ? (shopConfig.nameAr || shopConfig.nameEn) : (shopConfig.nameEn || shopConfig.nameAr),
+            logoDataUrl: shopConfig.logoDataUrl
+          });
+          return;
+        }
+        const data = fsObj(await rcpRes.json());
         activeReceipt = { ...data, shopId, receiptKey: directReceiptKey, logoDataUrl: shopConfig.logoDataUrl };
         lastObservedReceiptStatus = data.status || "PENDING";
         if (data.shopNameAr || data.shopNameEn) {
@@ -6746,7 +7320,11 @@
         if ($("changeAmountInput")) $("changeAmountInput").value = "";
         localStorage.removeItem(cartKey());
         renderCart();
-        showToast(lang === "ar" ? `تم إرسال الطلب #${orderNumber} للتطبيق بنجاح ✓` : `Order #${orderNumber} sent live ✓`);
+        showToast(lang === "ar" ? `تم إرسال الطلب #${orderNumber} للتطبيق بنجاح ✓` : `Order #${orderNumber} sent live ✓`, {
+          tone: "success",
+          label: lang === "ar" ? "تم تأكيد الإرسال" : "Order Sent",
+          duration: 4800
+        });
 
         watchReceiptLive(shopId, receiptKey);
       } catch (err) {
@@ -6914,7 +7492,12 @@
         try {
           uploadedReceiptDataUrl = await compressReceiptImageFile(file);
           updateReceiptUploadUI();
-          showToast(lang === "ar" ? "تم رفع صورة إيصال التحويل ✓" : "Receipt screenshot uploaded ✓");
+          showToast(lang === "ar" ? "تم رفع صورة إيصال التحويل ✓" : "Receipt screenshot uploaded ✓", {
+            tone: "success",
+            label: lang === "ar" ? "إيصال التحويل" : "Receipt Upload",
+            imageUrl: uploadedReceiptDataUrl,
+            duration: 4200
+          });
         } catch (err) {
           uploadedReceiptDataUrl = "";
           updateReceiptUploadUI();
