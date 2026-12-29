@@ -1779,6 +1779,51 @@
       color: #166534;
       border: 1px solid #B7E0C7;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .order-chat-badge.is-grace {
+      background: #FFF4E0;
+      color: #9A5B13;
+      border-color: #F0CFA0;
+    }
+    .order-chat-badge.is-closed {
+      background: #EFEBE6;
+      color: #6E5B4B;
+      border-color: #D7C9B6;
+    }
+    .order-chat-live-dot.is-grace {
+      background: #D98A1F;
+      box-shadow: 0 0 0 0 rgba(217, 138, 31, 0.5);
+    }
+    .order-chat-live-dot.is-closed {
+      background: #9B8A79;
+      box-shadow: none;
+      animation: none;
+    }
+    .order-chat-notice {
+      padding: 7px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.4;
+      background: #FFF6E6;
+      color: #8A5311;
+      border-bottom: 1px solid #F0D9B5;
+      text-align: center;
+    }
+    .order-chat-notice.is-closed {
+      background: #F2ECE4;
+      color: #645243;
+      border-bottom-color: #DFD3C3;
+    }
+    .chat-closed-footer {
+      padding: 11px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      color: #645243;
+      background: #F2ECE4;
+      border-top: 1px solid #DFD3C3;
+      line-height: 1.45;
     }
     .order-chat-msgs {
       display: flex;
@@ -5222,9 +5267,13 @@
     let orderChatDeliveryTaskId = "";
     let orderChatMessages = [];
     let orderChatPollTimer = null;
+    let orderChatWindowTimer = null;
     let orderChatGen = 0;
     let orderChatSending = false;
     let orderChatInitialLoaded = false;
+    let orderChatLoadState = "loading"; // loading | loaded | error
+    let orderChatActiveReceipt = null;
+    const CHAT_POST_DELIVERY_WINDOW_MS = 3 * 60 * 60 * 1000;
     const orderChatSeenIds = new Set();
     let _chatAudioCtx = null;
     const countedVisitSlugs = new Set();
@@ -5560,22 +5609,27 @@
       orderChatGen += 1;
       if (unsubOrderChat) { try { unsubOrderChat(); } catch (_) {} unsubOrderChat = null; }
       if (orderChatPollTimer) { clearInterval(orderChatPollTimer); orderChatPollTimer = null; }
+      if (orderChatWindowTimer) { clearInterval(orderChatWindowTimer); orderChatWindowTimer = null; }
       orderChatReceiptKey = "";
       orderChatShopId = "";
       orderChatDeliveryTaskId = "";
       orderChatMessages = [];
       orderChatSending = false;
       orderChatInitialLoaded = false;
+      orderChatLoadState = "loading";
+      orderChatActiveReceipt = null;
       orderChatSeenIds.clear();
     }
 
-    function stopReceiptListener() {
+    function stopReceiptListener(opts = {}) {
       receiptListenGen += 1;
       if (unsubReceipt) { try { unsubReceipt(); } catch (_) {} unsubReceipt = null; }
       if (unsubLookup) { try { unsubLookup(); } catch (_) {} unsubLookup = null; }
       clearInterval(receiptPollTimer);
       receiptPollTimer = null;
-      stopOrderChatListener();
+      if (!opts.keepChat) {
+        stopOrderChatListener();
+      }
     }
 
     function renderBrandedDeletedReceiptCard(mount, shownNo, opts = {}) {
@@ -7820,31 +7874,49 @@
             <button type="button" class="rcp-btn" data-act="copy">🔗 ${lang === "ar" ? "نسخ رابط الوصل" : "Copy Link"}</button>
             <button type="button" class="rcp-btn wa full" data-act="wa">💬 ${lang === "ar" ? "إرسال نسخة على واتساب" : "Share via WhatsApp"}</button>
           </div>
-          ${rcp.fulfillment === "DELIVERY" && rcp.shopId && rcp.receiptKey && rcp.receiptKey.length >= 12 && st !== "REJECTED" ? `
-            <div class="order-chat-card no-print" id="orderChatCard">
-              <div class="order-chat-head">
-                <div class="order-chat-title-wrap">
-                  <span class="order-chat-live-dot" aria-hidden="true"></span>
-                  <div class="order-chat-title">${rcp.assignedDriverName
-                    ? esc(lang === "ar" ? `محادثة المندوب: ${rcp.assignedDriverName}` : `Chat with ${rcp.assignedDriverName}`)
-                    : esc(lang === "ar" ? "محادثة مباشرة مع مندوب التوصيل" : "Live Chat with Delivery Driver")}</div>
-                </div>
-                <span class="order-chat-badge">${lang === "ar" ? "مباشر" : "Live"}</span>
-              </div>
-              <div class="order-chat-msgs" id="orderChatMsgs">
-                <div class="chat-empty-note">${lang === "ar" ? "جاري تحميل المحادثة..." : "Loading messages..."}</div>
-              </div>
-              <div class="chat-quick-row">
+          ${rcp.fulfillment === "DELIVERY" && rcp.shopId && rcp.receiptKey && rcp.receiptKey.length >= 12 && st !== "REJECTED" ? (() => {
+            const cw = getReceiptChatWindow(rcp);
+            const badgeCls = cw.isClosed ? "is-closed" : (cw.isDelivered ? "is-grace" : "");
+            const badgeText = cw.isClosed
+              ? (lang === "ar" ? "مغلقة" : "Closed")
+              : (cw.isDelivered
+                  ? (lang === "ar" ? `متاح • ${formatChatRemaining(cw.remainingMs)}` : `Open • ${formatChatRemaining(cw.remainingMs)}`)
+                  : (lang === "ar" ? "مباشر" : "Live"));
+            const noticeHtml = cw.isClosed
+              ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب." : "🔒 Chat automatically closed 3 hours after delivery."}</div>`
+              : (cw.isDelivered
+                  ? `<div class="order-chat-notice" id="orderChatWindowNotice">${lang === "ar" ? `✓ تم استلام الطلب — المحادثة متاحة لمدة 3 ساعات فقط (متبقي: ${formatChatRemaining(cw.remainingMs)})` : `✓ Order delivered — chat remains open for 3 hours only (${formatChatRemaining(cw.remainingMs)} left)`}</div>`
+                  : "");
+            const footerHtml = cw.isClosed
+              ? `<div class="chat-closed-footer" id="orderChatFooter">${lang === "ar" ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه." : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above."}</div>`
+              : `<div class="chat-quick-row" id="orderChatQuickRow">
                 ${(lang === "ar"
                   ? ["عند البوابة 📍", "رن الجرس لو سمحت", "كم الوقت المتبقي؟", "معك فكة؟"]
                   : ["At the gate 📍", "Please ring bell", "How far away?", "Do you have change?"]
                 ).map(q => `<button type="button" class="chat-quick-chip" data-chat-quick="${esc(q)}">${esc(q)}</button>`).join("")}
               </div>
-              <div class="chat-composer">
+              <div class="chat-composer" id="orderChatComposer">
                 <input type="text" class="chat-input" id="orderChatDraft" maxlength="500" placeholder="${lang === "ar" ? "اكتب رسالة للمندوب..." : "Message your driver..."}" aria-label="${lang === "ar" ? "رسالة للمندوب" : "Message your driver"}" />
                 <button type="button" class="chat-send-btn" id="orderChatSendBtn" aria-label="${lang === "ar" ? "إرسال" : "Send"}">➤</button>
+              </div>`;
+            return `
+            <div class="order-chat-card no-print${cw.isClosed ? " is-closed" : ""}" id="orderChatCard">
+              <div class="order-chat-head">
+                <div class="order-chat-title-wrap">
+                  <span class="order-chat-live-dot ${badgeCls}" id="orderChatLiveDot" aria-hidden="true"></span>
+                  <div class="order-chat-title">${rcp.assignedDriverName
+                    ? esc(lang === "ar" ? `محادثة المندوب: ${rcp.assignedDriverName}` : `Chat with ${rcp.assignedDriverName}`)
+                    : esc(lang === "ar" ? "محادثة مباشرة مع مندوب التوصيل" : "Live Chat with Delivery Driver")}</div>
+                </div>
+                <span class="order-chat-badge ${badgeCls}" id="orderChatBadge">${esc(badgeText)}</span>
               </div>
-            </div>` : ""}
+              ${noticeHtml}
+              <div class="order-chat-msgs" id="orderChatMsgs">
+                <div class="chat-empty-note">${lang === "ar" ? "جاري تحميل المحادثة..." : "Loading messages..."}</div>
+              </div>
+              ${footerHtml}
+            </div>`;
+          })() : ""}
           ${st === "COMPLETED" && rcp.shopId && rcp.receiptKey ? `<div class="rating-card" id="rcpRatingMount"><div style="font-size:0.82rem;color:#6F5441;">${lang === "ar" ? "جاري التحقق من التقييم..." : "Checking review..."}</div></div>` : ""}
         </div>
       `;
@@ -7868,14 +7940,77 @@
       }
     }
 
+    function parseAnyTimestampMillis(ts) {
+      if (!ts) return 0;
+      try {
+        if (typeof ts === "number") return Number.isFinite(ts) ? ts : 0;
+        if (typeof ts === "string") {
+          const ms = new Date(ts).getTime();
+          return Number.isFinite(ms) ? ms : 0;
+        }
+        if (typeof ts.toMillis === "function") return ts.toMillis();
+        if (typeof ts.toDate === "function") return ts.toDate().getTime();
+        if (typeof ts.seconds === "number") return ts.seconds * 1000 + Math.floor((ts.nanoseconds || 0) / 1e6);
+        const ms = new Date(ts).getTime();
+        return Number.isFinite(ms) ? ms : 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function timestampToIso(ts, fallback = "") {
+      const ms = parseAnyTimestampMillis(ts);
+      if (ms > 0) return new Date(ms).toISOString();
+      return fallback;
+    }
+
+    function getReceiptChatWindow(rcp) {
+      const st = String((rcp && rcp.status) || "PENDING").toUpperCase();
+      const dst = String((rcp && rcp.deliveryStatus) || "").toUpperCase();
+      const isRejected = st === "REJECTED";
+      const isDelivered = st === "COMPLETED" || dst === "DELIVERED";
+      if (isRejected) {
+        return { isDelivered: false, isClosed: true, remainingMs: 0, deliveredMs: 0, closesAtMs: 0, isRejected: true };
+      }
+      if (!isDelivered) {
+        return { isDelivered: false, isClosed: false, remainingMs: Infinity, deliveredMs: 0, closesAtMs: 0, isRejected: false };
+      }
+      const deliveredMs = parseAnyTimestampMillis(rcp.deliveredAt) || parseAnyTimestampMillis(rcp.updatedAt) || parseAnyTimestampMillis(rcp.createdAt);
+      if (!deliveredMs) {
+        return { isDelivered: true, isClosed: false, remainingMs: CHAT_POST_DELIVERY_WINDOW_MS, deliveredMs: 0, closesAtMs: 0, isRejected: false };
+      }
+      const closesAtMs = deliveredMs + CHAT_POST_DELIVERY_WINDOW_MS;
+      const remainingMs = closesAtMs - Date.now();
+      return {
+        isDelivered: true,
+        isClosed: remainingMs <= 0,
+        remainingMs: Math.max(0, remainingMs),
+        deliveredMs,
+        closesAtMs,
+        isRejected: false
+      };
+    }
+
+    function formatChatRemaining(ms) {
+      const totalMins = Math.max(1, Math.ceil(ms / 60000));
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (lang === "ar") {
+        if (hrs > 0 && mins > 0) return `${hrs} س ${mins} د`;
+        if (hrs > 0) return `${hrs} س`;
+        return `${mins} د`;
+      }
+      if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
+      if (hrs > 0) return `${hrs}h`;
+      return `${mins}m`;
+    }
+
     function formatChatTime(ts) {
       if (!ts) return "";
+      const ms = parseAnyTimestampMillis(ts);
+      if (!ms) return "";
       try {
-        const d = typeof ts === "string"
-          ? new Date(ts)
-          : (typeof ts.toDate === "function" ? ts.toDate() : (ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts)));
-        if (isNaN(d.getTime())) return "";
-        return d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "2-digit", minute: "2-digit" });
+        return new Date(ms).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "2-digit", minute: "2-digit" });
       } catch (_) {
         return "";
       }
@@ -7885,9 +8020,20 @@
       const box = document.querySelector("#orderChatMsgs");
       if (!box) return;
       if (!Array.isArray(orderChatMessages) || !orderChatMessages.length) {
-        box.innerHTML = `<div class="chat-empty-note">${lang === "ar"
-          ? "تواصل مباشرة مع مندوب التوصيل لأي تفاصيل حول الموقع أو وقت الوصول."
-          : "Message your delivery driver directly for directions or arrival updates."}</div>`;
+        if (orderChatLoadState === "loading") {
+          box.innerHTML = `<div class="chat-empty-note">${lang === "ar" ? "جاري تحميل المحادثة..." : "Loading messages..."}</div>`;
+          return;
+        }
+        if (orderChatLoadState === "error") {
+          box.innerHTML = `<div class="chat-empty-note">${lang === "ar" ? "تعذر تحميل المحادثة مؤقتاً — جاري إعادة المحاولة تلقائياً." : "Temporarily unable to load chat — retrying automatically."}</div>`;
+          return;
+        }
+        const cw = orderChatActiveReceipt ? getReceiptChatWindow(orderChatActiveReceipt) : { isClosed: false };
+        box.innerHTML = `<div class="chat-empty-note">${cw.isClosed
+          ? (lang === "ar" ? "لا توجد رسائل مسجلة لهذا الطلب." : "No messages were exchanged for this order.")
+          : (lang === "ar"
+              ? "تواصل مباشرة مع مندوب التوصيل لأي تفاصيل حول الموقع أو وقت الوصول."
+              : "Message your delivery driver directly for directions or arrival updates.")}</div>`;
         return;
       }
       const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 64;
@@ -7915,51 +8061,123 @@
       }
     }
 
+    function syncOrderChatWindowUI(rcp) {
+      if (!rcp) return;
+      const card = document.querySelector("#orderChatCard");
+      if (!card) return;
+      const cw = getReceiptChatWindow(rcp);
+      const badge = card.querySelector("#orderChatBadge");
+      const dot = card.querySelector("#orderChatLiveDot");
+      const notice = card.querySelector("#orderChatWindowNotice");
+      if (cw.isClosed) {
+        const wasOpen = !card.classList.contains("is-closed");
+        card.classList.add("is-closed");
+        if (badge) {
+          badge.className = "order-chat-badge is-closed";
+          badge.textContent = lang === "ar" ? "مغلقة" : "Closed";
+        }
+        if (dot) dot.className = "order-chat-live-dot is-closed";
+        if (notice) {
+          notice.className = "order-chat-notice is-closed";
+          notice.textContent = lang === "ar"
+            ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب."
+            : "🔒 Chat automatically closed 3 hours after delivery.";
+        }
+        if (wasOpen) {
+          const qr = card.querySelector("#orderChatQuickRow");
+          const comp = card.querySelector("#orderChatComposer");
+          if (qr) qr.remove();
+          if (comp) comp.remove();
+          if (!card.querySelector("#orderChatFooter")) {
+            const foot = document.createElement("div");
+            foot.className = "chat-closed-footer";
+            foot.id = "orderChatFooter";
+            foot.textContent = lang === "ar"
+              ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه."
+              : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.";
+            card.appendChild(foot);
+          }
+          renderOrderChatMessages();
+        }
+      } else if (cw.isDelivered) {
+        const rem = formatChatRemaining(cw.remainingMs);
+        if (badge) {
+          badge.className = "order-chat-badge is-grace";
+          badge.textContent = lang === "ar" ? `متاح • ${rem}` : `Open • ${rem}`;
+        }
+        if (dot) dot.className = "order-chat-live-dot is-grace";
+        if (notice) {
+          notice.className = "order-chat-notice";
+          notice.textContent = lang === "ar"
+            ? `✓ تم استلام الطلب — المحادثة متاحة لمدة 3 ساعات فقط (متبقي: ${rem})`
+            : `✓ Order delivered — chat remains open for 3 hours only (${rem} left)`;
+        }
+      }
+    }
+
     async function fetchOrderChatViaRest(receiptKey, gen) {
       try {
         const res = await fetch(`${FIRESTORE_BASE}/order_chats/${encodeURIComponent(receiptKey)}/messages?pageSize=100&t=${Date.now()}`);
-        if (!res.ok || gen !== orderChatGen) return;
+        if (gen !== orderChatGen) return;
+        if (!res.ok) {
+          if (!orderChatMessages.length) orderChatLoadState = "error";
+          renderOrderChatMessages();
+          return;
+        }
         const json = await res.json();
+        if (gen !== orderChatGen) return;
         const docs = Array.isArray(json.documents) ? json.documents : [];
+        orderChatLoadState = "loaded";
         orderChatMessages = docs.map(d => {
           const obj = fsObj(d);
           const idPart = String(d.name || "").split("/").pop() || "";
           return { _id: idPart, ...obj };
         }).sort((a, b) => {
-          const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-          const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          const ta = parseAnyTimestampMillis(a.createdAt);
+          const tb = parseAnyTimestampMillis(b.createdAt);
           return ta - tb;
         });
         notifyNewChatMessages(orderChatMessages);
         renderOrderChatMessages();
-      } catch (_) {}
+      } catch (_) {
+        if (gen !== orderChatGen) return;
+        if (!orderChatMessages.length) orderChatLoadState = "error";
+        renderOrderChatMessages();
+      }
     }
 
-    function startOrderChatListener(receiptKey, shopId, deliveryTaskId) {
+    function startOrderChatListener(receiptKey, shopId, deliveryTaskId, rcp) {
       if (!receiptKey || receiptKey.length < 12 || !shopId) return;
+      if (rcp) orderChatActiveReceipt = rcp;
       if (orderChatReceiptKey === receiptKey && orderChatShopId === shopId && (unsubOrderChat || orderChatPollTimer)) {
         orderChatDeliveryTaskId = deliveryTaskId || orderChatDeliveryTaskId;
         renderOrderChatMessages();
+        syncOrderChatWindowUI(orderChatActiveReceipt);
         return;
       }
       stopOrderChatListener();
       orderChatReceiptKey = receiptKey;
       orderChatShopId = shopId;
       orderChatDeliveryTaskId = deliveryTaskId || "";
+      orderChatActiveReceipt = rcp || null;
+      orderChatLoadState = "loading";
       const gen = orderChatGen;
+      if (orderChatWindowTimer) clearInterval(orderChatWindowTimer);
+      orderChatWindowTimer = setInterval(() => {
+        if (gen === orderChatGen && orderChatActiveReceipt) syncOrderChatWindowUI(orderChatActiveReceipt);
+      }, 30000);
       if (fbSdk && fbSdk.collection && fbSdk.onSnapshot) {
         const { db, collection, onSnapshot } = fbSdk;
         unsubOrderChat = onSnapshot(
           collection(db, "order_chats", receiptKey, "messages"),
           snap => {
             if (gen !== orderChatGen) return;
+            orderChatLoadState = "loaded";
             orderChatMessages = snap.docs
               .map(d => {
                 const raw = d.data() || {};
-                const tsMillis = raw.createdAt && typeof raw.createdAt.toMillis === "function"
-                  ? raw.createdAt.toMillis()
-                  : (raw.createdAt ? new Date(raw.createdAt).getTime() : Date.now());
-                return { _id: d.id, ...raw, _tsMillis: Number.isFinite(tsMillis) ? tsMillis : Date.now() };
+                const tsMillis = parseAnyTimestampMillis(raw.createdAt) || Date.now();
+                return { _id: d.id, ...raw, _tsMillis: tsMillis };
               })
               .sort((a, b) => a._tsMillis - b._tsMillis);
             notifyNewChatMessages(orderChatMessages);
@@ -7968,9 +8186,11 @@
           () => {
             if (gen !== orderChatGen) return;
             fetchOrderChatViaRest(receiptKey, gen);
-            orderChatPollTimer = setInterval(() => {
-              if (!document.hidden && gen === orderChatGen) fetchOrderChatViaRest(receiptKey, gen);
-            }, 5000);
+            if (!orderChatPollTimer) {
+              orderChatPollTimer = setInterval(() => {
+                if (!document.hidden && gen === orderChatGen) fetchOrderChatViaRest(receiptKey, gen);
+              }, 5000);
+            }
           }
         );
       } else {
@@ -7984,6 +8204,18 @@
     async function sendCustomerChatMessage(receiptKey, shopId, deliveryTaskId, customerName, rawText) {
       const text = String(rawText || "").trim().slice(0, 500);
       if (!text || !receiptKey || receiptKey.length < 12 || !shopId || orderChatSending) return false;
+      const currentRcp = (activeReceipt && activeReceipt.receiptKey === receiptKey) ? activeReceipt : orderChatActiveReceipt;
+      const cw = currentRcp ? getReceiptChatWindow(currentRcp) : { isClosed: false };
+      if (cw.isClosed) {
+        syncOrderChatWindowUI(currentRcp);
+        showToast(
+          lang === "ar"
+            ? "انتهت مهلة المحادثة (3 ساعات بعد استلام الطلب)"
+            : "Chat closed — 3-hour post-delivery window has expired",
+          { tone: "warn" }
+        );
+        return false;
+      }
       const safeName = String(customerName || (lang === "ar" ? "العميل" : "Customer")).trim().slice(0, 80) || "Customer";
       orderChatSending = true;
       const sendBtn = document.querySelector("#orderChatSendBtn");
@@ -8019,13 +8251,27 @@
               }]
             })
           });
-          if (!commitRes.ok) throw new Error(`Chat HTTP ${commitRes.status}`);
+          if (!commitRes.ok) {
+            const errBody = await commitRes.text().catch(() => "");
+            const err = new Error(`Chat HTTP ${commitRes.status} ${errBody}`);
+            err.status = commitRes.status;
+            throw err;
+          }
           fetchOrderChatViaRest(receiptKey, orderChatGen);
         }
         return true;
       } catch (e) {
         console.warn("Chat send failed:", e);
-        showToast(lang === "ar" ? "تعذر إرسال الرسالة، حاول مجدداً" : "Could not send message, please retry", { tone: "error" });
+        const msgStr = String(e && (e.code || e.message) || "");
+        const deniedAfterDelivery = currentRcp && getReceiptChatWindow(currentRcp).isDelivered &&
+          (e.status === 403 || msgStr.includes("permission-denied") || msgStr.includes("PERMISSION_DENIED"));
+        showToast(
+          deniedAfterDelivery
+            ? (lang === "ar" ? "انتهت مهلة المحادثة (3 ساعات بعد استلام الطلب)" : "Chat closed — 3-hour post-delivery window expired")
+            : (lang === "ar" ? "تعذر إرسال الرسالة، حاول مجدداً" : "Could not send message, please retry"),
+          { tone: deniedAfterDelivery ? "warn" : "error" }
+        );
+        if (deniedAfterDelivery) syncOrderChatWindowUI(currentRcp);
         return false;
       } finally {
         orderChatSending = false;
@@ -8058,7 +8304,7 @@
       card.querySelectorAll("[data-chat-quick]").forEach(btn => {
         btn.onclick = () => submit(btn.getAttribute("data-chat-quick") || "");
       });
-      startOrderChatListener(rcp.receiptKey, rcp.shopId, rcp.deliveryTaskId || "");
+      startOrderChatListener(rcp.receiptKey, rcp.shopId, rcp.deliveryTaskId || "", rcp);
     }
 
     async function initReceiptRatingWidget(mount, rcp) {
@@ -8310,7 +8556,7 @@
         watchReceiptLive(shopId, receiptKey);
         return;
       }
-      stopReceiptListener();
+      stopReceiptListener({ keepChat: Boolean(receiptKey && orderChatReceiptKey === receiptKey && orderChatShopId === shopId) });
       if (!shopId || !lookupId) return;
       const gen = receiptListenGen;
       if (fbSdk) {
@@ -8319,10 +8565,15 @@
           if (gen !== receiptListenGen) return;
           if (snap.exists()) {
             const raw = snap.data();
-            const createdIso = raw.createdAt && typeof raw.createdAt.toDate === "function"
-              ? raw.createdAt.toDate().toISOString()
-              : (activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
-            handleIncomingReceiptData(shopId, raw.receiptKey || lookupId, { ...raw, createdAt: createdIso });
+            const createdIso = timestampToIso(raw.createdAt, activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
+            const updatedIso = timestampToIso(raw.updatedAt, "");
+            const deliveredIso = timestampToIso(raw.deliveredAt, "");
+            handleIncomingReceiptData(shopId, raw.receiptKey || lookupId, {
+              ...raw,
+              createdAt: createdIso,
+              ...(updatedIso ? { updatedAt: updatedIso } : {}),
+              ...(deliveredIso ? { deliveredAt: deliveredIso } : {})
+            });
           } else {
             handleDeletedReceipt(lookupId);
           }
@@ -8379,12 +8630,12 @@
             ? `✓ تم العثور على الطلب #${merged.orderNumber} — الحالة: ${statusLabel(merged.status || "PENDING")}`
             : `✓ Found order #${merged.orderNumber} — Status: ${statusLabel(merged.status || "PENDING")}`
         );
+        watchOrderLookupLive(shopId, lookupId, rcpKey);
         if (openModal) {
           renderReceiptInto($("receiptModalMount"), merged, false);
           $("receiptModal").classList.add("open");
           syncBodyScrollLock();
         }
-        watchOrderLookupLive(shopId, lookupId, rcpKey);
         $("orderTracker")?.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) {
         console.warn("Order lookup error:", err);
@@ -8437,6 +8688,9 @@
       const changed = !prev ||
         prev.receiptKey !== receiptKey ||
         prev.status !== nextStatus ||
+        (prev.deliveryStatus || "") !== (merged.deliveryStatus || "") ||
+        timestampToIso(prev.deliveredAt, "") !== timestampToIso(merged.deliveredAt, "") ||
+        (nextStatus === "COMPLETED" && timestampToIso(prev.updatedAt, "") !== timestampToIso(merged.updatedAt, "")) ||
         (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
         (prev.assignedDriverVehicle || "") !== (merged.assignedDriverVehicle || "") ||
         (prev.deliveryTaskId || "") !== (merged.deliveryTaskId || "") ||
@@ -8444,6 +8698,10 @@
         Number(prev.total || 0) !== Number(merged.total || 0) ||
         (prev.orderNumber || "") !== (merged.orderNumber || "");
       activeReceipt = merged;
+      if (orderChatReceiptKey === receiptKey) {
+        orderChatActiveReceipt = merged;
+        syncOrderChatWindowUI(merged);
+      }
       lastObservedReceiptStatus = nextStatus;
       if (prevStatus && prevStatus !== nextStatus) {
         playStatusChime();
@@ -8477,7 +8735,7 @@
     }
 
     function watchReceiptLive(shopId, receiptKey) {
-      stopReceiptListener();
+      stopReceiptListener({ keepChat: Boolean(receiptKey && orderChatReceiptKey === receiptKey && orderChatShopId === shopId) });
       if (!shopId || !receiptKey) return;
       const gen = receiptListenGen;
       if (fbSdk) {
@@ -8486,10 +8744,15 @@
           if (gen !== receiptListenGen) return;
           if (snap.exists()) {
             const raw = snap.data();
-            const createdIso = raw.createdAt && typeof raw.createdAt.toDate === "function"
-              ? raw.createdAt.toDate().toISOString()
-              : (activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
-            handleIncomingReceiptData(shopId, receiptKey, { ...raw, createdAt: createdIso });
+            const createdIso = timestampToIso(raw.createdAt, activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
+            const updatedIso = timestampToIso(raw.updatedAt, "");
+            const deliveredIso = timestampToIso(raw.deliveredAt, "");
+            handleIncomingReceiptData(shopId, receiptKey, {
+              ...raw,
+              createdAt: createdIso,
+              ...(updatedIso ? { updatedAt: updatedIso } : {}),
+              ...(deliveredIso ? { deliveredAt: deliveredIso } : {})
+            });
           } else {
             handleDeletedReceipt(activeReceipt ? activeReceipt.orderNumber : "");
           }
@@ -8879,6 +9142,7 @@
         updateTrackerBanner(fullReceipt);
 
         $("cartDrawer").classList.remove("open");
+        watchReceiptLive(shopId, receiptKey);
         renderReceiptInto($("receiptModalMount"), fullReceipt, false);
         $("receiptModal").classList.add("open");
         syncBodyScrollLock();
@@ -8907,8 +9171,6 @@
           label: lang === "ar" ? "تم تأكيد الإرسال" : "Order Sent",
           duration: 4800
         });
-
-        watchReceiptLive(shopId, receiptKey);
       } catch (err) {
         alert(lang === "ar"
           ? "تعذر إرسال الطلب للسحابة — تأكد من اتصال الإنترنت وحاول مرة أخرى."
@@ -9173,12 +9435,13 @@
     };
     $("openLastReceiptBtn").onclick = () => {
       if (!activeReceipt) return;
+      if (activeReceipt.shopId && activeReceipt.receiptKey) {
+        watchReceiptLive(activeReceipt.shopId, activeReceipt.receiptKey);
+        pollReceiptStatus(activeReceipt.shopId, activeReceipt.receiptKey);
+      }
       renderReceiptInto($("receiptModalMount"), activeReceipt, false);
       $("receiptModal").classList.add("open");
-      if (activeReceipt.shopId && activeReceipt.receiptKey) {
-        pollReceiptStatus(activeReceipt.shopId, activeReceipt.receiptKey);
-        watchReceiptLive(activeReceipt.shopId, activeReceipt.receiptKey);
-      }
+      syncBodyScrollLock();
     };
     if ($("orderLookupBtn")) {
       $("orderLookupBtn").onclick = () => lookupOrderByNumber($("orderLookupInput")?.value || "", { openModal: true });
