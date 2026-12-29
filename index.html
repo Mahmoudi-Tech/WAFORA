@@ -2711,6 +2711,11 @@
       border-color: var(--orange-border);
       color: var(--orange);
     }
+    .sub-status-pill.staff {
+      background: rgba(47, 93, 124, 0.11);
+      border-color: rgba(47, 93, 124, 0.30);
+      color: var(--blue);
+    }
     .shop-name-pill {
       display: inline-flex;
       align-items: center;
@@ -8171,6 +8176,39 @@
       }
     }
 
+    function getStaffRoleMeta(role, vehicleType) {
+      const r = String(role || "").trim().toUpperCase();
+      const v = String(vehicleType || "").trim().toUpperCase();
+      const vehicles = {
+        WALK: { emoji: "🚶", ar: "ماشي", en: "Walking" },
+        BIKE: { emoji: "🚲", ar: "عجلة", en: "Bicycle" },
+        MOTORCYCLE: { emoji: "🏍️", ar: "موتوسيكل", en: "Motorcycle" },
+        CAR: { emoji: "🚗", ar: "سيارة", en: "Car" }
+      };
+      const vInfo = vehicles[v] || null;
+      if (r === "DELIVERY") {
+        return {
+          ar: vInfo ? `مندوب توصيل • ${vInfo.emoji} ${vInfo.ar}` : "🛵 مندوب توصيل",
+          en: vInfo ? `Delivery Driver • ${vInfo.emoji} ${vInfo.en}` : "🛵 Delivery Driver",
+          shortAr: "مندوب توصيل",
+          shortEn: "Delivery Driver"
+        };
+      }
+      if (r === "CASHIER") {
+        return { ar: "🧾 كاشير", en: "🧾 Cashier", shortAr: "كاشير", shortEn: "Cashier" };
+      }
+      if (r === "KITCHEN") {
+        return { ar: "👨‍🍳 مطبخ / شيف", en: "👨‍🍳 Kitchen Staff", shortAr: "مطبخ", shortEn: "Kitchen" };
+      }
+      if (r === "SHOP_MANAGER") {
+        return { ar: "👔 مدير متجر", en: "👔 Store Manager", shortAr: "مدير متجر", shortEn: "Manager" };
+      }
+      if (r === "SHOP_OWNER") {
+        return { ar: "🏪 صاحب متجر", en: "🏪 Store Owner", shortAr: "صاحب متجر", shortEn: "Owner" };
+      }
+      return { ar: "موظف متجر", en: "Store Staff", shortAr: "موظف", shortEn: "Staff" };
+    }
+
     function renderPortalAccountUI() {
       const meta = portalAccountMeta || {};
       const email = meta.email || (currentPortalUser && currentPortalUser.email) || "";
@@ -8180,9 +8218,12 @@
         $("verifiedAvatar").src = verifiedMember.photoUrl || (headerImg ? headerImg.src : "");
         $("verifiedName").textContent = verifiedMember.name;
         $("verifiedEmail").textContent = verifiedMember.email;
+        const staffRoleInfo = meta.isStaff ? getStaffRoleMeta(meta.staffRole, meta.vehicleType) : null;
         $("verifiedRoleBadge").textContent = meta.isAdmin
           ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
-          : (meta.hasShop ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant") : (lang === "ar" ? "عميل التطبيق" : "App Member"));
+          : meta.isStaff
+            ? (lang === "ar" ? staffRoleInfo.ar : staffRoleInfo.en)
+            : (meta.hasShop ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant") : (lang === "ar" ? "عميل التطبيق" : "App Member"));
 
         const subPill = $("verifiedSubPill");
         if (subPill) {
@@ -8190,6 +8231,9 @@
           if (meta.isAdmin) {
             subPill.classList.add("admin");
             subPill.textContent = lang === "ar" ? "صلاحية كاملة" : "Full Access";
+          } else if (meta.isStaff) {
+            subPill.classList.add("staff");
+            subPill.textContent = lang === "ar" ? "موظف نشط" : "Active Staff";
           } else if (meta.isLifetime) {
             subPill.classList.add("lifetime");
             subPill.textContent = lang === "ar" ? "مدى الحياة" : "Lifetime";
@@ -8458,6 +8502,7 @@
         let userReadErr = null;
         let shopQueryErr = null;
         const shopsMap = new Map();
+        const staffMap = new Map();
 
         if (sdk && sdk.db) {
           try {
@@ -8493,9 +8538,57 @@
               console.warn("Profile shop verify note:", e);
             }
           }
+
+          if (user.emailVerified && emailLower) {
+            // Check all restaurant staff roles (DELIVERY, CASHIER, KITCHEN, SHOP_MANAGER, SHOP_OWNER)
+            try {
+              const stSnap = await sdk.getDocs(
+                sdk.query(sdk.collection(sdk.db, "staff_directory"), sdk.where("email", "==", emailLower))
+              );
+              stSnap.forEach(docSnap => {
+                const d = docSnap.data() || {};
+                if (d.active !== false) {
+                  staffMap.set(docSnap.id, {
+                    id: docSnap.id,
+                    shopId: String(d.shopId || "").trim(),
+                    shopNameAr: String(d.shopNameAr || "").trim(),
+                    shopNameEn: String(d.shopNameEn || "").trim(),
+                    displayName: String(d.displayName || "").trim(),
+                    role: String(d.role || "CASHIER").trim().toUpperCase(),
+                    vehicleType: String(d.vehicleType || "").trim().toUpperCase()
+                  });
+                }
+              });
+            } catch (e) {
+              console.warn("Staff directory verify note:", e);
+            }
+
+            // Also check delivery_drivers for existing drivers added before staff_directory
+            try {
+              const drSnap = await sdk.getDocs(
+                sdk.query(sdk.collection(sdk.db, "delivery_drivers"), sdk.where("driverEmail", "==", emailLower))
+              );
+              drSnap.forEach(docSnap => {
+                const d = docSnap.data() || {};
+                if (d.active !== false && !staffMap.has(docSnap.id)) {
+                  staffMap.set(docSnap.id, {
+                    id: docSnap.id,
+                    shopId: String(d.shopId || "").trim(),
+                    shopNameAr: String(d.shopNameAr || "").trim(),
+                    shopNameEn: String(d.shopNameEn || "").trim(),
+                    displayName: String(d.displayName || "").trim(),
+                    role: "DELIVERY",
+                    vehicleType: String(d.vehicleType || "WALK").trim().toUpperCase()
+                  });
+                }
+              });
+            } catch (e) {
+              console.warn("Delivery driver verify note:", e);
+            }
+          }
         }
 
-        if (!isAdminEmail && userReadErr && shopQueryErr && shopsMap.size === 0) {
+        if (!isAdminEmail && userReadErr && shopQueryErr && shopsMap.size === 0 && staffMap.size === 0) {
           throw shopQueryErr;
         }
 
@@ -8524,6 +8617,7 @@
           portalAccountMeta = {
             email,
             isAdmin: isSuperAdmin,
+            isStaff: false,
             hasShop: Boolean(bestShop) || Boolean(profileShopId) || profileRole === "SHOP_OWNER",
             shopName: bestShop ? bestShop.shopName : "",
             isLifetime: bestShop ? bestShop.isLifetime : false,
@@ -8538,6 +8632,43 @@
             roleLabel: isSuperAdmin
               ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
               : (bestShop ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant") : (lang === "ar" ? "عميل التطبيق" : "App Member"))
+          };
+          renderPortalAccountUI();
+          updateMemberNavButton();
+          showPortalView("authDownloadView");
+          if (autoOpen) $("memberPortalModal").classList.add("open");
+          fetchOfficialRelease();
+          return;
+        }
+
+        // 1B) Active restaurant employee / delivery driver -> Download app + show job title & store
+        const activeStaffList = Array.from(staffMap.values()).sort((a, b) => {
+          const rank = r => (r === "SHOP_MANAGER" ? 4 : r === "CASHIER" ? 3 : r === "KITCHEN" ? 2 : r === "DELIVERY" ? 1 : 0);
+          return rank(b.role) - rank(a.role);
+        });
+        if (activeStaffList.length > 0) {
+          const staff = activeStaffList[0];
+          const staffShopName = (lang === "ar" ? (staff.shopNameAr || staff.shopNameEn) : (staff.shopNameEn || staff.shopNameAr)) || "";
+          const roleMeta = getStaffRoleMeta(staff.role, staff.vehicleType);
+          portalAccountState = "active";
+          portalAccountMeta = {
+            email,
+            isAdmin: false,
+            isStaff: true,
+            hasShop: false,
+            staffRole: staff.role,
+            vehicleType: staff.vehicleType,
+            shopName: staffShopName,
+            isLifetime: false,
+            effectiveStatus: "ACTIVE",
+            displayExpiry: ""
+          };
+          verifiedMember = {
+            uid: user.uid,
+            email,
+            name: staff.displayName || (profileData && profileData.displayName) || user.displayName || (email || "WAFORA Staff"),
+            photoUrl: user.photoURL || (profileData && profileData.photoUrl) || "",
+            roleLabel: lang === "ar" ? roleMeta.ar : roleMeta.en
           };
           renderPortalAccountUI();
           updateMemberNavButton();
