@@ -3127,14 +3127,13 @@
           <label data-i18n="payment">طريقة الدفع</label>
           <select id="paymentSel">
             <option value="CASH" data-i18n="cash">كاش عند الاستلام</option>
-            <option value="CARD" data-i18n="card">بطاقة بنكية</option>
             <option value="WALLET" data-i18n="wallet">محفظة إلكترونية (فودافون كاش / إنستا باي)</option>
           </select>
         </div>
         <div class="cash-hint" id="cartCashHint"></div>
 
-        <!-- Optional Change for Cash / Home Delivery -->
-        <div class="change-box show" id="cartChangeBox">
+        <!-- Optional Change for Cash on Delivery / Pickup -->
+        <div class="change-box" id="cartChangeBox">
           <label class="change-toggle-row" for="needChangeChk">
             <input type="checkbox" id="needChangeChk" />
             <span id="needChangeLabel">💵 إحضار فكة لمبلغ</span>
@@ -3292,6 +3291,8 @@
       orangeCash: "",
       etisalatCash: "",
       walletNote: "",
+      acceptCash: true,
+      acceptWallet: true,
       deliveryPricingMode: "PER_KM",
       deliveryFlatFee: 20,
       orderPrefix: "WF",
@@ -4297,13 +4298,41 @@
       return list;
     }
 
+    function getAllowedWebPayments() {
+      const list = [];
+      if (shopConfig.acceptCash !== false) list.push("CASH");
+      if (shopConfig.acceptWallet !== false) list.push("WALLET");
+      // Bank Card is Android app-only and never exposed on the website.
+      return list.length ? list : ["CASH"];
+    }
+
+    function syncPaymentSelectOptions() {
+      const sel = $("paymentSel");
+      if (!sel) return "CASH";
+      const allowed = getAllowedWebPayments();
+      const prevVal = sel.value;
+      const sig = `${lang}|${allowed.join(",")}`;
+      if (sel.dataset.optsSig !== sig) {
+        sel.innerHTML = allowed.map(code => {
+          const label = code === "WALLET" ? I18N[lang].wallet : I18N[lang].cash;
+          return `<option value="${code}">${esc(label)}</option>`;
+        }).join("");
+        sel.dataset.optsSig = sig;
+      }
+      const nextVal = allowed.includes(prevVal) ? prevVal : allowed[0];
+      if (sel.value !== nextVal) sel.value = nextVal;
+      return nextVal;
+    }
+
     function renderWalletsUI() {
-      const wallets = getConfiguredWallets();
+      const walletEnabled = shopConfig.acceptWallet !== false;
+      const wallets = walletEnabled ? getConfiguredWallets() : [];
       const strip = $("walletsStrip");
       const stripGrid = $("walletsStripGrid");
       const cartBox = $("cartWalletBox");
       const cartList = $("cartWalletList");
       const cashHint = $("cartCashHint");
+      const selectedPayment = syncPaymentSelectOptions();
 
       if (wallets.length > 0 && !directReceiptKey) {
         strip.classList.add("show");
@@ -4324,7 +4353,7 @@
         strip.classList.remove("show");
       }
 
-      const showInCart = $("paymentSel").value === "WALLET";
+      const showInCart = walletEnabled && selectedPayment === "WALLET";
       if (cashHint) {
         if (wallets.length > 0 && !showInCart) {
           cashHint.classList.add("show");
@@ -4332,7 +4361,11 @@
           cashHint.textContent = lang === "ar"
             ? `💳 متاح الدفع عبر (${labels}) — اضغط هنا لإظهار الأرقام ونسخها`
             : `💳 Pay via (${labels}) — tap to view & copy numbers`;
-          cashHint.onclick = () => { $("paymentSel").value = "WALLET"; renderWalletsUI(); };
+          cashHint.onclick = () => {
+            if (shopConfig.acceptWallet === false) return;
+            $("paymentSel").value = "WALLET";
+            renderWalletsUI();
+          };
         } else {
           cashHint.classList.remove("show");
         }
@@ -4613,6 +4646,8 @@
         orangeCash: (sf.orangeCash || "").trim(),
         etisalatCash: (sf.etisalatCash || "").trim(),
         walletNote: (sf.walletNote || "").trim(),
+        acceptCash: sf.acceptCash !== false,
+        acceptWallet: sf.acceptWallet !== false,
         shopLat: Number(sf.shopLat || 0),
         shopLng: Number(sf.shopLng || 0),
         deliveryBaseFee: Number(sf.deliveryBaseFee || 0),
@@ -6283,9 +6318,8 @@
     }
 
     function shouldShowChangeBox() {
-      const f = $("fulfillmentSel") ? $("fulfillmentSel").value : "DELIVERY";
       const p = $("paymentSel") ? $("paymentSel").value : "CASH";
-      return f === "DELIVERY" || p === "CASH";
+      return p === "CASH";
     }
 
     function updateChangeBoxUI() {
@@ -6304,6 +6338,10 @@
       const chk = $("needChangeChk");
       const wrap = $("changeInputWrap");
       const hint = $("changeResultHint");
+      if (!visible) {
+        if (chk) chk.checked = false;
+        if (inp) inp.value = "";
+      }
       const isChecked = Boolean(visible && chk && chk.checked);
       if (wrap) wrap.classList.toggle("show", isChecked);
       if (!hint) return;
