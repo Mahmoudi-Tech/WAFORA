@@ -1832,6 +1832,16 @@
     .chat-bubble.driver .chat-bubble-role {
       color: #9A6E1C;
     }
+    .chat-bubble.shop {
+      align-self: flex-start;
+      background: #FFF6ED;
+      color: #3A220F;
+      border: 1px solid #EAB380;
+      border-end-start-radius: 4px;
+    }
+    .chat-bubble.shop .chat-bubble-role {
+      color: #B85D2B;
+    }
     .chat-bubble-time {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 0.63rem;
@@ -5214,6 +5224,9 @@
     let orderChatPollTimer = null;
     let orderChatGen = 0;
     let orderChatSending = false;
+    let orderChatInitialLoaded = false;
+    const orderChatSeenIds = new Set();
+    let _chatAudioCtx = null;
     const countedVisitSlugs = new Set();
 
     const cartKey = () => `wafora_cart_${currentSlug || "default"}`;
@@ -5449,6 +5462,84 @@
       } catch (_) {}
     }
 
+    function unlockChatAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!_chatAudioCtx) _chatAudioCtx = new AudioCtx();
+        if (_chatAudioCtx.state === "suspended") {
+          _chatAudioCtx.resume().catch(() => {});
+        }
+        return _chatAudioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+    ["click", "touchstart", "keydown"].forEach(ev => {
+      document.addEventListener(ev, () => { unlockChatAudio(); }, { once: true, passive: true });
+    });
+
+    function playChatBellChime() {
+      try {
+        const ctx = unlockChatAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Double harmonic bell ding (classic pleasant desk/door bell)
+        const pings = [
+          { t: 0, f1: 880, f2: 1320, dur: 0.38, vol: 0.11 },
+          { t: 0.18, f1: 1174.66, f2: 1760, dur: 0.52, vol: 0.13 }
+        ];
+        pings.forEach(p => {
+          [p.f1, p.f2].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now + p.t);
+            gain.gain.setValueAtTime(0.0001, now + p.t);
+            gain.gain.linearRampToValueAtTime(idx === 0 ? p.vol : p.vol * 0.38, now + p.t + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.t + p.dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + p.t);
+            osc.stop(now + p.t + p.dur + 0.04);
+          });
+        });
+      } catch (_) {}
+    }
+
+    function notifyNewChatMessages(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      const keys = list.map(m => m._id || `${m.senderRole || ""}_${m._tsMillis || m.createdAt || ""}_${m.text || ""}`);
+      if (!orderChatInitialLoaded) {
+        keys.forEach(k => orderChatSeenIds.add(k));
+        orderChatInitialLoaded = true;
+        return;
+      }
+      let freshIncoming = null;
+      list.forEach((m, i) => {
+        const k = keys[i];
+        if (!orderChatSeenIds.has(k)) {
+          orderChatSeenIds.add(k);
+          const role = String(m.senderRole || "CUSTOMER").toUpperCase();
+          if (role !== "CUSTOMER") freshIncoming = m;
+        }
+      });
+      if (freshIncoming) {
+        playChatBellChime();
+        const role = String(freshIncoming.senderRole || "DRIVER").toUpperCase();
+        const who = role === "SHOP"
+          ? (lang === "ar" ? "إدارة المتجر" : "Store")
+          : (freshIncoming.senderName || (lang === "ar" ? "المندوب" : "Driver"));
+        const snippet = String(freshIncoming.text || "").slice(0, 70);
+        showToast(`${who}: ${snippet}`, {
+          tone: "info",
+          icon: "🔔",
+          label: lang === "ar" ? "رسالة جديدة" : "New Message",
+          duration: 4800
+        });
+      }
+    }
+
     function stopBannerAutoPlay() {
       if (bannerTimer) { clearInterval(bannerTimer); bannerTimer = null; }
     }
@@ -5474,6 +5565,8 @@
       orderChatDeliveryTaskId = "";
       orderChatMessages = [];
       orderChatSending = false;
+      orderChatInitialLoaded = false;
+      orderChatSeenIds.clear();
     }
 
     function stopReceiptListener() {
@@ -7806,9 +7899,10 @@
           : (role === "DRIVER"
               ? `🛵 ${esc(m.senderName || (lang === "ar" ? "المندوب" : "Driver"))}`
               : `🏪 ${esc(m.senderName || (lang === "ar" ? "المتجر" : "Store"))}`);
+        const bubbleCls = isMine ? "mine" : (role === "SHOP" ? "shop" : "driver");
         const timeStr = formatChatTime(m.createdAt);
         return `
-          <div class="chat-bubble ${isMine ? "mine" : "driver"}">
+          <div class="chat-bubble ${bubbleCls}">
             <div class="chat-bubble-meta">
               <span class="chat-bubble-role">${roleTag}</span>
               ${timeStr ? `<span class="chat-bubble-time">${esc(timeStr)}</span>` : ""}
@@ -7827,11 +7921,16 @@
         if (!res.ok || gen !== orderChatGen) return;
         const json = await res.json();
         const docs = Array.isArray(json.documents) ? json.documents : [];
-        orderChatMessages = docs.map(d => fsObj(d)).sort((a, b) => {
+        orderChatMessages = docs.map(d => {
+          const obj = fsObj(d);
+          const idPart = String(d.name || "").split("/").pop() || "";
+          return { _id: idPart, ...obj };
+        }).sort((a, b) => {
           const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
           const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
           return ta - tb;
         });
+        notifyNewChatMessages(orderChatMessages);
         renderOrderChatMessages();
       } catch (_) {}
     }
@@ -7863,6 +7962,7 @@
                 return { _id: d.id, ...raw, _tsMillis: Number.isFinite(tsMillis) ? tsMillis : Date.now() };
               })
               .sort((a, b) => a._tsMillis - b._tsMillis);
+            notifyNewChatMessages(orderChatMessages);
             renderOrderChatMessages();
           },
           () => {
