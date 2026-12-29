@@ -2487,16 +2487,259 @@
       animation: portalSpin 0.8s linear infinite;
     }
     @keyframes portalSpin { to { transform: rotate(360deg); } }
-    .denied-box {
-      text-align: center; padding: 16px 12px; border-radius: 14px;
-      background: var(--red-soft); border: 1px solid var(--red);
+    .portal-state-card {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 22px 18px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, var(--surface-elev) 0%, var(--surface) 100%);
+      box-shadow: var(--shadow-sm);
     }
-    .denied-box h4 { color: var(--red); font-size: 0.98rem; margin: 8px 0 6px; }
-    .denied-box p { font-size: 0.81rem; color: var(--muted); line-height: 1.55; }
+    .portal-state-card::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      height: 4px;
+      background: var(--border-strong);
+    }
+    .portal-state-card.expired-box {
+      border-color: var(--gold-border);
+      background: linear-gradient(180deg, var(--gold-soft) 0%, var(--surface) 48%);
+    }
+    .portal-state-card.expired-box::before {
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+    }
+    .portal-state-card.expired-box.is-suspended {
+      border-color: rgba(180, 55, 55, 0.28);
+      background: linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 48%);
+    }
+    .portal-state-card.expired-box.is-suspended::before {
+      background: linear-gradient(90deg, var(--red), var(--orange));
+    }
+    .portal-state-card.nonmember-box {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, var(--surface-elev) 0%, var(--surface) 52%);
+    }
+    .portal-state-card.nonmember-box::before {
+      background: linear-gradient(90deg, var(--muted), var(--border-strong));
+    }
+    .portal-state-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+    }
+    .expired-box .portal-state-icon {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .expired-box.is-suspended .portal-state-icon {
+      background: var(--red-soft);
+      border-color: rgba(180, 55, 55, 0.28);
+      color: var(--red);
+    }
+    .portal-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .portal-status-pill.expired {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .portal-status-pill.suspended {
+      background: var(--red-soft);
+      border-color: rgba(180, 55, 55, 0.28);
+      color: var(--red);
+    }
+    .portal-status-pill.nonmember {
+      background: var(--surface-elev);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .portal-state-card h4 {
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.4;
+      margin: 0 0 8px;
+    }
+    .expired-box h4 { color: var(--text); }
+    .portal-email-chip {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      direction: ltr;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin: 0 auto 10px;
+    }
+    .portal-shop-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      padding: 9px 12px;
+      margin: 0 0 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .portal-shop-meta strong { color: var(--text); font-weight: 800; }
+    .portal-shop-meta .meta-sep { opacity: 0.45; }
+    .portal-state-card p.portal-state-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 auto 10px;
+      max-width: 390px;
+    }
+    .portal-tip-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+    .portal-wa-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--green-dark);
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.18s ease, transform 0.16s ease;
+    }
+    .portal-wa-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .portal-wa-btn.secondary-accent {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+    .portal-wa-btn.secondary-accent:hover {
+      background: var(--green);
+      border-color: var(--green-dark);
+      color: #FFFFFF;
+    }
+    .portal-secondary-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .portal-secondary-actions button {
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      border-radius: 11px;
+      line-height: 1.3;
+    }
+    .sub-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .sub-status-pill.trial {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .sub-status-pill.lifetime {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+    .sub-status-pill.admin {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+    .shop-name-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .portal-nav-btn.needs-renewal,
+    .mobile-quick-bar button.needs-renewal {
+      border-color: var(--gold-border);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
     .portal-view { display: none; }
     .portal-view.show { display: block; }
     @media (max-width: 520px) {
       .portal-trust-grid, .dl-meta-grid, .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .portal-secondary-actions { grid-template-columns: 1fr 1fr; }
+      .portal-secondary-actions button:first-child { grid-column: 1 / -1; }
+      .portal-state-card { padding: 18px 14px 16px; }
       .portal-banner { padding: 14px 14px 12px; }
       .portal-body { padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px)); }
       .portal-app-icon { width: 46px; height: 46px; border-radius: 13px; }
@@ -3020,18 +3263,80 @@
           <p style="font-size:0.78rem;color:var(--muted);margin-top:4px;" data-i18n="checkingSub">نطابق بريد Gmail الخاص بك مع سجل الحسابات الموثقة</p>
         </div>
 
-        <!-- View 3: Not Registered in Official App -->
-        <div class="portal-view" id="authDeniedView">
-          <div class="denied-box">
-            <div style="font-size:2rem;">🚫</div>
-            <h4 data-i18n="deniedTitle">هذا الحساب غير مسجّل رسمياً في التطبيق</h4>
-            <p id="deniedEmailLine" style="font-family:'JetBrains Mono',monospace;direction:ltr;color:var(--text);font-weight:700;margin-bottom:6px;"></p>
-            <p data-i18n="deniedDesc">بوابة تحميل التطبيق مخصصة فقط للعملاء والتجار الذين لديهم حساب موثق بالفعل داخل تطبيق WAFORA. تأكد من اختيار نفس بريد Gmail المسجّل لديك.</p>
+        <!-- View 3A: Registered Subscriber With Expired / Suspended Subscription -->
+        <div class="portal-view" id="authExpiredView">
+          <div class="portal-state-card expired-box" id="expiredStateCard">
+            <div class="portal-state-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 22h14"/><path d="M5 2h14"/>
+                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+              </svg>
+            </div>
+            <div><span class="portal-status-pill expired" id="expiredStatusPill">الاشتراك منتهي</span></div>
+            <h4 id="expiredTitleLine" data-i18n="expiredTitle">أرجو تجديد الاشتراك</h4>
+            <div class="portal-email-chip" id="expiredEmailLine"></div>
+            <div class="portal-shop-meta" id="expiredMetaLine" style="display:none;"></div>
+            <p class="portal-state-desc" id="expiredDescLine" data-i18n="expiredDesc">
+              حسابك مسجّل لدينا بالفعل، لكن اشتراك متجرك منتهي حالياً. أرجو تجديد الاشتراك لتتمكن من تحميل أحدث إصدار من التطبيق واستلام التحديثات فوراً.
+            </p>
+            <div class="portal-tip-line">
+              <span>🔒</span>
+              <span data-i18n="expiredDataSafe">بيانات متجرك وقائمة الطعام محفوظة بالكامل وتعود للعمل فور التجديد</span>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-            <button class="order-btn" id="switchGoogleBtn" type="button" data-i18n="switchGmail">حساب Gmail آخر</button>
+
+          <a class="portal-wa-btn" id="expiredRenewWaBtn" href="https://wa.me/201010050851" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.48-8.4Zm-8.46 18.31h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.45-4.45 9.85-9.91 9.85Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+            <span data-i18n="expiredRenewBtn">تجديد الاشتراك عبر واتساب</span>
+          </a>
+
+          <div class="portal-secondary-actions">
+            <button class="order-btn" id="expiredRecheckBtn" type="button" data-i18n="recheckSub">↻ إعادة فحص الاشتراك</button>
+            <button class="ghost-btn" id="expiredSwitchBtn" type="button" data-i18n="switchGmail">حساب Gmail آخر</button>
+            <button class="ghost-btn" id="expiredSignOutBtn" type="button" data-i18n="signOutBtn">تسجيل الخروج</button>
+          </div>
+          <div class="portal-alert" id="expiredAlertBox"></div>
+        </div>
+
+        <!-- View 3B: Non-Subscriber / Never Registered in WAFORA -->
+        <div class="portal-view" id="authDeniedView">
+          <div class="portal-state-card nonmember-box">
+            <div class="portal-state-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+            </div>
+            <div><span class="portal-status-pill nonmember" data-i18n="nonMemberBadge">حساب غير مشترك</span></div>
+            <h4 data-i18n="deniedTitle">أنت غير مشترك معنا حالياً</h4>
+            <div class="portal-email-chip" id="deniedEmailLine"></div>
+            <p class="portal-state-desc" data-i18n="deniedDesc">
+              بريد Gmail هذا غير مرتبط بأي اشتراك متجر داخل منصة WAFORA حالياً. إذا كنت مشتركاً بالفعل، تأكد من اختيار نفس الحساب المسجّل في التطبيق — أو تواصل معنا للاشتراك وتفعيل متجرك.
+            </p>
+            <div class="portal-tip-line">
+              <span>✨</span>
+              <span data-i18n="nonMemberTip">تتوفر باقات مرنة للمتاجر والمقاهي تشمل المنيو الإلكتروني ونظام الكاشير</span>
+            </div>
+          </div>
+
+          <a class="portal-wa-btn secondary-accent" id="deniedJoinWaBtn" href="https://wa.me/201010050851" target="_blank" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.48-8.4Zm-8.46 18.31h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.23c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.45-4.45 9.85-9.91 9.85Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+            <span data-i18n="nonMemberJoinBtn">اشترك الآن عبر واتساب</span>
+          </a>
+
+          <div class="portal-secondary-actions">
+            <button class="order-btn" id="deniedRecheckBtn" type="button" data-i18n="recheckSubShort">↻ إعادة الفحص</button>
+            <button class="ghost-btn" id="switchGoogleBtn" type="button" data-i18n="switchGmail">حساب Gmail آخر</button>
             <button class="ghost-btn" id="deniedSignOutBtn" type="button" data-i18n="signOutBtn">تسجيل الخروج</button>
           </div>
+          <div class="portal-alert" id="deniedAlertBox"></div>
         </div>
 
         <!-- View 4: Verified Official Member App Download Portal -->
@@ -3043,10 +3348,12 @@
               <div class="member-email" id="verifiedEmail">—</div>
               <div class="member-badges">
                 <span class="verified-pill">✓ <span data-i18n="verifiedBadge">حساب موثق في التطبيق</span></span>
+                <span class="sub-status-pill" id="verifiedSubPill">نشط</span>
+                <span class="shop-name-pill" id="verifiedShopBadge" style="display:none;"></span>
                 <span class="role-pill" id="verifiedRoleBadge">WAFORA</span>
               </div>
             </div>
-            <button class="pill-btn" id="memberSignOutBtn" type="button" data-i18n="signOutShort" style="padding:6px 10px;font-size:0.74rem;">خروج</button>
+            <button class="pill-btn" id="memberSignOutBtn" type="button" data-i18n="signOutShort" style="padding:6px 10px;font-size:0.74rem;min-height:40px;">خروج</button>
           </div>
 
           <div class="dl-card">
@@ -3364,12 +3671,22 @@
         trustDirect: "أحدث إصدار مباشر",
         checkingAccount: "جاري التحقق من حسابك الرسمي في التطبيق...",
         checkingSub: "نطابق بريد Gmail الخاص بك مع سجل الحسابات الموثقة",
-        deniedTitle: "هذا الحساب غير مسجّل رسمياً في التطبيق",
-        deniedDesc: "بوابة تحميل التطبيق مخصصة فقط للعملاء والتجار الذين لديهم حساب موثق بالفعل داخل تطبيق WAFORA. تأكد من اختيار نفس بريد Gmail المسجّل لديك.",
+        expiredTitle: "أرجو تجديد الاشتراك",
+        expiredDesc: "حسابك مسجّل لدينا بالفعل، لكن اشتراك متجرك منتهي حالياً. أرجو تجديد الاشتراك لتتمكن من تحميل أحدث إصدار من التطبيق واستلام التحديثات فوراً.",
+        expiredDataSafe: "بيانات متجرك وقائمة الطعام محفوظة بالكامل وتعود للعمل فور التجديد",
+        expiredRenewBtn: "تجديد الاشتراك عبر واتساب",
+        recheckSub: "↻ إعادة فحص الاشتراك",
+        recheckSubShort: "↻ إعادة الفحص",
+        nonMemberBadge: "حساب غير مشترك",
+        deniedTitle: "أنت غير مشترك معنا حالياً",
+        deniedDesc: "بريد Gmail هذا غير مرتبط بأي اشتراك متجر داخل منصة WAFORA حالياً. إذا كنت مشتركاً بالفعل، تأكد من اختيار نفس الحساب المسجّل في التطبيق — أو تواصل معنا للاشتراك وتفعيل متجرك.",
+        nonMemberTip: "تتوفر باقات مرنة للمتاجر والمقاهي تشمل المنيو الإلكتروني ونظام الكاشير",
+        nonMemberJoinBtn: "اشترك الآن عبر واتساب",
         switchGmail: "حساب Gmail آخر",
         signOutBtn: "تسجيل الخروج",
         signOutShort: "خروج",
         verifiedBadge: "حساب موثق في التطبيق",
+        memberNavRenew: "تجديد الاشتراك",
         dlSubtitle: "نسخة أصلية موقّعة ومحدّثة تلقائياً",
         dlVerLabel: "الإصدار",
         dlSizeLabel: "الحجم",
@@ -3440,12 +3757,22 @@
         trustDirect: "Direct Release",
         checkingAccount: "Verifying your official app account...",
         checkingSub: "Matching your Gmail against registered app accounts",
-        deniedTitle: "No official app account found",
-        deniedDesc: "This app download portal is strictly for customers and merchants with an active account inside the WAFORA app. Please sign in using your registered Gmail.",
+        expiredTitle: "Please Renew Your Subscription",
+        expiredDesc: "Your account is registered with WAFORA, but your store subscription has ended. Please renew to download the latest Android app and receive updates.",
+        expiredDataSafe: "Your store data and menu remain safely saved and resume immediately upon renewal",
+        expiredRenewBtn: "Renew via WhatsApp",
+        recheckSub: "↻ Recheck Subscription",
+        recheckSubShort: "↻ Recheck",
+        nonMemberBadge: "Not Subscribed",
+        deniedTitle: "You Are Not Subscribed With Us",
+        deniedDesc: "This Gmail is not linked to any active WAFORA store subscription yet. If you already subscribed, make sure you pick the same Gmail registered in the app — or contact us to get started.",
+        nonMemberTip: "Flexible plans for stores and cafes include the live web menu & smart POS",
+        nonMemberJoinBtn: "Subscribe via WhatsApp",
         switchGmail: "Use Another Gmail",
         signOutBtn: "Sign Out",
         signOutShort: "Sign Out",
         verifiedBadge: "Verified App Member",
+        memberNavRenew: "Renew Plan",
         dlSubtitle: "Official signed Android build",
         dlVerLabel: "Version",
         dlSizeLabel: "Size",
@@ -5852,7 +6179,8 @@
       renderReviewsSection();
       renderCart();
       updateMemberNavButton();
-      if (cachedRelease && verifiedMember) renderReleaseCard(cachedRelease);
+      if (portalAccountState) renderPortalAccountUI();
+      if (cachedRelease && portalAccountState === "active" && verifiedMember) renderReleaseCard(cachedRelease);
       if (activeReceipt) {
         if (directReceiptKey) renderReceiptInto($("directReceiptMount"), activeReceipt, true);
         if ($("receiptModal").classList.contains("open")) renderReceiptInto($("receiptModalMount"), activeReceipt, false);
@@ -7689,17 +8017,114 @@
       "https://objects.githubusercontent.com/",
       "https://release-assets.githubusercontent.com/"
     ];
-    const SUPER_ADMIN_EMAILS = ["virusahlawy@gmail.com"];
+    const SUPER_ADMIN_EMAILS = ["virusahlawy@gmail.com", "mr.tibia.com@gmail.com"];
+    const WAFORA_ADMIN_WHATSAPP = "201010050851";
 
     let authSdk = null;
     let verifiedMember = null;
+    let currentPortalUser = null;
+    let portalAccountState = null; // "active" | "expired" | "denied" | null
+    let portalAccountMeta = null;
     let cachedRelease = null;
 
     function showPortalView(viewId) {
-      ["authGateView", "authCheckingView", "authDeniedView", "authDownloadView"].forEach(id => {
+      ["authGateView", "authCheckingView", "authExpiredView", "authDeniedView", "authDownloadView"].forEach(id => {
         const el = $(id);
         if (el) el.classList.toggle("show", id === viewId);
       });
+    }
+
+    function lockDownloadButton(msg) {
+      const btn = $("downloadApkBtn");
+      const txt = $("downloadApkText");
+      if (btn) {
+        btn.href = "#";
+        btn.removeAttribute("download");
+        btn.classList.add("disabled");
+      }
+      if (txt) {
+        txt.textContent = msg || (I18N[lang] && I18N[lang].dlBtnLoading) || "—";
+      }
+    }
+
+    function parseExpiryDateEndMillis(label) {
+      const s = String(label || "").trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return 0;
+      const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+      if (!year || month < 1 || month > 12 || day < 1 || day > 31) return 0;
+      const dt = new Date(year, month - 1, day, 23, 59, 59, 999);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return 0;
+      return dt.getTime();
+    }
+
+    function formatDisplayExpiryDate(expiryAtMillis, expiryDateLabel) {
+      const cleanLabel = String(expiryDateLabel || "").trim();
+      const m = cleanLabel.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      if (cleanLabel) return cleanLabel;
+      const ms = Number(expiryAtMillis || 0);
+      if (ms > 0) {
+        const d = new Date(ms);
+        if (!Number.isNaN(d.getTime())) {
+          return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+        }
+      }
+      return "";
+    }
+
+    function evaluateShopSubscription(shop, nowMillis = Date.now()) {
+      const data = shop || {};
+      const planTier = String(data.planTier || "").trim().toUpperCase();
+      const rawStatus = String(data.subscriptionStatus || "TRIAL").trim().toUpperCase() || "TRIAL";
+      const isActiveFlag = data.active !== false;
+      const isLifetime = Boolean(data.isLifetime) || planTier === "LIFETIME";
+      const expiryAtMillis = Number(data.expiryAtMillis || 0);
+      const expiryDateLabel = String(data.expiryDateLabel || "").trim();
+      const parsedLabelEnd = parseExpiryDateEndMillis(expiryDateLabel);
+      const resolvedExpiryMillis = isLifetime
+        ? Number.MAX_SAFE_INTEGER
+        : (expiryAtMillis > 0 ? expiryAtMillis : parsedLabelEnd);
+
+      let isExpiredByDate = false;
+      if (!isLifetime) {
+        if (expiryAtMillis > 0) {
+          isExpiredByDate = nowMillis > expiryAtMillis;
+        } else if (parsedLabelEnd > 0) {
+          isExpiredByDate = nowMillis > parsedLabelEnd;
+        }
+      }
+
+      let effectiveStatus = rawStatus;
+      if (rawStatus === "SUSPENDED" || !isActiveFlag) {
+        effectiveStatus = "SUSPENDED";
+      } else if (isLifetime) {
+        effectiveStatus = "ACTIVE";
+      } else if (rawStatus === "EXPIRED" || isExpiredByDate) {
+        effectiveStatus = "EXPIRED";
+      } else if (rawStatus !== "ACTIVE" && rawStatus !== "TRIAL") {
+        effectiveStatus = "TRIAL";
+      }
+
+      const canDownload = effectiveStatus === "ACTIVE" || effectiveStatus === "TRIAL";
+      const shopName = String(data.nameAr || data.nameEn || data.shopName || data.slug || "").trim();
+      const displayExpiry = isLifetime ? "" : formatDisplayExpiryDate(expiryAtMillis, expiryDateLabel);
+
+      return {
+        id: data.id || "",
+        shopName,
+        slug: String(data.slug || "").trim(),
+        planTier,
+        isLifetime,
+        effectiveStatus,
+        canDownload,
+        resolvedExpiryMillis,
+        displayExpiry
+      };
+    }
+
+    function buildWhatsAppSupportUrl(message) {
+      return `https://wa.me/${WAFORA_ADMIN_WHATSAPP}?text=${encodeURIComponent(String(message || ""))}`;
     }
 
     function setPortalAlert(boxId, kind, msg) {
@@ -7728,16 +8153,143 @@
       const mqBtn = $("mobileMemberProxy");
       const mqAva = $("mobileMemberAvatar");
       if (!btn || !lbl) return;
-      if (verifiedMember) {
+      btn.classList.remove("verified", "needs-renewal");
+      if (mqBtn) mqBtn.classList.remove("verified", "needs-renewal");
+
+      if (portalAccountState === "active" && verifiedMember) {
         btn.classList.add("verified");
         lbl.textContent = I18N[lang].memberNavVerified;
         if (ava && verifiedMember.photoUrl) ava.src = verifiedMember.photoUrl;
         if (mqBtn) mqBtn.classList.add("verified");
         if (mqAva && verifiedMember.photoUrl) mqAva.src = verifiedMember.photoUrl;
+      } else if (portalAccountState === "expired") {
+        btn.classList.add("needs-renewal");
+        lbl.textContent = I18N[lang].memberNavRenew || (lang === "ar" ? "تجديد الاشتراك" : "Renew Plan");
+        if (mqBtn) mqBtn.classList.add("needs-renewal");
       } else {
-        btn.classList.remove("verified");
         lbl.textContent = I18N[lang].memberNavBtn;
-        if (mqBtn) mqBtn.classList.remove("verified");
+      }
+    }
+
+    function renderPortalAccountUI() {
+      const meta = portalAccountMeta || {};
+      const email = meta.email || (currentPortalUser && currentPortalUser.email) || "";
+
+      if (portalAccountState === "active" && verifiedMember) {
+        const headerImg = document.querySelector("#headerLogoBox img");
+        $("verifiedAvatar").src = verifiedMember.photoUrl || (headerImg ? headerImg.src : "");
+        $("verifiedName").textContent = verifiedMember.name;
+        $("verifiedEmail").textContent = verifiedMember.email;
+        $("verifiedRoleBadge").textContent = meta.isAdmin
+          ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
+          : (meta.hasShop ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant") : (lang === "ar" ? "عميل التطبيق" : "App Member"));
+
+        const subPill = $("verifiedSubPill");
+        if (subPill) {
+          subPill.className = "sub-status-pill";
+          if (meta.isAdmin) {
+            subPill.classList.add("admin");
+            subPill.textContent = lang === "ar" ? "صلاحية كاملة" : "Full Access";
+          } else if (meta.isLifetime) {
+            subPill.classList.add("lifetime");
+            subPill.textContent = lang === "ar" ? "مدى الحياة" : "Lifetime";
+          } else if (meta.effectiveStatus === "TRIAL") {
+            subPill.classList.add("trial");
+            subPill.textContent = lang === "ar" ? "فترة تجريبية" : "Trial";
+          } else {
+            subPill.textContent = lang === "ar" ? "اشتراك نشط" : "Active Plan";
+          }
+        }
+        const shopBadge = $("verifiedShopBadge");
+        if (shopBadge) {
+          if (meta.shopName) {
+            shopBadge.style.display = "inline-flex";
+            shopBadge.textContent = `🏪 ${meta.shopName}`;
+          } else {
+            shopBadge.style.display = "none";
+            shopBadge.textContent = "";
+          }
+        }
+        return;
+      }
+
+      if (portalAccountState === "expired") {
+        const isSuspended = meta.effectiveStatus === "SUSPENDED";
+        const card = $("expiredStateCard");
+        const pill = $("expiredStatusPill");
+        const titleEl = $("expiredTitleLine");
+        const descEl = $("expiredDescLine");
+        const emailEl = $("expiredEmailLine");
+        const metaEl = $("expiredMetaLine");
+        const waBtn = $("expiredRenewWaBtn");
+
+        if (card) card.classList.toggle("is-suspended", isSuspended);
+        if (pill) {
+          pill.className = `portal-status-pill ${isSuspended ? "suspended" : "expired"}`;
+          pill.textContent = isSuspended
+            ? (lang === "ar" ? "الحساب موقوف مؤقتاً" : "Account Suspended")
+            : (lang === "ar" ? "الاشتراك منتهي" : "Subscription Expired");
+        }
+        if (titleEl) {
+          titleEl.textContent = lang === "ar" ? "أرجو تجديد الاشتراك" : "Please Renew Your Subscription";
+        }
+        if (descEl) {
+          descEl.textContent = isSuspended
+            ? (lang === "ar"
+                ? "تم إيقاف اشتراك متجرك مؤقتاً. أرجو تجديد الاشتراك أو التواصل مع الدعم لإعادة التفعيل وتحميل أحدث إصدار من التطبيق."
+                : "Your store subscription is temporarily suspended. Please renew or contact support to reactivate and download the latest app.")
+            : (lang === "ar"
+                ? "حسابك مسجّل لدينا بالفعل، لكن اشتراك متجرك منتهي حالياً. أرجو تجديد الاشتراك لتتمكن من تحميل أحدث إصدار من التطبيق واستلام التحديثات فوراً."
+                : "Your account is registered with WAFORA, but your store subscription has ended. Please renew to download the latest Android app and receive updates.");
+        }
+        if (emailEl) emailEl.textContent = email;
+
+        if (metaEl) {
+          const parts = [];
+          if (meta.shopName) {
+            parts.push(`<span>${lang === "ar" ? "المتجر:" : "Store:"} <strong>${esc(meta.shopName)}</strong></span>`);
+          }
+          if (meta.displayExpiry) {
+            parts.push(`<span>${lang === "ar" ? "تاريخ الانتهاء:" : "Ended:"} <strong dir="ltr">${esc(meta.displayExpiry)}</strong></span>`);
+          }
+          if (parts.length > 0) {
+            metaEl.innerHTML = parts.join('<span class="meta-sep">•</span>');
+            metaEl.style.display = "flex";
+          } else {
+            metaEl.innerHTML = "";
+            metaEl.style.display = "none";
+          }
+        }
+
+        if (waBtn) {
+          const waLines = lang === "ar"
+            ? [
+                "مرحباً، أرغب في تجديد اشتراكي في تطبيق WAFORA.",
+                email ? `الإيميل: ${email}` : "",
+                meta.shopName ? `المتجر: ${meta.shopName}` : "",
+                meta.displayExpiry ? `تاريخ الانتهاء: ${meta.displayExpiry}` : ""
+              ].filter(Boolean)
+            : [
+                "Hello, I would like to renew my WAFORA app subscription.",
+                email ? `Gmail: ${email}` : "",
+                meta.shopName ? `Store: ${meta.shopName}` : "",
+                meta.displayExpiry ? `Expired on: ${meta.displayExpiry}` : ""
+              ].filter(Boolean);
+          waBtn.href = buildWhatsAppSupportUrl(waLines.join("\n"));
+        }
+        return;
+      }
+
+      if (portalAccountState === "denied") {
+        const emailEl = $("deniedEmailLine");
+        if (emailEl) emailEl.textContent = email;
+        const waBtn = $("deniedJoinWaBtn");
+        if (waBtn) {
+          const msg = lang === "ar"
+            ? `مرحباً، أرغب في الاشتراك في منصة وتطبيق WAFORA.\nالإيميل الخاص بي: ${email}`
+            : `Hello, I would like to subscribe to WAFORA.\nMy Gmail: ${email}`;
+          waBtn.href = buildWhatsAppSupportUrl(msg);
+        }
       }
     }
 
@@ -7756,9 +8308,18 @@
       if (FIREBASE_API_KEY && !authSdk) {
         ensureFirebaseAuthSdk().catch(() => {});
       }
-      if (verifiedMember) {
+      if (portalAccountState === "active" && verifiedMember) {
+        renderPortalAccountUI();
         showPortalView("authDownloadView");
         if (!cachedRelease) fetchOfficialRelease();
+      } else if (portalAccountState === "expired") {
+        lockDownloadButton();
+        renderPortalAccountUI();
+        showPortalView("authExpiredView");
+      } else if (portalAccountState === "denied") {
+        lockDownloadButton();
+        renderPortalAccountUI();
+        showPortalView("authDeniedView");
       } else if (!FIREBASE_API_KEY) {
         showPortalView("authGateView");
         setPortalAlert(
@@ -7813,9 +8374,14 @@
                   sessionStorage.removeItem(REDIRECT_TRIED_KEY);
                 }
               } catch (_) {}
+              currentPortalUser = user;
               verifyOfficialAppAccount(user, shouldAutoOpen);
             } else {
+              currentPortalUser = null;
               verifiedMember = null;
+              portalAccountState = null;
+              portalAccountMeta = null;
+              lockDownloadButton();
               updateMemberNavButton();
             }
           });
@@ -7872,15 +8438,26 @@
 
     async function verifyOfficialAppAccount(user, autoOpen = true) {
       if (!user) return;
-      showPortalView("authCheckingView");
+      currentPortalUser = user;
+      verifiedMember = null;
+      portalAccountState = null;
+      portalAccountMeta = null;
+      lockDownloadButton();
       setPortalAlert("authAlertBox", "", "");
+      setPortalAlert("expiredAlertBox", "", "");
+      setPortalAlert("deniedAlertBox", "", "");
+      showPortalView("authCheckingView");
+
       try {
         const sdk = await initFirebaseRealtimeSdk();
-        const emailLower = String(user.email || "").trim().toLowerCase();
+        const email = String(user.email || "").trim();
+        const emailLower = email.toLowerCase();
         const isAdminEmail = Boolean(user.emailVerified) && SUPER_ADMIN_EMAILS.includes(emailLower);
 
         let profileData = null;
-        let hasShopAccess = false;
+        let userReadErr = null;
+        let shopQueryErr = null;
+        const shopsMap = new Map();
 
         if (sdk && sdk.db) {
           try {
@@ -7889,68 +8466,140 @@
               profileData = uSnap.data() || {};
             }
           } catch (e) {
+            userReadErr = e;
             console.warn("User profile verify note:", e);
           }
 
-          if (!profileData && !isAdminEmail) {
+          try {
+            const sSnap = await sdk.getDocs(
+              sdk.query(sdk.collection(sdk.db, "shops"), sdk.where("memberUids", "array-contains", user.uid))
+            );
+            sSnap.forEach(docSnap => {
+              shopsMap.set(docSnap.id, { id: docSnap.id, ...(docSnap.data() || {}) });
+            });
+          } catch (e) {
+            shopQueryErr = e;
+            console.warn("Shop membership verify note:", e);
+          }
+
+          const profileShopId = profileData && typeof profileData.shopId === "string" ? profileData.shopId.trim() : "";
+          if (profileShopId && !shopsMap.has(profileShopId)) {
             try {
-              const sSnap = await sdk.getDocs(
-                sdk.query(sdk.collection(sdk.db, "shops"), sdk.where("memberUids", "array-contains", user.uid))
-              );
-              hasShopAccess = !sSnap.empty;
+              const singleShopSnap = await sdk.getDoc(sdk.doc(sdk.db, "shops", profileShopId));
+              if (singleShopSnap.exists()) {
+                shopsMap.set(singleShopSnap.id, { id: singleShopSnap.id, ...(singleShopSnap.data() || {}) });
+              }
             } catch (e) {
-              console.warn("Shop membership verify note:", e);
+              console.warn("Profile shop verify note:", e);
             }
-          } else if (profileData && profileData.shopId) {
-            hasShopAccess = true;
           }
         }
 
-        const isOfficial = Boolean(profileData) || hasShopAccess || isAdminEmail;
-        if (!isOfficial) {
-          verifiedMember = null;
+        if (!isAdminEmail && userReadErr && shopQueryErr && shopsMap.size === 0) {
+          throw shopQueryErr;
+        }
+
+        const evaluatedShops = Array.from(shopsMap.values()).map(s => evaluateShopSubscription(s));
+        const activeShops = evaluatedShops
+          .filter(s => s.canDownload)
+          .sort((a, b) => {
+            const rank = x => (x.isLifetime ? 3 : x.effectiveStatus === "ACTIVE" ? 2 : 1);
+            const diff = rank(b) - rank(a);
+            if (diff !== 0) return diff;
+            return (b.resolvedExpiryMillis || 0) - (a.resolvedExpiryMillis || 0);
+          });
+        const expiredShops = evaluatedShops
+          .filter(s => !s.canDownload)
+          .sort((a, b) => (b.resolvedExpiryMillis || 0) - (a.resolvedExpiryMillis || 0));
+
+        const profileRole = String((profileData && profileData.role) || "").trim().toUpperCase();
+        const profileSubStatus = String((profileData && profileData.subscriptionStatus) || "").trim().toUpperCase();
+        const profileShopId = String((profileData && profileData.shopId) || "").trim();
+        const isSuperAdmin = isAdminEmail || profileRole === "SUPER_ADMIN";
+
+        // 1) Active subscriber (or super admin) -> Full APK download & updates portal
+        if (isSuperAdmin || activeShops.length > 0) {
+          const bestShop = activeShops[0] || null;
+          portalAccountState = "active";
+          portalAccountMeta = {
+            email,
+            isAdmin: isSuperAdmin,
+            hasShop: Boolean(bestShop) || Boolean(profileShopId) || profileRole === "SHOP_OWNER",
+            shopName: bestShop ? bestShop.shopName : "",
+            isLifetime: bestShop ? bestShop.isLifetime : false,
+            effectiveStatus: bestShop ? bestShop.effectiveStatus : "ACTIVE",
+            displayExpiry: bestShop ? bestShop.displayExpiry : ""
+          };
+          verifiedMember = {
+            uid: user.uid,
+            email,
+            name: (profileData && profileData.displayName) || user.displayName || (email || "WAFORA Member"),
+            photoUrl: user.photoURL || (profileData && profileData.photoUrl) || "",
+            roleLabel: isSuperAdmin
+              ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
+              : (bestShop ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant") : (lang === "ar" ? "عميل التطبيق" : "App Member"))
+          };
+          renderPortalAccountUI();
           updateMemberNavButton();
-          $("deniedEmailLine").textContent = user.email || "";
-          showPortalView("authDeniedView");
+          showPortalView("authDownloadView");
+          if (autoOpen) $("memberPortalModal").classList.add("open");
+          fetchOfficialRelease();
+          return;
+        }
+
+        // 2) Registered merchant / shop whose subscription expired or was suspended -> Renewal screen
+        const isUnrenewedProfile = Boolean(profileData) && (
+          profileRole === "SHOP_OWNER" ||
+          Boolean(profileShopId) ||
+          profileData.active === false ||
+          profileSubStatus === "EXPIRED" ||
+          profileSubStatus === "SUSPENDED"
+        );
+        if (expiredShops.length > 0 || isUnrenewedProfile) {
+          const targetShop = expiredShops[0] || null;
+          verifiedMember = null;
+          portalAccountState = "expired";
+          portalAccountMeta = {
+            email,
+            shopName: targetShop ? targetShop.shopName : String((profileData && profileData.shopName) || "").trim(),
+            effectiveStatus: targetShop
+              ? targetShop.effectiveStatus
+              : (profileSubStatus === "SUSPENDED" || (profileData && profileData.active === false) ? "SUSPENDED" : "EXPIRED"),
+            displayExpiry: targetShop
+              ? targetShop.displayExpiry
+              : formatDisplayExpiryDate(profileData && profileData.expiryAtMillis, profileData && profileData.expiryDateLabel)
+          };
+          lockDownloadButton();
+          renderPortalAccountUI();
+          updateMemberNavButton();
+          showPortalView("authExpiredView");
           if (autoOpen) $("memberPortalModal").classList.add("open");
           return;
         }
 
-        const rawRole = String((profileData && profileData.role) || (isAdminEmail ? "SUPER_ADMIN" : hasShopAccess ? "SHOP_OWNER" : "CUSTOMER")).toUpperCase();
-        const roleLabel = rawRole === "SUPER_ADMIN"
-          ? (lang === "ar" ? "إدارة النظام" : "Super Admin")
-          : rawRole === "SHOP_OWNER" || hasShopAccess
-            ? (lang === "ar" ? "صاحب متجر رسمي" : "Official Merchant")
-            : (lang === "ar" ? "عميل التطبيق" : "App Member");
-
-        verifiedMember = {
-          uid: user.uid,
-          email: user.email || "",
-          name: (profileData && profileData.displayName) || user.displayName || (user.email || "WAFORA Member"),
-          photoUrl: user.photoURL || (profileData && profileData.photoUrl) || "",
-          roleLabel
-        };
-
-        const headerImg = document.querySelector("#headerLogoBox img");
-        $("verifiedAvatar").src = verifiedMember.photoUrl || (headerImg ? headerImg.src : "");
-        $("verifiedName").textContent = verifiedMember.name;
-        $("verifiedEmail").textContent = verifiedMember.email;
-        $("verifiedRoleBadge").textContent = verifiedMember.roleLabel;
+        // 3) Not subscribed / no WAFORA store linked to this Gmail -> Non-member editorial card
+        verifiedMember = null;
+        portalAccountState = "denied";
+        portalAccountMeta = { email };
+        lockDownloadButton();
+        renderPortalAccountUI();
         updateMemberNavButton();
-        showPortalView("authDownloadView");
+        showPortalView("authDeniedView");
         if (autoOpen) $("memberPortalModal").classList.add("open");
-        fetchOfficialRelease();
       } catch (err) {
         console.warn("Official account check error:", err);
         verifiedMember = null;
+        portalAccountState = null;
+        portalAccountMeta = null;
+        lockDownloadButton();
         updateMemberNavButton();
         showPortalView("authGateView");
         setPortalAlert(
           "authAlertBox",
           "err",
           lang === "ar"
-            ? "تعذّر التحقق من حسابك حالياً. حاول مرة أخرى بعد لحظة."
-            : "Could not verify your account right now. Please try again shortly."
+            ? "تعذّر التحقق من حالة اشتراكك حالياً. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."
+            : "Could not verify your subscription right now. Check your connection and try again."
         );
       }
     }
@@ -8074,9 +8723,15 @@
       try {
         if (authSdk && authSdk.auth) await authSdk.signOut(authSdk.auth);
       } catch (_) {}
+      currentPortalUser = null;
       verifiedMember = null;
+      portalAccountState = null;
+      portalAccountMeta = null;
+      lockDownloadButton();
       updateMemberNavButton();
       setPortalAlert("authAlertBox", "", "");
+      setPortalAlert("expiredAlertBox", "", "");
+      setPortalAlert("deniedAlertBox", "", "");
       showPortalView("authGateView");
       if (reopenSignIn) handleGoogleSignIn();
     }
@@ -8143,6 +8798,10 @@
     }
 
     function renderReleaseCard(rel) {
+      if (portalAccountState !== "active" || !verifiedMember) {
+        lockDownloadButton();
+        return;
+      }
       const btn = $("downloadApkBtn");
       const txt = $("downloadApkText");
       const ver = (rel && rel.versionName) ? rel.versionName : DEFAULT_RELEASE_META.versionName;
@@ -8174,6 +8833,10 @@
     }
 
     async function fetchOfficialRelease() {
+      if (portalAccountState !== "active" || !verifiedMember) {
+        lockDownloadButton();
+        return;
+      }
       const btn = $("downloadApkBtn");
       const txt = $("downloadApkText");
       btn.classList.add("disabled");
@@ -8382,6 +9045,18 @@
     $("closeMemberPortalBtn").onclick = () => $("memberPortalModal").classList.remove("open");
     $("googleSignInBtn").onclick = handleGoogleSignIn;
     $("memberSignOutBtn").onclick = () => handlePortalSignOut(false);
+    $("expiredRecheckBtn").onclick = () => {
+      const activeUser = (authSdk && authSdk.auth && authSdk.auth.currentUser) || currentPortalUser;
+      if (activeUser) verifyOfficialAppAccount(activeUser, true);
+      else handleGoogleSignIn();
+    };
+    $("expiredSwitchBtn").onclick = () => handlePortalSignOut(true);
+    $("expiredSignOutBtn").onclick = () => handlePortalSignOut(false);
+    $("deniedRecheckBtn").onclick = () => {
+      const activeUser = (authSdk && authSdk.auth && authSdk.auth.currentUser) || currentPortalUser;
+      if (activeUser) verifyOfficialAppAccount(activeUser, true);
+      else handleGoogleSignIn();
+    };
     $("deniedSignOutBtn").onclick = () => handlePortalSignOut(false);
     $("switchGoogleBtn").onclick = () => handlePortalSignOut(true);
     $("refreshReleaseBtn").onclick = () => { cachedRelease = null; fetchOfficialRelease(); };
