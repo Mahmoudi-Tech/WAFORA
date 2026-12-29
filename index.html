@@ -1319,58 +1319,580 @@
     }
     .shop-promo-banner {
       position: relative;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      margin: 0 0 16px;
-      padding: 20px 22px;
-      border-radius: 20px;
+      display: block;
+      margin: 0 0 18px;
+      border-radius: 22px;
       overflow: hidden;
       background: var(--surface-elev);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
     }
-    .shop-promo-banner.has-bg {
-      min-height: 148px;
-      padding: 0;
+    .promo-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 22px;
     }
-    .shop-promo-banner-media {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 0;
+    .promo-track {
+      display: flex;
+      width: 100%;
+      direction: ltr;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
-    .shop-promo-banner-scrim {
-      position: relative; z-index: 1; width: 100%;
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 20px 24px;
-      background: linear-gradient(90deg, rgba(22, 17, 13, 0.80) 0%, rgba(22, 17, 13, 0.44) 65%, rgba(22, 17, 13, 0.62) 100%);
+    .promo-slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      min-height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--surface-elev) 0%, var(--green-soft) 100%);
+      overflow: hidden;
+    }
+    .promo-slide.has-bg {
+      min-height: 196px;
+      background: #1B1511;
+    }
+    .promo-slide-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transform: scale(1.0);
+      transition: transform 5.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .promo-slide.is-active .promo-slide-media {
+      transform: scale(1.06);
+    }
+    .promo-slide-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 58px;
+    }
+    .promo-carousel-single .promo-slide-inner {
+      padding: 24px 28px;
+    }
+    .promo-slide.has-bg .promo-slide-inner {
+      min-height: 196px;
       color: #FFFFFF;
+      background: linear-gradient(90deg, rgba(20, 14, 10, 0.84) 0%, rgba(20, 14, 10, 0.48) 58%, rgba(20, 14, 10, 0.68) 100%);
     }
-    [dir="rtl"] .shop-promo-banner-scrim {
-      background: linear-gradient(270deg, rgba(22, 17, 13, 0.80) 0%, rgba(22, 17, 13, 0.44) 65%, rgba(22, 17, 13, 0.62) 100%);
+    [dir="rtl"] .promo-slide.has-bg .promo-slide-inner {
+      background: linear-gradient(270deg, rgba(20, 14, 10, 0.84) 0%, rgba(20, 14, 10, 0.48) 58%, rgba(20, 14, 10, 0.68) 100%);
     }
-    .shop-promo-banner-copy {
-      display: flex; flex-direction: column; gap: 5px; max-width: 680px;
+    .promo-slide-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 680px;
+      text-align: start;
+    }
+    .promo-slide.is-active .promo-slide-copy {
+      animation: promoCopyIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes promoCopyIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .shop-promo-banner-title {
-      font-size: clamp(1.05rem, 2.2vw, 1.38rem); font-weight: 700; line-height: 1.28;
+      font-size: clamp(1.08rem, 2.3vw, 1.48rem);
+      font-weight: 800;
+      line-height: 1.25;
       color: inherit;
+      letter-spacing: -0.01em;
     }
     .shop-promo-banner-sub {
-      font-size: 0.87rem; opacity: 0.88; line-height: 1.5;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      line-height: 1.5;
+      color: inherit;
     }
     .shop-promo-banner-cta {
-      flex-shrink: 0; border: 0; border-radius: 999px;
-      padding: 10px 20px; min-height: 44px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 22px;
+      min-height: 44px;
       background: var(--green);
-      color: #FFFFFF; font-weight: 700; font-size: 0.85rem;
-      cursor: pointer; font-family: inherit;
-      transition: background-color 0.18s ease;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 20px rgba(31, 122, 84, 0.28);
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .shop-promo-banner-cta:hover { background: var(--green-dark); }
+    .shop-promo-banner-cta:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(31, 122, 84, 0.34);
+    }
+    .promo-slide.is-active .shop-promo-banner-cta {
+      animation: promoCtaIn 0.6s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes promoCtaIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .promo-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(20, 14, 10, 0.44);
+      color: #FFFFFF;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .promo-arrow:hover {
+      background: rgba(20, 14, 10, 0.68);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .promo-arrow.prev { left: 10px; }
+    .promo-arrow.next { right: 10px; }
+    .promo-count-badge {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 14px;
+      z-index: 4;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(20, 14, 10, 0.56);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .promo-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(20, 14, 10, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .promo-dot {
+      position: relative;
+      width: 10px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      overflow: hidden;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+    }
+    .promo-dot.is-active {
+      width: 30px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .promo-dot.is-active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #FFFFFF;
+      transform-origin: left center;
+      animation: promoDotProgress 4.8s linear both;
+    }
+    .shop-promo-banner.is-paused .promo-dot.is-active::after {
+      animation-play-state: paused;
+    }
+    @keyframes promoDotProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
     @media (max-width: 640px) {
-      .shop-promo-banner, .shop-promo-banner-scrim {
-        flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px;
+      .promo-slide { min-height: 150px; }
+      .promo-slide.has-bg, .promo-slide.has-bg .promo-slide-inner { min-height: 176px; }
+      .promo-slide-inner, .promo-carousel-single .promo-slide-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 18px 40px;
       }
+      .promo-carousel-single .promo-slide-inner { padding-bottom: 18px; }
+      .promo-arrow { width: 38px; height: 38px; font-size: 1.05rem; opacity: 0.9; }
       .shop-promo-banner-cta { width: 100%; text-align: center; }
     }
+
+    /* Super Admin-Gated Floating Promo Banner */
+    .floating-promo-banner {
+      position: fixed;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 390px;
+      width: calc(100vw - 24px);
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--surface-elev);
+      color: var(--text);
+      border: 1.5px solid var(--gold-border);
+      box-shadow: 0 18px 44px rgba(15, 10, 6, 0.24), 0 0 0 1px rgba(212, 168, 79, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: floatBannerIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both, floatBannerPulse 3.6s ease-in-out 0.7s infinite;
+    }
+    .floating-promo-banner.pos-bottom-right {
+      right: 16px;
+      bottom: 18px;
+    }
+    .floating-promo-banner.pos-bottom-left {
+      left: 16px;
+      bottom: 18px;
+    }
+    .floating-promo-banner.pos-top-bar {
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 680px;
+      animation-name: floatBannerTopIn, floatBannerPulse;
+    }
+    .floating-promo-banner.is-closing {
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      pointer-events: none;
+    }
+    .floating-promo-banner.pos-top-bar.is-closing {
+      transform: translateX(-50%) translateY(-16px) scale(0.97);
+    }
+    @keyframes floatBannerIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.93); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatBannerTopIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    @keyframes floatBannerPulse {
+      0%, 100% { box-shadow: 0 18px 44px rgba(15, 10, 6, 0.22), 0 0 0 0 rgba(212, 168, 79, 0.0); }
+      50% { box-shadow: 0 20px 48px rgba(15, 10, 6, 0.28), 0 0 0 5px rgba(212, 168, 79, 0.16); }
+    }
+    .fpb-thumb {
+      flex-shrink: 0;
+      width: 58px;
+      height: 58px;
+      border-radius: 13px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+    .fpb-copy {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .fpb-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+    .fpb-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .fpb-sub {
+      font-size: 0.77rem;
+      line-height: 1.4;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .fpb-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .floating-promo-banner.pos-top-bar .fpb-actions {
+      flex-direction: row;
+      align-items: center;
+    }
+    .fpb-cta {
+      border: 0;
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 6px 14px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .fpb-cta:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .fpb-close {
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px -6px 0;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .fpb-close:hover { background: var(--surface); color: var(--text); }
+    @media (max-width: 640px) {
+      .floating-promo-banner.pos-bottom-right,
+      .floating-promo-banner.pos-bottom-left {
+        left: 12px;
+        right: 12px;
+        bottom: 84px;
+        width: auto;
+        max-width: none;
+      }
+      .floating-promo-banner.pos-top-bar {
+        top: 68px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        transform: none;
+      }
+      @keyframes floatBannerTopIn {
+        from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+    }
+
+    /* Real-Time Customer <-> Delivery Driver Chat */
+    .order-chat-card {
+      margin-top: 14px;
+      border: 1px solid #DFD3C3;
+      border-radius: 16px;
+      background: #FCF9F4;
+      color: #241911;
+      overflow: hidden;
+      text-align: start;
+      font-family: inherit;
+    }
+    .order-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #F4EDE2;
+      border-bottom: 1px solid #DFD3C3;
+    }
+    .order-chat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .order-chat-live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #1F7A54;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(31, 122, 84, 0.55);
+      animation: chatLivePulse 1.8s ease-out infinite;
+    }
+    @keyframes chatLivePulse {
+      0% { box-shadow: 0 0 0 0 rgba(31, 122, 84, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(31, 122, 84, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 122, 84, 0); }
+    }
+    .order-chat-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #241911;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .order-chat-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E8F5EE;
+      color: #166534;
+      border: 1px solid #B7E0C7;
+      white-space: nowrap;
+    }
+    .order-chat-msgs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      min-height: 96px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #FCF9F4;
+    }
+    .chat-empty-note {
+      font-size: 0.78rem;
+      color: #6E5B4B;
+      text-align: center;
+      padding: 16px 8px;
+      line-height: 1.5;
+    }
+    .chat-bubble {
+      max-width: 84%;
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .chat-bubble.mine {
+      align-self: flex-end;
+      background: #1F7A54;
+      color: #FFFFFF;
+      border-end-end-radius: 4px;
+    }
+    .chat-bubble.driver {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: #241911;
+      border: 1px solid #DFD3C3;
+      border-end-start-radius: 4px;
+    }
+    .chat-bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+    .chat-bubble.driver .chat-bubble-role {
+      color: #9A6E1C;
+    }
+    .chat-bubble-time {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.63rem;
+      opacity: 0.75;
+    }
+    .chat-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 10px 0;
+      border-top: 1px solid #EFE5D8;
+      background: #FAF5EC;
+    }
+    .chat-quick-chip {
+      border: 1px solid #D9CBB7;
+      background: #FFFFFF;
+      color: #3D291C;
+      border-radius: 999px;
+      padding: 5px 10px;
+      min-height: 32px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .chat-quick-chip:hover {
+      background: #E8F5EE;
+      border-color: #1F7A54;
+      color: #166534;
+    }
+    .chat-composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 10px;
+      background: #FAF5EC;
+    }
+    .chat-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #D7C9B6;
+      background: #FFFFFF;
+      color: #241911;
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .chat-input:focus {
+      border-color: #1F7A54;
+      box-shadow: 0 0 0 3px rgba(31, 122, 84, 0.14);
+    }
+    .chat-send-btn {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 0;
+      background: #1F7A54;
+      color: #FFFFFF;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, opacity 0.16s ease;
+    }
+    .chat-send-btn:hover:not(:disabled) { background: #175C3F; }
+    .chat-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .card-rating-row {
       display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
       min-height: 22px;
@@ -2892,7 +3414,8 @@
     @media print {
       body { background: #FFFFFF !important; color: #000000 !important; }
       header, footer, .mobile-nav-backdrop, .mobile-cart-float, .sync-bar, .notice-box, .welcome-hub, #snowCanvas, .hero, .wallets-strip, .tracker,
-      .toolbar, .grid, .drawer-overlay, .toast, .order-lookup-msg, .no-print, .rcp-actions { display: none !important; }
+      .toolbar, .grid, .drawer-overlay, .toast, .order-lookup-msg, .no-print, .rcp-actions,
+      .floating-promo-banner, .order-chat-card, .promo-arrow, .promo-dots, .promo-count-badge { display: none !important; }
       .overlay { position: static !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; display: none; }
       .overlay.open.print-target { display: block !important; }
       .overlay.open.print-target .modal { box-shadow: none !important; border: none !important; padding: 0 !important; max-height: none !important; background: transparent !important; max-width: 100% !important; }
@@ -3221,6 +3744,9 @@
       <div id="receiptModalMount"></div>
     </div>
   </div>
+
+  <!-- Super Admin-Gated Floating Promo Banner -->
+  <aside id="floatingPromoBanner" class="floating-promo-banner pos-bottom-right no-print" role="region" aria-live="polite" aria-label="Promotional banner" style="display:none;"></aside>
 
   <!-- Official Member Gmail Sign-In & App Download Portal Modal -->
   <div class="overlay" id="memberPortalModal">
@@ -4579,8 +5105,24 @@
     let unsubShopDoc = null;
     let unsubMenu = null;
     let unsubCoupons = null;
+    let unsubBanners = null;
     let unsubReceipt = null;
     let unsubLookup = null;
+    let bannerSlides = [];
+    let bannerSlideIndex = 0;
+    let bannerTimer = null;
+    let bannerPaused = false;
+    let bannerTouchStartX = 0;
+    let bannerSwipeBound = false;
+    let floatingBannerDismissedKey = "";
+    let unsubOrderChat = null;
+    let orderChatReceiptKey = "";
+    let orderChatShopId = "";
+    let orderChatDeliveryTaskId = "";
+    let orderChatMessages = [];
+    let orderChatPollTimer = null;
+    let orderChatGen = 0;
+    let orderChatSending = false;
     const countedVisitSlugs = new Set();
 
     const cartKey = () => `wafora_cart_${currentSlug || "default"}`;
@@ -4744,6 +5286,8 @@
       $("heroSection").style.display = "none";
       const bannerEl = $("shopPromoBanner");
       if (bannerEl) bannerEl.style.display = "none";
+      const fpEl = $("floatingPromoBanner");
+      if (fpEl) fpEl.style.display = "none";
       $("walletsStrip").classList.remove("show");
       if ($("orderLookupCard")) $("orderLookupCard").classList.remove("show");
       $("orderTracker").classList.remove("show");
@@ -4768,6 +5312,8 @@
       $("heroSection").style.display = hideMenu ? "none" : "grid";
       const bannerEl = $("shopPromoBanner");
       if (bannerEl && hideMenu) bannerEl.style.display = "none";
+      const fpEl = $("floatingPromoBanner");
+      if (fpEl && hideMenu) fpEl.style.display = "none";
       $("toolbarSection").style.display = hideMenu ? "none" : "flex";
       $("productGrid").style.display = hideMenu ? "none" : "grid";
       const revSec = $("reviewsSection");
@@ -4812,12 +5358,31 @@
       } catch (_) {}
     }
 
+    function stopBannerAutoPlay() {
+      if (bannerTimer) { clearInterval(bannerTimer); bannerTimer = null; }
+    }
+
     function stopShopListeners() {
       if (unsubShopDoc) { try { unsubShopDoc(); } catch (_) {} unsubShopDoc = null; }
       if (unsubMenu) { try { unsubMenu(); } catch (_) {} unsubMenu = null; }
       if (unsubCoupons) { try { unsubCoupons(); } catch (_) {} unsubCoupons = null; }
+      if (unsubBanners) { try { unsubBanners(); } catch (_) {} unsubBanners = null; }
+      stopBannerAutoPlay();
+      bannerSlides = [];
+      bannerSlideIndex = 0;
       clearInterval(menuPollTimer);
       menuPollTimer = null;
+    }
+
+    function stopOrderChatListener() {
+      orderChatGen += 1;
+      if (unsubOrderChat) { try { unsubOrderChat(); } catch (_) {} unsubOrderChat = null; }
+      if (orderChatPollTimer) { clearInterval(orderChatPollTimer); orderChatPollTimer = null; }
+      orderChatReceiptKey = "";
+      orderChatShopId = "";
+      orderChatDeliveryTaskId = "";
+      orderChatMessages = [];
+      orderChatSending = false;
     }
 
     function stopReceiptListener() {
@@ -4826,6 +5391,7 @@
       if (unsubLookup) { try { unsubLookup(); } catch (_) {} unsubLookup = null; }
       clearInterval(receiptPollTimer);
       receiptPollTimer = null;
+      stopOrderChatListener();
     }
 
     function renderBrandedDeletedReceiptCard(mount, shownNo, opts = {}) {
@@ -4973,6 +5539,14 @@
         bannerSubtitle: String(sf.bannerSubtitle || "").trim().slice(0, 180),
         bannerCtaText: String(sf.bannerCtaText || "").trim().slice(0, 40),
         bannerImageDataUrl: isSafeProductImageUrl(sf.bannerImageDataUrl) ? sf.bannerImageDataUrl.trim() : "",
+        floatingBannerEnabled: Boolean(sf.floatingBannerEnabled),
+        floatingBannerTitle: String(sf.floatingBannerTitle || "").trim().slice(0, 100),
+        floatingBannerSubtitle: String(sf.floatingBannerSubtitle || "").trim().slice(0, 180),
+        floatingBannerCtaText: String(sf.floatingBannerCtaText || "").trim().slice(0, 40),
+        floatingBannerImageDataUrl: isSafeProductImageUrl(sf.floatingBannerImageDataUrl) ? sf.floatingBannerImageDataUrl.trim() : "",
+        floatingBannerPosition: ["BOTTOM_RIGHT", "BOTTOM_LEFT", "TOP_BAR"].includes(String(sf.floatingBannerPosition || "").toUpperCase())
+          ? String(sf.floatingBannerPosition).toUpperCase()
+          : "BOTTOM_RIGHT",
         vodafoneCash: (sf.vodafoneCash || "").trim(),
         instaPay: (sf.instaPay || "").trim(),
         orangeCash: (sf.orangeCash || "").trim(),
@@ -5815,6 +6389,20 @@
         },
         err => console.warn("Coupons stream error:", err)
       );
+
+      unsubBanners = onSnapshot(
+        collection(db, "storefronts", shopId, "banners"),
+        snap => {
+          bannerSlides = snap.docs
+            .map(d => normalizeBannerSlide(d.id, d.data()))
+            .filter(b => b && b.enabled && (b.title || b.imageDataUrl))
+            .sort((a, b) => (a.sortOrder - b.sortOrder) || a.id.localeCompare(b.id))
+            .slice(0, 8);
+          if (bannerSlideIndex >= bannerSlides.length) bannerSlideIndex = 0;
+          renderShopPromoBanner();
+        },
+        err => console.warn("Banners stream error:", err)
+      );
     }
 
     async function loadActiveBranches() {
@@ -5828,10 +6416,11 @@
       if (!silent) {
         setSyncState("loading", "جاري الاتصال المباشر ببيانات المتجر...", "Connecting live to shop...");
       }
-      const [sfRes, menuDocs, cpnDocs] = await Promise.all([
+      const [sfRes, menuDocs, cpnDocs, bannerDocs] = await Promise.all([
         fetchWithTimeout(`${FIRESTORE_BASE}/storefronts/${encodeURIComponent(shopId)}?t=${Date.now()}`, {}, 10000),
         restRunQuery(`/storefronts/${encodeURIComponent(shopId)}`, "menu", "available", true, 200),
-        restRunQuery(`/storefronts/${encodeURIComponent(shopId)}`, "public_coupons", "active", true, 50).catch(() => [])
+        restRunQuery(`/storefronts/${encodeURIComponent(shopId)}`, "public_coupons", "active", true, 50).catch(() => []),
+        restRunQuery(`/storefronts/${encodeURIComponent(shopId)}`, "banners", "enabled", true, 20).catch(() => [])
       ]);
       if (sfRes.status === 403 || sfRes.status === 404) {
         isLoadingMenu = false;
@@ -5856,6 +6445,12 @@
         }
       });
       shopConfig.coupons = nextCoupons;
+      bannerSlides = bannerDocs
+        .map(b => normalizeBannerSlide(b._id, b))
+        .filter(b => b && b.enabled && (b.title || b.imageDataUrl))
+        .sort((a, b) => (a.sortOrder - b.sortOrder) || a.id.localeCompare(b.id))
+        .slice(0, 8);
+      if (bannerSlideIndex >= bannerSlides.length) bannerSlideIndex = 0;
       applyShopHeader();
       renderCats();
       renderProducts();
@@ -6095,49 +6690,251 @@
         $("couponBanner").style.display = "none";
       }
       renderShopPromoBanner();
+      renderFloatingPromoBanner();
       const taxPct = Math.round((shopConfig.taxRate || 0) * 100);
       $("taxLabel").textContent = `${lang === "ar" ? "الضريبة" : "Tax"} (${taxPct}%)`;
       if ($("taxRow")) $("taxRow").style.display = taxPct > 0 ? "flex" : "none";
     }
 
+    function normalizeBannerSlide(id, raw) {
+      if (!raw || typeof raw !== "object") return null;
+      return {
+        id: String(id || ""),
+        title: String(raw.title || "").trim().slice(0, 100),
+        subtitle: String(raw.subtitle || "").trim().slice(0, 180),
+        ctaText: String(raw.ctaText || "").trim().slice(0, 40),
+        imageDataUrl: isSafeProductImageUrl(raw.imageDataUrl) ? raw.imageDataUrl.trim() : "",
+        enabled: raw.enabled !== false,
+        sortOrder: Number.isFinite(Number(raw.sortOrder)) ? Number(raw.sortOrder) : 0
+      };
+    }
+
+    function getEffectiveBannerSlides() {
+      if (!shopConfig.bannerEnabled) return [];
+      const activeMulti = Array.isArray(bannerSlides)
+        ? bannerSlides.filter(b => b && b.enabled && (b.title || b.imageDataUrl))
+        : [];
+      if (activeMulti.length > 0) return activeMulti.slice(0, 8);
+      const legacyTitle = (shopConfig.bannerTitle || "").trim();
+      const legacySub = (shopConfig.bannerSubtitle || "").trim();
+      const legacyCta = (shopConfig.bannerCtaText || "").trim();
+      const legacyImg = isSafeProductImageUrl(shopConfig.bannerImageDataUrl) ? shopConfig.bannerImageDataUrl.trim() : "";
+      if (!legacyTitle && !legacyImg) return [];
+      return [{
+        id: "legacy",
+        title: legacyTitle,
+        subtitle: legacySub,
+        ctaText: legacyCta,
+        imageDataUrl: legacyImg,
+        enabled: true,
+        sortOrder: 0
+      }];
+    }
+
+    function applyBannerSlidePosition(total) {
+      const el = $("shopPromoBanner");
+      if (!el || total <= 0) return;
+      bannerSlideIndex = ((bannerSlideIndex % total) + total) % total;
+      const track = el.querySelector(".promo-track");
+      if (track) track.style.transform = `translate3d(-${bannerSlideIndex * 100}%, 0, 0)`;
+      el.querySelectorAll(".promo-slide").forEach((s, idx) => {
+        s.classList.toggle("is-active", idx === bannerSlideIndex);
+      });
+      el.querySelectorAll(".promo-dot").forEach((d, idx) => {
+        const active = idx === bannerSlideIndex;
+        d.classList.toggle("is-active", active);
+        d.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) {
+          d.style.animation = "none";
+          void d.offsetWidth;
+          d.style.animation = "";
+        }
+      });
+      const badge = el.querySelector(".promo-count-badge");
+      if (badge) badge.textContent = `${bannerSlideIndex + 1} / ${total}`;
+    }
+
+    function startBannerAutoPlay(total) {
+      stopBannerAutoPlay();
+      if (total <= 1) return;
+      bannerTimer = setInterval(() => {
+        if (bannerPaused || document.hidden) return;
+        bannerSlideIndex = (bannerSlideIndex + 1) % total;
+        applyBannerSlidePosition(total);
+      }, 4800);
+    }
+
     function renderShopPromoBanner() {
       const el = $("shopPromoBanner");
       if (!el) return;
-      const enabled = Boolean(shopConfig.bannerEnabled);
-      const title = (shopConfig.bannerTitle || "").trim();
-      const sub = (shopConfig.bannerSubtitle || "").trim();
-      const cta = (shopConfig.bannerCtaText || "").trim();
-      const img = isSafeProductImageUrl(shopConfig.bannerImageDataUrl) ? shopConfig.bannerImageDataUrl.trim() : "";
-      if (!enabled || (!title && !img)) {
+      if (directReceiptKey || !isLive) {
+        stopBannerAutoPlay();
         el.style.display = "none";
         el.innerHTML = "";
-        el.classList.remove("has-bg");
         return;
       }
-      el.style.display = "flex";
-      const copyHtml = `<div class="shop-promo-banner-copy">
-        ${title ? `<div class="shop-promo-banner-title">${esc(title)}</div>` : ""}
-        ${sub ? `<div class="shop-promo-banner-sub">${esc(sub)}</div>` : ""}
-      </div>`;
-      const ctaHtml = cta
-        ? `<button type="button" class="shop-promo-banner-cta" id="shopPromoBannerCta">${esc(cta)}</button>`
-        : "";
-      if (img) {
-        el.classList.add("has-bg");
-        el.innerHTML = `<img class="shop-promo-banner-media" alt="${esc(title || "Promo")}" /><div class="shop-promo-banner-scrim">${copyHtml}${ctaHtml}</div>`;
-        const mediaEl = el.querySelector(".shop-promo-banner-media");
-        if (mediaEl) mediaEl.src = img;
-      } else {
-        el.classList.remove("has-bg");
-        el.innerHTML = `${copyHtml}${ctaHtml}`;
+      const slides = getEffectiveBannerSlides();
+      if (!slides.length) {
+        stopBannerAutoPlay();
+        el.style.display = "none";
+        el.innerHTML = "";
+        return;
       }
-      const ctaBtn = el.querySelector("#shopPromoBannerCta");
-      if (ctaBtn) {
-        ctaBtn.onclick = () => {
-          const target = $("categoriesBar") || $("productGrid");
+      const total = slides.length;
+      if (bannerSlideIndex >= total) bannerSlideIndex = 0;
+      const sig = JSON.stringify(slides.map(s => [s.id, s.title, s.subtitle, s.ctaText, s.imageDataUrl])) + `|${lang}`;
+      el.style.display = "block";
+      el.classList.toggle("promo-carousel-single", total === 1);
+      if (el.dataset.sig === sig) {
+        applyBannerSlidePosition(total);
+        if (!bannerTimer && total > 1) startBannerAutoPlay(total);
+        return;
+      }
+      el.dataset.sig = sig;
+      const slidesHtml = slides.map((s, idx) => {
+        const hasBg = Boolean(s.imageDataUrl);
+        const dirAttr = lang === "ar" ? "rtl" : "ltr";
+        return `
+          <div class="promo-slide${hasBg ? " has-bg" : ""}${idx === bannerSlideIndex ? " is-active" : ""}" dir="${dirAttr}">
+            ${hasBg ? `<img class="promo-slide-media" data-slide-idx="${idx}" alt="${esc(s.title || "Promo")}" loading="eager" />` : ""}
+            <div class="promo-slide-inner">
+              <div class="promo-slide-copy">
+                ${s.title ? `<div class="shop-promo-banner-title">${esc(s.title)}</div>` : ""}
+                ${s.subtitle ? `<div class="shop-promo-banner-sub">${esc(s.subtitle)}</div>` : ""}
+              </div>
+              ${s.ctaText ? `<button type="button" class="shop-promo-banner-cta" data-banner-cta="1">${esc(s.ctaText)}</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      const controlsHtml = total > 1 ? `
+        <div class="promo-count-badge" aria-hidden="true">${bannerSlideIndex + 1} / ${total}</div>
+        <button type="button" class="promo-arrow prev" data-banner-nav="prev" aria-label="${lang === "ar" ? "الشريحة السابقة" : "Previous slide"}">‹</button>
+        <button type="button" class="promo-arrow next" data-banner-nav="next" aria-label="${lang === "ar" ? "الشريحة التالية" : "Next slide"}">›</button>
+        <div class="promo-dots" role="tablist" aria-label="${lang === "ar" ? "شرائح العروض" : "Promo slides"}">
+          ${slides.map((_, idx) => `<button type="button" class="promo-dot${idx === bannerSlideIndex ? " is-active" : ""}" role="tab" data-banner-dot="${idx}" aria-label="${lang === "ar" ? `شريحة ${idx + 1}` : `Slide ${idx + 1}`}" aria-selected="${idx === bannerSlideIndex ? "true" : "false"}"></button>`).join("")}
+        </div>` : "";
+
+      el.innerHTML = `<div class="promo-viewport"><div class="promo-track">${slidesHtml}</div>${controlsHtml}</div>`;
+      slides.forEach((s, idx) => {
+        if (!s.imageDataUrl) return;
+        const imgEl = el.querySelector(`.promo-slide-media[data-slide-idx="${idx}"]`);
+        if (imgEl) imgEl.src = s.imageDataUrl;
+      });
+      el.querySelectorAll('[data-banner-cta="1"]').forEach(btn => {
+        btn.onclick = () => {
+          const target = $("toolbarSection") || $("categoriesBar") || $("productGrid");
           if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
         };
+      });
+      const prevBtn = el.querySelector('[data-banner-nav="prev"]');
+      const nextBtn = el.querySelector('[data-banner-nav="next"]');
+      if (prevBtn) prevBtn.onclick = () => {
+        bannerSlideIndex = (bannerSlideIndex - 1 + total) % total;
+        applyBannerSlidePosition(total);
+        startBannerAutoPlay(total);
+      };
+      if (nextBtn) nextBtn.onclick = () => {
+        bannerSlideIndex = (bannerSlideIndex + 1) % total;
+        applyBannerSlidePosition(total);
+        startBannerAutoPlay(total);
+      };
+      el.querySelectorAll("[data-banner-dot]").forEach(dot => {
+        dot.onclick = () => {
+          const idx = Number(dot.getAttribute("data-banner-dot"));
+          if (!Number.isFinite(idx)) return;
+          bannerSlideIndex = idx;
+          applyBannerSlidePosition(total);
+          startBannerAutoPlay(total);
+        };
+      });
+      if (!bannerSwipeBound) {
+        bannerSwipeBound = true;
+        el.addEventListener("mouseenter", () => { bannerPaused = true; el.classList.add("is-paused"); });
+        el.addEventListener("mouseleave", () => { bannerPaused = false; el.classList.remove("is-paused"); });
+        el.addEventListener("touchstart", e => {
+          bannerPaused = true;
+          el.classList.add("is-paused");
+          bannerTouchStartX = (e.touches && e.touches[0]) ? e.touches[0].clientX : 0;
+        }, { passive: true });
+        el.addEventListener("touchend", e => {
+          bannerPaused = false;
+          el.classList.remove("is-paused");
+          const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : 0;
+          const dx = endX - bannerTouchStartX;
+          const count = getEffectiveBannerSlides().length;
+          if (count > 1 && Math.abs(dx) > 42) {
+            bannerSlideIndex = dx < 0
+              ? (bannerSlideIndex + 1) % count
+              : (bannerSlideIndex - 1 + count) % count;
+            applyBannerSlidePosition(count);
+            startBannerAutoPlay(count);
+          }
+        }, { passive: true });
       }
+      applyBannerSlidePosition(total);
+      startBannerAutoPlay(total);
+    }
+
+    function renderFloatingPromoBanner() {
+      const el = $("floatingPromoBanner");
+      if (!el) return;
+      if (directReceiptKey || !isLive || !shopConfig.floatingBannerEnabled) {
+        el.style.display = "none";
+        el.innerHTML = "";
+        return;
+      }
+      const title = (shopConfig.floatingBannerTitle || "").trim();
+      const sub = (shopConfig.floatingBannerSubtitle || "").trim();
+      const cta = (shopConfig.floatingBannerCtaText || "").trim();
+      const img = isSafeProductImageUrl(shopConfig.floatingBannerImageDataUrl) ? shopConfig.floatingBannerImageDataUrl.trim() : "";
+      if (!title && !img) {
+        el.style.display = "none";
+        el.innerHTML = "";
+        return;
+      }
+      const dismissKey = `wafora_fpb_dismiss_${shopConfig.shopId || currentSlug}_${title.slice(0, 24)}_${sub.slice(0, 16)}`;
+      let isDismissed = floatingBannerDismissedKey === dismissKey;
+      try { if (sessionStorage.getItem(dismissKey) === "1") isDismissed = true; } catch (_) {}
+      if (isDismissed) {
+        el.style.display = "none";
+        return;
+      }
+      const pos = String(shopConfig.floatingBannerPosition || "BOTTOM_RIGHT").toUpperCase();
+      el.classList.remove("pos-bottom-right", "pos-bottom-left", "pos-top-bar", "is-closing");
+      el.classList.add(pos === "BOTTOM_LEFT" ? "pos-bottom-left" : (pos === "TOP_BAR" ? "pos-top-bar" : "pos-bottom-right"));
+      const sig = `${pos}|${title}|${sub}|${cta}|${img}|${lang}`;
+      el.style.display = "flex";
+      if (el.dataset.sig === sig) return;
+      el.dataset.sig = sig;
+      el.innerHTML = `
+        ${img ? `<img class="fpb-thumb" id="fpbThumbImg" alt="${esc(title || "Promo")}" />` : ""}
+        <div class="fpb-copy">
+          <div class="fpb-kicker">✨ ${lang === "ar" ? "عرض خاص" : "Special Offer"}</div>
+          ${title ? `<div class="fpb-title">${esc(title)}</div>` : ""}
+          ${sub ? `<div class="fpb-sub">${esc(sub)}</div>` : ""}
+        </div>
+        <div class="fpb-actions">
+          <button type="button" class="fpb-close" id="fpbCloseBtn" aria-label="${lang === "ar" ? "إغلاق" : "Dismiss"}">✕</button>
+          ${cta ? `<button type="button" class="fpb-cta" id="fpbCtaBtn">${esc(cta)}</button>` : ""}
+        </div>
+      `;
+      if (img) {
+        const thumb = el.querySelector("#fpbThumbImg");
+        if (thumb) thumb.src = img;
+      }
+      const closeBtn = el.querySelector("#fpbCloseBtn");
+      if (closeBtn) closeBtn.onclick = () => {
+        floatingBannerDismissedKey = dismissKey;
+        try { sessionStorage.setItem(dismissKey, "1"); } catch (_) {}
+        el.classList.add("is-closing");
+        setTimeout(() => { el.style.display = "none"; el.classList.remove("is-closing"); }, 250);
+      };
+      const ctaBtn = el.querySelector("#fpbCtaBtn");
+      if (ctaBtn) ctaBtn.onclick = () => {
+        const target = $("toolbarSection") || $("categoriesBar") || $("productGrid");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
     }
 
     function applyLang() {
@@ -6839,6 +7636,31 @@
             <button type="button" class="rcp-btn" data-act="copy">🔗 ${lang === "ar" ? "نسخ رابط الوصل" : "Copy Link"}</button>
             <button type="button" class="rcp-btn wa full" data-act="wa">💬 ${lang === "ar" ? "إرسال نسخة على واتساب" : "Share via WhatsApp"}</button>
           </div>
+          ${rcp.fulfillment === "DELIVERY" && rcp.shopId && rcp.receiptKey && rcp.receiptKey.length >= 12 && st !== "REJECTED" ? `
+            <div class="order-chat-card no-print" id="orderChatCard">
+              <div class="order-chat-head">
+                <div class="order-chat-title-wrap">
+                  <span class="order-chat-live-dot" aria-hidden="true"></span>
+                  <div class="order-chat-title">${rcp.assignedDriverName
+                    ? esc(lang === "ar" ? `محادثة المندوب: ${rcp.assignedDriverName}` : `Chat with ${rcp.assignedDriverName}`)
+                    : esc(lang === "ar" ? "محادثة مباشرة مع مندوب التوصيل" : "Live Chat with Delivery Driver")}</div>
+                </div>
+                <span class="order-chat-badge">${lang === "ar" ? "مباشر" : "Live"}</span>
+              </div>
+              <div class="order-chat-msgs" id="orderChatMsgs">
+                <div class="chat-empty-note">${lang === "ar" ? "جاري تحميل المحادثة..." : "Loading messages..."}</div>
+              </div>
+              <div class="chat-quick-row">
+                ${(lang === "ar"
+                  ? ["عند البوابة 📍", "رن الجرس لو سمحت", "كم الوقت المتبقي؟", "معك فكة؟"]
+                  : ["At the gate 📍", "Please ring bell", "How far away?", "Do you have change?"]
+                ).map(q => `<button type="button" class="chat-quick-chip" data-chat-quick="${esc(q)}">${esc(q)}</button>`).join("")}
+              </div>
+              <div class="chat-composer">
+                <input type="text" class="chat-input" id="orderChatDraft" maxlength="500" placeholder="${lang === "ar" ? "اكتب رسالة للمندوب..." : "Message your driver..."}" aria-label="${lang === "ar" ? "رسالة للمندوب" : "Message your driver"}" />
+                <button type="button" class="chat-send-btn" id="orderChatSendBtn" aria-label="${lang === "ar" ? "إرسال" : "Send"}">➤</button>
+              </div>
+            </div>` : ""}
           ${st === "COMPLETED" && rcp.shopId && rcp.receiptKey ? `<div class="rating-card" id="rcpRatingMount"><div style="font-size:0.82rem;color:#6F5441;">${lang === "ar" ? "جاري التحقق من التقييم..." : "Checking review..."}</div></div>` : ""}
         </div>
       `;
@@ -6851,10 +7673,201 @@
         window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`, "_blank");
       };
 
+      const chatCard = container.querySelector("#orderChatCard");
+      if (chatCard && rcp.shopId && rcp.receiptKey) {
+        initOrderChatWidget(chatCard, rcp);
+      }
+
       const ratingMount = container.querySelector("#rcpRatingMount");
       if (ratingMount && st === "COMPLETED" && rcp.shopId && rcp.receiptKey) {
         initReceiptRatingWidget(ratingMount, rcp);
       }
+    }
+
+    function formatChatTime(ts) {
+      if (!ts) return "";
+      try {
+        const d = typeof ts === "string"
+          ? new Date(ts)
+          : (typeof ts.toDate === "function" ? ts.toDate() : (ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts)));
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-US", { hour: "2-digit", minute: "2-digit" });
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function renderOrderChatMessages() {
+      const box = document.querySelector("#orderChatMsgs");
+      if (!box) return;
+      if (!Array.isArray(orderChatMessages) || !orderChatMessages.length) {
+        box.innerHTML = `<div class="chat-empty-note">${lang === "ar"
+          ? "تواصل مباشرة مع مندوب التوصيل لأي تفاصيل حول الموقع أو وقت الوصول."
+          : "Message your delivery driver directly for directions or arrival updates."}</div>`;
+        return;
+      }
+      const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 64;
+      box.innerHTML = orderChatMessages.map(m => {
+        const role = String(m.senderRole || "CUSTOMER").toUpperCase();
+        const isMine = role === "CUSTOMER";
+        const roleTag = isMine
+          ? (lang === "ar" ? "أنت" : "You")
+          : (role === "DRIVER"
+              ? `🛵 ${esc(m.senderName || (lang === "ar" ? "المندوب" : "Driver"))}`
+              : `🏪 ${esc(m.senderName || (lang === "ar" ? "المتجر" : "Store"))}`);
+        const timeStr = formatChatTime(m.createdAt);
+        return `
+          <div class="chat-bubble ${isMine ? "mine" : "driver"}">
+            <div class="chat-bubble-meta">
+              <span class="chat-bubble-role">${roleTag}</span>
+              ${timeStr ? `<span class="chat-bubble-time">${esc(timeStr)}</span>` : ""}
+            </div>
+            <div>${esc(m.text || "")}</div>
+          </div>`;
+      }).join("");
+      if (prevScrollBottom || orderChatMessages.length <= 6) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function fetchOrderChatViaRest(receiptKey, gen) {
+      try {
+        const res = await fetch(`${FIRESTORE_BASE}/order_chats/${encodeURIComponent(receiptKey)}/messages?pageSize=100&t=${Date.now()}`);
+        if (!res.ok || gen !== orderChatGen) return;
+        const json = await res.json();
+        const docs = Array.isArray(json.documents) ? json.documents : [];
+        orderChatMessages = docs.map(d => fsObj(d)).sort((a, b) => {
+          const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return ta - tb;
+        });
+        renderOrderChatMessages();
+      } catch (_) {}
+    }
+
+    function startOrderChatListener(receiptKey, shopId, deliveryTaskId) {
+      if (!receiptKey || receiptKey.length < 12 || !shopId) return;
+      if (orderChatReceiptKey === receiptKey && orderChatShopId === shopId && (unsubOrderChat || orderChatPollTimer)) {
+        orderChatDeliveryTaskId = deliveryTaskId || orderChatDeliveryTaskId;
+        renderOrderChatMessages();
+        return;
+      }
+      stopOrderChatListener();
+      orderChatReceiptKey = receiptKey;
+      orderChatShopId = shopId;
+      orderChatDeliveryTaskId = deliveryTaskId || "";
+      const gen = orderChatGen;
+      if (fbSdk && fbSdk.collection && fbSdk.onSnapshot) {
+        const { db, collection, onSnapshot } = fbSdk;
+        unsubOrderChat = onSnapshot(
+          collection(db, "order_chats", receiptKey, "messages"),
+          snap => {
+            if (gen !== orderChatGen) return;
+            orderChatMessages = snap.docs
+              .map(d => {
+                const raw = d.data() || {};
+                const tsMillis = raw.createdAt && typeof raw.createdAt.toMillis === "function"
+                  ? raw.createdAt.toMillis()
+                  : (raw.createdAt ? new Date(raw.createdAt).getTime() : Date.now());
+                return { _id: d.id, ...raw, _tsMillis: Number.isFinite(tsMillis) ? tsMillis : Date.now() };
+              })
+              .sort((a, b) => a._tsMillis - b._tsMillis);
+            renderOrderChatMessages();
+          },
+          () => {
+            if (gen !== orderChatGen) return;
+            fetchOrderChatViaRest(receiptKey, gen);
+            orderChatPollTimer = setInterval(() => {
+              if (!document.hidden && gen === orderChatGen) fetchOrderChatViaRest(receiptKey, gen);
+            }, 5000);
+          }
+        );
+      } else {
+        fetchOrderChatViaRest(receiptKey, gen);
+        orderChatPollTimer = setInterval(() => {
+          if (!document.hidden && gen === orderChatGen) fetchOrderChatViaRest(receiptKey, gen);
+        }, 5000);
+      }
+    }
+
+    async function sendCustomerChatMessage(receiptKey, shopId, deliveryTaskId, customerName, rawText) {
+      const text = String(rawText || "").trim().slice(0, 500);
+      if (!text || !receiptKey || receiptKey.length < 12 || !shopId || orderChatSending) return false;
+      const safeName = String(customerName || (lang === "ar" ? "العميل" : "Customer")).trim().slice(0, 80) || "Customer";
+      orderChatSending = true;
+      const sendBtn = document.querySelector("#orderChatSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+      try {
+        const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const payload = {
+          shopId,
+          senderRole: "CUSTOMER",
+          senderName: safeName,
+          text
+        };
+        if (deliveryTaskId && String(deliveryTaskId).trim()) {
+          payload.deliveryTaskId = String(deliveryTaskId).trim().slice(0, 200);
+        }
+        if (fbSdk && fbSdk.doc && fbSdk.setDoc && fbSdk.serverTimestamp) {
+          const { db, doc, setDoc, serverTimestamp } = fbSdk;
+          await setDoc(doc(db, "order_chats", receiptKey, "messages", msgId), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          const commitRes = await fetch(FIRESTORE_COMMIT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              writes: [{
+                update: {
+                  name: `${DOCS_PREFIX}/order_chats/${receiptKey}/messages/${msgId}`,
+                  fields: toFsFields(payload)
+                },
+                updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
+              }]
+            })
+          });
+          if (!commitRes.ok) throw new Error(`Chat HTTP ${commitRes.status}`);
+          fetchOrderChatViaRest(receiptKey, orderChatGen);
+        }
+        return true;
+      } catch (e) {
+        console.warn("Chat send failed:", e);
+        showToast(lang === "ar" ? "تعذر إرسال الرسالة، حاول مجدداً" : "Could not send message, please retry", { tone: "error" });
+        return false;
+      } finally {
+        orderChatSending = false;
+        const btnAfter = document.querySelector("#orderChatSendBtn");
+        if (btnAfter) btnAfter.disabled = false;
+      }
+    }
+
+    function initOrderChatWidget(card, rcp) {
+      const input = card.querySelector("#orderChatDraft");
+      const sendBtn = card.querySelector("#orderChatSendBtn");
+      const submit = async (overrideText) => {
+        const val = overrideText !== undefined ? overrideText : (input ? input.value : "");
+        if (!String(val || "").trim()) return;
+        const ok = await sendCustomerChatMessage(rcp.receiptKey, rcp.shopId, rcp.deliveryTaskId || "", rcp.customerLabel, val);
+        if (ok && input && overrideText === undefined) {
+          input.value = "";
+          input.focus();
+        }
+      };
+      if (sendBtn) sendBtn.onclick = () => submit();
+      if (input) {
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submit();
+          }
+        });
+      }
+      card.querySelectorAll("[data-chat-quick]").forEach(btn => {
+        btn.onclick = () => submit(btn.getAttribute("data-chat-quick") || "");
+      });
+      startOrderChatListener(rcp.receiptKey, rcp.shopId, rcp.deliveryTaskId || "");
     }
 
     async function initReceiptRatingWidget(mount, rcp) {
@@ -7235,6 +8248,7 @@
         prev.status !== nextStatus ||
         (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
         (prev.assignedDriverVehicle || "") !== (merged.assignedDriverVehicle || "") ||
+        (prev.deliveryTaskId || "") !== (merged.deliveryTaskId || "") ||
         (prev.notes || "") !== (merged.notes || "") ||
         Number(prev.total || 0) !== Number(merged.total || 0) ||
         (prev.orderNumber || "") !== (merged.orderNumber || "");
@@ -7255,12 +8269,18 @@
         updateTrackerBanner(merged);
         const modalMount = $("receiptModalMount");
         if ($("receiptModal").classList.contains("open") && (changed || !modalMount.querySelector("#rcpRatingMount") && nextStatus === "COMPLETED")) {
+          const prevDraft = modalMount.querySelector("#orderChatDraft")?.value || "";
           renderReceiptInto(modalMount, merged, false);
+          const nextInput = modalMount.querySelector("#orderChatDraft");
+          if (nextInput && prevDraft) nextInput.value = prevDraft;
         }
       } else {
         const directMount = $("directReceiptMount");
-        if (changed || (!directMount.querySelector(".receipt-card") || (!directMount.querySelector("#rcpRatingMount") && nextStatus === "COMPLETED"))) {
+        if (changed || (!directMount.querySelector(".thermal-paper") || (!directMount.querySelector("#rcpRatingMount") && nextStatus === "COMPLETED"))) {
+          const prevDraft = directMount.querySelector("#orderChatDraft")?.value || "";
           renderReceiptInto(directMount, merged, true);
+          const nextInput = directMount.querySelector("#orderChatDraft");
+          if (nextInput && prevDraft) nextInput.value = prevDraft;
         }
       }
     }
@@ -7955,7 +8975,11 @@
     $("closeShopQrBtn").onclick = () => { $("shopQrModal").classList.remove("open"); syncBodyScrollLock(); };
     $("copyShopUrlBtn").onclick = () => copyText(buildStorefrontUrl(currentSlug));
     $("printShopQrBtn").onclick = printShopQrPoster;
-    $("closeReceiptModalBtn").onclick = () => { $("receiptModal").classList.remove("open"); syncBodyScrollLock(); };
+    $("closeReceiptModalBtn").onclick = () => {
+      $("receiptModal").classList.remove("open");
+      stopOrderChatListener();
+      syncBodyScrollLock();
+    };
     $("openLastReceiptBtn").onclick = () => {
       if (!activeReceipt) return;
       renderReceiptInto($("receiptModalMount"), activeReceipt, false);
