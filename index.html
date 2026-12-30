@@ -1748,6 +1748,24 @@
       gap: 7px;
       min-width: 0;
     }
+    .order-chat-driver-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid #D4A15C;
+      background: #E8DFD1;
+    }
+    .order-chat-driver-avatar.is-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #6B4423;
+      background: rgba(212, 161, 92, 0.22);
+    }
     .order-chat-live-dot {
       width: 9px;
       height: 9px;
@@ -2567,6 +2585,56 @@
     .rcp-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82rem; padding: 3px 0; color: #1F2937; }
     .rcp-meta span:first-child { color: #64748B; font-weight: 600; }
     .rcp-meta strong { text-align: end; word-break: break-word; }
+    .rcp-driver-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 8px 0 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FBF6EE 0%, #F4ECE0 100%);
+      border: 1px solid #DFD1BD;
+    }
+    .rcp-driver-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid #D4A15C;
+      box-shadow: 0 2px 8px rgba(45, 29, 17, 0.14);
+      background: #E8DFD1;
+    }
+    .rcp-driver-avatar.is-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #6B4423;
+      background: rgba(212, 161, 92, 0.22);
+    }
+    .rcp-driver-info { min-width: 0; flex: 1; }
+    .rcp-driver-role {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #8A6A4A;
+      letter-spacing: 0.02em;
+    }
+    .rcp-driver-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #241911;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rcp-driver-veh {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #166534;
+      margin-top: 1px;
+    }
     .rcp-items {
       background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
       padding: 10px 12px; font-size: 0.84rem; line-height: 1.7;
@@ -7809,6 +7877,26 @@
       return lang === "ar" ? entry.ar : entry.en;
     }
 
+    function isSafeDriverPhotoUrl(raw) {
+      if (!raw || typeof raw !== "string") return false;
+      const t = raw.trim();
+      return t.length > 30 && t.length <= 160000 && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(t);
+    }
+
+    function driverInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2);
+      if (!parts.length) return "🛵";
+      return parts.map(p => p[0]).join("").toUpperCase();
+    }
+
+    function renderDriverAvatarHtml(photoUrl, name, cls) {
+      const safe = isSafeDriverPhotoUrl(photoUrl) ? photoUrl.trim() : "";
+      if (safe) {
+        return `<img class="${cls}" src="${safe}" alt="${esc(name || (lang === "ar" ? "مندوب التوصيل" : "Delivery Driver"))}" loading="lazy" />`;
+      }
+      return `<span class="${cls} is-fallback" aria-hidden="true">${esc(driverInitials(name))}</span>`;
+    }
+
     function buildReceiptWhatsappMessage(rcp, receiptUrl) {
       return `طلب جديد ${rcp.shopNameAr || shopConfig.nameAr} #${rcp.orderNumber}\n` +
         `${rcp.itemsSummary}\n---\n` +
@@ -7863,7 +7951,16 @@
           <div class="rcp-meta"><span>${lang === "ar" ? "المصدر" : "Source"}</span><strong>${rcp.source === "POS" ? (lang === "ar" ? "كاشير الفرع" : "POS") : (lang === "ar" ? "الموقع أونلاين 🌐" : "Online Web 🌐")}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "الاستلام" : "Fulfillment"}</span><strong>${esc(fulfillmentLabel(rcp.fulfillment))}</strong></div>
           <div class="rcp-meta"><span>${lang === "ar" ? "طريقة الدفع" : "Payment"}</span><strong>${esc(paymentLabel(rcp.paymentMethod))}</strong></div>
-          ${rcp.assignedDriverName ? `<div class="rcp-meta"><span>${lang === "ar" ? "مندوب التوصيل" : "Delivery Driver"}</span><strong>${esc(rcp.assignedDriverName)}${rcp.assignedDriverVehicle ? ` • ${esc(driverVehicleLabel(rcp.assignedDriverVehicle))}` : ""}</strong></div>` : ""}
+          ${rcp.assignedDriverName ? `
+            <div class="rcp-driver-card">
+              ${renderDriverAvatarHtml(rcp.assignedDriverPhotoUrl, rcp.assignedDriverName, "rcp-driver-avatar")}
+              <div class="rcp-driver-info">
+                <div class="rcp-driver-role">${lang === "ar" ? "مندوب التوصيل الخاص بطلبك" : "Your Delivery Driver"}</div>
+                <div class="rcp-driver-name">${esc(rcp.assignedDriverName)}</div>
+                ${rcp.assignedDriverVehicle ? `<div class="rcp-driver-veh">${esc(driverVehicleLabel(rcp.assignedDriverVehicle))}</div>` : ""}
+              </div>
+            </div>
+          ` : ""}
           ${rcp.paymentRef ? `<div class="rcp-meta"><span>${lang === "ar" ? "مرجع التحويل" : "Transfer Ref"}</span><strong style="font-family:'JetBrains Mono',monospace;direction:ltr;">${esc(rcp.paymentRef)}</strong></div>` : ""}
 
           <div class="rcp-dashed"></div>
@@ -7947,7 +8044,10 @@
             <div class="order-chat-card no-print${cw.isClosed ? " is-closed" : ""}" id="orderChatCard">
               <div class="order-chat-head">
                 <div class="order-chat-title-wrap">
-                  <span class="order-chat-live-dot ${badgeCls}" id="orderChatLiveDot" aria-hidden="true"></span>
+                  ${rcp.assignedDriverName
+                    ? renderDriverAvatarHtml(rcp.assignedDriverPhotoUrl, rcp.assignedDriverName, "order-chat-driver-avatar")
+                    : `<span class="order-chat-live-dot ${badgeCls}" id="orderChatLiveDot" aria-hidden="true"></span>`}
+                  <span class="order-chat-live-dot ${badgeCls}" ${rcp.assignedDriverName ? `style="width:7px;height:7px;"` : `style="display:none;"`} id="${rcp.assignedDriverName ? "orderChatLiveDot" : "orderChatLiveDotHidden"}" aria-hidden="true"></span>
                   <div class="order-chat-title">${rcp.assignedDriverName
                     ? esc(lang === "ar" ? `محادثة المندوب: ${rcp.assignedDriverName}` : `Chat with ${rcp.assignedDriverName}`)
                     : esc(lang === "ar" ? "محادثة مباشرة مع مندوب التوصيل" : "Live Chat with Delivery Driver")}</div>
@@ -8771,6 +8871,7 @@
         (nextStatus === "COMPLETED" && timestampToIso(prev.updatedAt, "") !== timestampToIso(merged.updatedAt, "")) ||
         (prev.assignedDriverName || "") !== (merged.assignedDriverName || "") ||
         (prev.assignedDriverVehicle || "") !== (merged.assignedDriverVehicle || "") ||
+        (prev.assignedDriverPhotoUrl || "") !== (merged.assignedDriverPhotoUrl || "") ||
         (prev.deliveryTaskId || "") !== (merged.deliveryTaskId || "") ||
         (prev.notes || "") !== (merged.notes || "") ||
         Number(prev.total || 0) !== Number(merged.total || 0) ||
@@ -8790,6 +8891,9 @@
           {
             tone: "success",
             icon: "🛵",
+            logoDataUrl: isSafeDriverPhotoUrl(merged.assignedDriverPhotoUrl)
+              ? merged.assignedDriverPhotoUrl.trim()
+              : (merged.logoDataUrl || shopConfig.logoDataUrl || ""),
             label: lang === "ar" ? `طلب #${merged.orderNumber || ""}` : `Order #${merged.orderNumber || ""}`,
             duration: 6000
           }
