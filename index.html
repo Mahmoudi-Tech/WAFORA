@@ -7918,12 +7918,12 @@
               : (lang === "ar" ? "إدارة المتجر" : "store management");
             const badgeCls = cw.isClosed ? "is-closed" : (cw.isDelivered ? "is-grace" : "");
             const badgeText = cw.isClosed
-              ? (lang === "ar" ? "مغلقة" : "Closed")
+              ? (lang === "ar" ? (cw.closedByStaff ? "مقفولة 🔒" : "مغلقة") : (cw.closedByStaff ? "Locked 🔒" : "Closed"))
               : (cw.isDelivered
                   ? (lang === "ar" ? `متاح • ${formatChatRemaining(cw.remainingMs)}` : `Open • ${formatChatRemaining(cw.remainingMs)}`)
                   : (lang === "ar" ? "مباشر" : "Live"));
             const noticeHtml = cw.closedByStaff
-              ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? `🔒 تم إغلاق المحادثة بواسطة ${closedByLabel}.` : `🔒 Chat was closed by ${closedByLabel}.`}</div>`
+              ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? `🔒 الشات مقفول بواسطة ${closedByLabel} — لا يمكن لأي طرف الكتابة حتى يتم فتحه.` : `🔒 Chat locked by ${closedByLabel} — nobody can type until unlocked.`}</div>`
               : (cw.isClosed
                   ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب." : "🔒 Chat automatically closed 3 hours after delivery."}</div>`
                   : (cw.isDelivered
@@ -7931,7 +7931,7 @@
                       : ""));
             const footerHtml = cw.isClosed
               ? `<div class="chat-closed-footer" id="orderChatFooter">${cw.closedByStaff
-                  ? (lang === "ar" ? `أُغلقت المحادثة من قِبل ${closedByLabel}. يمكنك مراجعة الرسائل السابقة أعلاه.` : `Chat closed by ${closedByLabel}. You can view previous messages above.`)
+                  ? (lang === "ar" ? `🔒 الشات مقفول من قِبل ${closedByLabel} ولا يمكن الكتابة حتى يتم فتحه مجدداً. يمكنك تصفح الرسائل السابقة أعلاه.` : `🔒 Chat locked by ${closedByLabel}. Writing is disabled until unlocked. Previous messages remain visible above.`)
                   : (lang === "ar" ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه." : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.")}</div>`
               : `<div class="chat-quick-row" id="orderChatQuickRow">
                 ${(lang === "ar"
@@ -8142,13 +8142,13 @@
         card.classList.add("is-closed");
         if (badge) {
           badge.className = "order-chat-badge is-closed";
-          badge.textContent = lang === "ar" ? "مغلقة" : "Closed";
+          badge.textContent = lang === "ar" ? (cw.closedByStaff ? "مقفولة 🔒" : "مغلقة") : (cw.closedByStaff ? "Locked 🔒" : "Closed");
         }
         if (dot) dot.className = "order-chat-live-dot is-closed";
         if (notice) {
           notice.className = "order-chat-notice is-closed";
           notice.textContent = cw.closedByStaff
-            ? (lang === "ar" ? `🔒 تم إغلاق المحادثة بواسطة ${closedByLabel}.` : `🔒 Chat was closed by ${closedByLabel}.`)
+            ? (lang === "ar" ? `🔒 الشات مقفول بواسطة ${closedByLabel} — لا يمكن لأي طرف الكتابة حتى يتم فتحه.` : `🔒 Chat locked by ${closedByLabel} — nobody can type until unlocked.`)
             : (lang === "ar"
                 ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب."
                 : "🔒 Chat automatically closed 3 hours after delivery.");
@@ -8163,7 +8163,7 @@
             foot.className = "chat-closed-footer";
             foot.id = "orderChatFooter";
             foot.textContent = cw.closedByStaff
-              ? (lang === "ar" ? `أُغلقت المحادثة من قِبل ${closedByLabel}. يمكنك مراجعة الرسائل السابقة أعلاه.` : `Chat closed by ${closedByLabel}. You can view previous messages above.`)
+              ? (lang === "ar" ? `🔒 الشات مقفول من قِبل ${closedByLabel} ولا يمكن الكتابة حتى يتم فتحه مجدداً. يمكنك تصفح الرسائل السابقة أعلاه.` : `🔒 Chat locked by ${closedByLabel}. Writing is disabled until unlocked. Previous messages remain visible above.`)
               : (lang === "ar"
                   ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه."
                   : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.");
@@ -8640,11 +8640,13 @@
             const createdIso = timestampToIso(raw.createdAt, activeReceipt ? activeReceipt.createdAt : new Date().toISOString());
             const updatedIso = timestampToIso(raw.updatedAt, "");
             const deliveredIso = timestampToIso(raw.deliveredAt, "");
+            const chatClosedIso = timestampToIso(raw.chatClosedAt, "");
             handleIncomingReceiptData(shopId, raw.receiptKey || lookupId, {
               ...raw,
               createdAt: createdIso,
               ...(updatedIso ? { updatedAt: updatedIso } : {}),
-              ...(deliveredIso ? { deliveredAt: deliveredIso } : {})
+              ...(deliveredIso ? { deliveredAt: deliveredIso } : {}),
+              ...(chatClosedIso ? { chatClosedAt: chatClosedIso } : {})
             });
           } else {
             handleDeletedReceipt(lookupId);
