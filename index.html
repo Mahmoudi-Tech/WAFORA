@@ -8022,14 +8022,14 @@
             const noticeHtml = cw.closedByStaff
               ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? `🔒 الشات مقفول بواسطة ${closedByLabel} — لا يمكن لأي طرف الكتابة حتى يتم فتحه.` : `🔒 Chat locked by ${closedByLabel} — nobody can type until unlocked.`}</div>`
               : (cw.isClosed
-                  ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب." : "🔒 Chat automatically closed 3 hours after delivery."}</div>`
+                  ? `<div class="order-chat-notice is-closed" id="orderChatWindowNotice">${lang === "ar" ? "✓ تم إنهاء المحادثة بنجاح — نتمنى أن تكون وجبتك قد نالت إعجابك!" : "✓ This chat has ended — we hope you enjoyed your meal!"}</div>`
                   : (cw.isDelivered
                       ? `<div class="order-chat-notice" id="orderChatWindowNotice">${lang === "ar" ? `✓ تم استلام الطلب — المحادثة متاحة لمدة 3 ساعات فقط (متبقي: ${formatChatRemaining(cw.remainingMs)})` : `✓ Order delivered — chat remains open for 3 hours only (${formatChatRemaining(cw.remainingMs)} left)`}</div>`
                       : ""));
             const footerHtml = cw.isClosed
               ? `<div class="chat-closed-footer" id="orderChatFooter">${cw.closedByStaff
                   ? (lang === "ar" ? `🔒 الشات مقفول من قِبل ${closedByLabel} ولا يمكن الكتابة حتى يتم فتحه مجدداً. يمكنك تصفح الرسائل السابقة أعلاه.` : `🔒 Chat locked by ${closedByLabel}. Writing is disabled until unlocked. Previous messages remain visible above.`)
-                  : (lang === "ar" ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه." : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.")}</div>`
+                  : (lang === "ar" ? "تم إنهاء المحادثة. شكراً لاختيارك لنا وبالهناء والشفاء! يسعدنا دائماً خدمتك وأن تجرب أكلنا مرة أخرى قريباً." : "This chat has ended. Thank you for ordering from us — enjoy your meal! We’d love to welcome you back to try our food again soon.")}</div>`
               : `<div class="chat-quick-row" id="orderChatQuickRow">
                 ${(lang === "ar"
                   ? ["عند البوابة 📍", "رن الجرس لو سمحت", "كم الوقت المتبقي؟", "معك فكة؟"]
@@ -8250,8 +8250,8 @@
           notice.textContent = cw.closedByStaff
             ? (lang === "ar" ? `🔒 الشات مقفول بواسطة ${closedByLabel} — لا يمكن لأي طرف الكتابة حتى يتم فتحه.` : `🔒 Chat locked by ${closedByLabel} — nobody can type until unlocked.`)
             : (lang === "ar"
-                ? "🔒 تم إغلاق المحادثة تلقائياً بعد مرور 3 ساعات من استلام الطلب."
-                : "🔒 Chat automatically closed 3 hours after delivery.");
+                ? "✓ تم إنهاء المحادثة بنجاح — نتمنى أن تكون وجبتك قد نالت إعجابك!"
+                : "✓ This chat has ended — we hope you enjoyed your meal!");
         }
         if (wasOpen) {
           const qr = card.querySelector("#orderChatQuickRow");
@@ -8265,8 +8265,8 @@
             foot.textContent = cw.closedByStaff
               ? (lang === "ar" ? `🔒 الشات مقفول من قِبل ${closedByLabel} ولا يمكن الكتابة حتى يتم فتحه مجدداً. يمكنك تصفح الرسائل السابقة أعلاه.` : `🔒 Chat locked by ${closedByLabel}. Writing is disabled until unlocked. Previous messages remain visible above.`)
               : (lang === "ar"
-                  ? "انتهت مهلة المحادثة لهذا الطلب (3 ساعات بعد الاستلام). يمكنك تصفح الرسائل السابقة أعلاه."
-                  : "The 3-hour post-delivery chat window has ended. Previous messages remain visible above.");
+                  ? "تم إنهاء المحادثة. شكراً لاختيارك لنا وبالهناء والشفاء! يسعدنا دائماً خدمتك وأن تجرب أكلنا مرة أخرى قريباً."
+                  : "This chat has ended. Thank you for ordering from us — enjoy your meal! We’d love to welcome you back to try our food again soon.");
             card.appendChild(foot);
           }
           renderOrderChatMessages();
@@ -8381,9 +8381,9 @@
       if (cw.isClosed) {
         syncOrderChatWindowUI(currentRcp);
         showToast(
-          lang === "ar"
-            ? "انتهت مهلة المحادثة (3 ساعات بعد استلام الطلب)"
-            : "Chat closed — 3-hour post-delivery window has expired",
+          cw.closedByStaff
+            ? (lang === "ar" ? "تم إنهاء المحادثة من قِبل المتجر. شكراً لتواصلك معنا!" : "This chat has been closed by the store. Thank you for reaching out!")
+            : (lang === "ar" ? "تم إنهاء المحادثة. شكراً لطلبك وبالهناء والشفاء، ويسعدنا تجربتك لنا مرة أخرى قريباً!" : "This chat has ended. Thank you for ordering — enjoy your meal and we’d love to serve you again soon!"),
           { tone: "warn" }
         );
         return false;
@@ -8439,7 +8439,7 @@
           (e.status === 403 || msgStr.includes("permission-denied") || msgStr.includes("PERMISSION_DENIED"));
         showToast(
           deniedAfterDelivery
-            ? (lang === "ar" ? "انتهت مهلة المحادثة (3 ساعات بعد استلام الطلب)" : "Chat closed — 3-hour post-delivery window expired")
+            ? (lang === "ar" ? "تم إنهاء المحادثة. شكراً لطلبك وبالهناء والشفاء، ويسعدنا تجربتك لنا مرة أخرى قريباً!" : "This chat has ended. Thank you for ordering — enjoy your meal and we’d love to serve you again soon!")
             : (lang === "ar" ? "تعذر إرسال الرسالة، حاول مجدداً" : "Could not send message, please retry"),
           { tone: deniedAfterDelivery ? "warn" : "error" }
         );
