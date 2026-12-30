@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF6F0" id="themeMeta" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Wafora — لوحة تحكم الإدارة</title>
+  <link rel="icon" type="image/jpeg" href="./wafora-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="./config.js" onerror="window.__waforaNoConfig=true;"></script>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-alt: #F3EDE3;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F2EA;
+      --surface-hover: #EFE8DD;
+      --border: #E5DCD0;
+      --border-strong: #D4C7B6;
+      --text: #221A14;
+      --text-2: #524438;
+      --muted: #7C6C5E;
+      --accent: #B46A1A;
+      --accent-hover: #965512;
+      --accent-soft: rgba(180, 106, 26, 0.11);
+      --accent-text: #FFFFFF;
+      --ok: #1E7A55;
+      --ok-soft: rgba(30, 122, 85, 0.11);
+      --warn: #A86B11;
+      --warn-soft: rgba(168, 107, 17, 0.13);
+      --danger: #B93A30;
+      --danger-soft: rgba(185, 58, 48, 0.11);
+      --info: #2660A4;
+      --info-soft: rgba(38, 96, 164, 0.11);
+      --shadow-sm: 0 1px 2px rgba(34, 26, 20, 0.05);
+      --shadow-md: 0 12px 32px rgba(34, 26, 20, 0.10);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --sidebar-w: 252px;
+      --topbar-h: 64px;
+      --font: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #14100D;
+      --bg-alt: #1C1612;
+      --surface: #201A15;
+      --surface-soft: #27201A;
+      --surface-hover: #312820;
+      --border: #362C23;
+      --border-strong: #4A3C30;
+      --text: #F6EFE7;
+      --text-2: #D4C7B9;
+      --muted: #9E8F80;
+      --accent: #E2A24E;
+      --accent-hover: #EEB363;
+      --accent-soft: rgba(226, 162, 78, 0.16);
+      --accent-text: #1A130D;
+      --ok: #52C997;
+      --ok-soft: rgba(82, 201, 151, 0.14);
+      --warn: #F0B454;
+      --warn-soft: rgba(240, 180, 84, 0.15);
+      --danger: #F07B70;
+      --danger-soft: rgba(240, 123, 112, 0.15);
+      --info: #78B1F2;
+      --info-soft: rgba(120, 177, 242, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.50);
+    }
+
+    html[lang="en"] {
+      --font: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Auth Gate / Access States */
+    .gate-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--bg);
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .gate-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      margin: 0 auto 16px;
+      display: block;
+    }
+    .gate-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+    .gate-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+    .gate-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; line-height: 1.65; }
+    .gate-alert {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      text-align: start;
+      border: 1px solid transparent;
+    }
+    .gate-alert.show { display: block; }
+    .gate-alert.err { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+    .gate-alert.warn { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+    .gate-tools {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+    .btn-ok {
+      background: var(--ok-soft);
+      border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+      color: var(--ok);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-2);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-hover); border-color: transparent; }
+    .btn-sm { min-height: 38px; padding: 0 12px; font-size: 0.81rem; border-radius: var(--radius-xs); }
+    .btn-full { width: 100%; }
+    .btn-icon { width: 42px; min-height: 42px; padding: 0; }
+
+    /* Shell */
+    .shell { display: none; min-height: 100vh; }
+    .shell.active { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      z-index: 40;
+    }
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .side-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .side-brand-title { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+    .side-brand-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: start;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    .nav-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-item-ico { width: 20px; text-align: center; font-size: 1rem; flex-shrink: 0; }
+    .nav-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--surface-hover);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-item.active .nav-badge { background: var(--surface); color: var(--accent); }
+
+    .side-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .admin-chip img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .admin-chip-meta { min-width: 0; flex: 1; }
+    .admin-chip-name { font-size: 0.81rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-chip-email { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Main Column */
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: var(--topbar-h);
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 24px;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title { font-size: 1.08rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 3px 10px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Mobile tab strip */
+    .mobile-tabs {
+      display: none;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 25;
+      scrollbar-width: none;
+    }
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+    .m-tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-2);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .content {
+      padding: 24px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-title { font-size: 1.25rem; font-weight: 800; }
+    .section-sub { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-hint { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.danger { color: var(--danger); }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1rem; font-weight: 800; }
+    .card-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.span-2 { grid-column: 1 / -1; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .textarea { min-height: 86px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .hint { font-size: 0.74rem; color: var(--muted); }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+    .switch-row-text strong { display: block; font-size: 0.85rem; }
+    .switch-row-text span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: background 0.18s;
+    }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      inset-inline-start: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      transition: transform 0.18s;
+    }
+    .toggle input:checked + .toggle-track { background: var(--accent); }
+    .toggle input:checked + .toggle-track::after { transform: translateX(19px); }
+    html[dir="rtl"] .toggle input:checked + .toggle-track::after { transform: translateX(-19px); }
+
+    /* Toolbar / Filters */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-box {
+      flex: 1 1 240px;
+      position: relative;
+    }
+    .search-box .input { padding-inline-start: 38px; }
+    .search-ico {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 12px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--surface);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.info { background: var(--info-soft); color: var(--info); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+    .badge.neutral { background: var(--surface-hover); color: var(--text-2); }
+
+    /* List items / Shop rows */
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .item-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .item-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
+    .shop-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .shop-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .item-title { font-size: 0.96rem; font-weight: 800; line-height: 1.3; }
+    .item-meta { font-size: 0.77rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .item-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .item-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+    }
+    .stat-mini small { display: block; font-size: 0.7rem; color: var(--muted); }
+    .stat-mini strong { font-size: 0.83rem; font-weight: 700; }
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Tables (for audit / users / devices on desktop) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; }
+    th, td {
+      padding: 11px 14px;
+      text-align: start;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Presets */
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .preset-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 11, 8, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.sm { max-width: 460px; }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+    .toast {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      animation: toastIn 0.2s ease-out;
+    }
+    .toast.ok { border-inline-start-color: var(--ok); }
+    .toast.err { border-inline-start-color: var(--danger); }
+    .toast.warn { border-inline-start-color: var(--warn); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .divider { height: 1px; background: var(--border); margin: 6px 0; }
+    .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .shell.active { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-tabs { display: flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2 { grid-template-columns: 1fr; }
+      .topbar { padding: 0 14px; }
+      .content { padding: 16px 14px 80px; }
+    }
+    @media (max-width: 600px) {
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .live-dot span { display: none; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-box { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 92vh; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Gate / Loading / Denied -->
+  <div class="gate-wrap" id="authGate">
+    <div class="gate-card" id="gateSignInBox">
+      <img src="./wafora-logo.jpg" alt="Wafora" class="gate-logo" />
+      <div class="gate-eyebrow">🛡️ <span data-t="gateBadge">بوابة الإدارة العليا</span></div>
+      <h1 class="gate-title" data-t="gateTitle">لوحة تحكم إدارة Wafora</h1>
+      <p class="gate-desc" data-t="gateDesc">سجّل الدخول بحساب Gmail الخاص بإدارة النظام للتحكم الكامل في المتاجر والاشتراكات والخصومات والروابط وإضافة العملاء.</p>
+      <button type="button" class="btn btn-primary btn-full" id="adminGoogleBtn">
+        <span>🔐</span>
+        <span data-t="googleBtn">المتابعة باستخدام حساب Gmail</span>
+      </button>
+      <div class="gate-alert" id="gateAlert"></div>
+      <div class="gate-tools">
+        <a href="./index.html" class="btn btn-sm btn-ghost" data-t="backSite">← العودة للموقع</a>
+        <button type="button" class="btn btn-sm btn-ghost" id="gateThemeBtn">◐</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="gateLangBtn">EN</button>
+      </div>
+    </div>
+
+    <div class="gate-card" id="gateLoadingBox" style="display:none;">
+      <div class="spinner"></div>
+      <h2 class="gate-title" style="font-size:1.1rem;" data-t="checkingTitle">جاري التحقق من صلاحية الإدارة...</h2>
+      <p class="gate-desc" style="margin-bottom:0;" data-t="checkingDesc">لحظات ويتم تحميل البيانات المباشرة.</p>
+    </div>
+
+    <div class="gate-card" id="gateDeniedBox" style="display:none;">
+      <img src="./wafora-logo.jpg" alt="Wafora" class="gate-logo" />
+      <div class="gate-eyebrow" style="background:var(--danger-soft);color:var(--danger);">⛔ <span data-t="deniedBadge">صلاحية مقيدة</span></div>
+      <h2 class="gate-title" data-t="deniedTitle">هذا الحساب ليس حساب إدارة</h2>
+      <p class="gate-desc" id="deniedEmailDesc"></p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary btn-full" id="deniedSwitchBtn" data-t="switchAccount">تبديل حساب Gmail</button>
+        <a href="./index.html" class="btn btn-full" data-t="backSite">← العودة للموقع</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Console Shell -->
+  <div class="shell" id="adminShell">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <img src="./wafora-logo.jpg" alt="Wafora" />
+        <div>
+          <div class="side-brand-title">Wafora Admin</div>
+          <div class="side-brand-sub" data-t="sideSub">إدارة المنصة والتطبيق</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav"></nav>
+
+      <div class="side-footer">
+        <div class="admin-chip">
+          <img id="sideAvatar" src="./wafora-logo.jpg" alt="Admin" />
+          <div class="admin-chip-meta">
+            <div class="admin-chip-name" id="sideName">—</div>
+            <div class="admin-chip-email" id="sideEmail">—</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a href="./index.html" class="btn btn-sm" style="flex:1;" data-t="openSite">الموقع ↗</a>
+          <button type="button" class="btn btn-sm btn-danger" id="sideSignOutBtn" data-t="signOut">خروج</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title" id="topbarTitle">نظرة عامة</div>
+          <div class="live-dot"><span data-t="live">مباشر</span></div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="refreshAllBtn" title="Refresh">↻</button>
+          <button type="button" class="btn btn-sm" id="langBtn">EN</button>
+          <button type="button" class="btn btn-sm btn-icon" id="themeBtn" aria-label="Theme">◐</button>
+          <a href="./index.html" class="btn btn-sm btn-ghost" data-t="homeShort">الموقع</a>
+        </div>
+      </header>
+
+      <nav class="mobile-tabs" id="mobileTabs"></nav>
+
+      <main class="content">
+        <!-- Tab 1: Overview & Discounts -->
+        <section class="tab-panel active" id="panel-overview">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="ovTitle">نظرة عامة والخصومات</h1>
+              <p class="section-sub" data-t="ovSub">ملخص مباشر لجميع المتاجر والاشتراكات مع تحكم فوري في عروض الخصم.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="quickAddClientBtn">+ <span data-t="addClientShort">إضافة عميل</span></button>
+              <button type="button" class="btn btn-sm" id="quickSendBroadcastBtn">📣 <span data-t="sendBroadcastShort">إشعار عام</span></button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" data-t="offerCardTitle">خصم وعروض الاشتراكات العامة</div>
+                <div class="card-sub" data-t="offerCardSub">يظهر هذا الخصم تلقائياً لجميع المتاجر داخل التطبيق عند تفعيله.</div>
+              </div>
+              <span class="badge neutral" id="offerStatusBadge">—</span>
+            </div>
+            <form id="offerForm">
+              <label class="switch-row" style="margin-bottom:14px;">
+                <div class="switch-row-text">
+                  <strong data-t="offerToggleTitle">تفعيل عرض الخصم على الباقات</strong>
+                  <span data-t="offerToggleDesc">عند الإيقاف تعود الأسعار الافتراضية للباقات فوراً.</span>
+                </div>
+                <div class="toggle">
+                  <input type="checkbox" id="offerActive" />
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="offerTitleAr" data-t="offerTitleAr">عنوان العرض (عربي)</label>
+                  <input class="input" id="offerTitleAr" maxlength="120" placeholder="خصم إطلاق Wafora" />
+                </div>
+                <div class="field">
+                  <label for="offerTitleEn" data-t="offerTitleEn">Offer Title (English)</label>
+                  <input class="input" id="offerTitleEn" maxlength="120" placeholder="Wafora Launch Discount" />
+                </div>
+                <div class="field">
+                  <label for="offerPercent" data-t="offerPercent">نسبة الخصم (%)</label>
+                  <input class="input num" id="offerPercent" type="number" min="0" max="90" step="1" placeholder="20" />
+                  <span class="hint" data-t="offerPercentHint">من 0% إلى 90%</span>
+                </div>
+                <div class="field">
+                  <label for="offerEndsAt" data-t="offerEndsAt">تاريخ ووقت انتهاء الخصم (اختياري)</label>
+                  <input class="input mono" id="offerEndsAt" type="datetime-local" />
+                  <div class="preset-row">
+                    <button type="button" class="preset-btn" data-offer-days="3">+3 أيام</button>
+                    <button type="button" class="preset-btn" data-offer-days="7">+7 أيام</button>
+                    <button type="button" class="preset-btn" data-offer-days="30">+30 يوم</button>
+                    <button type="button" class="preset-btn" data-offer-days="0">بدون انتهاء</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+                <button type="submit" class="btn btn-primary" id="saveOfferBtn" data-t="saveOffer">حفظ إعدادات الخصم</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" data-t="recentShopsTitle">أحدث المتاجر والاشتراكات</div>
+                <div class="card-sub" data-t="recentShopsSub">إدارة سريعة لآخر المتاجر المسجلة.</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="goShopsBtn" data-t="viewAll">عرض الكل</button>
+            </div>
+            <div class="item-list" id="overviewRecentShops"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Shops & Subscriptions -->
+        <section class="tab-panel" id="panel-shops">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="shopsTitle">المتاجر والاشتراكات</h1>
+              <p class="section-sub" data-t="shopsSub">تعديل الباقات والأسعار والصلاحيات وتاريخ الانتهاء وروابط المتاجر والبنر العائم.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input class="input" id="shopSearch" data-tp="shopSearchPh" placeholder="ابحث باسم المتجر أو الرابط أو العنوان..." />
+            </div>
+            <div class="chip-row" id="shopFilterChips"></div>
+          </div>
+
+          <div class="item-list" id="shopsList"></div>
+        </section>
+
+        <!-- Tab 3: Access Credentials / Add Clients -->
+        <section class="tab-panel" id="panel-access">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="accessTitle">إضافة عملاء ومفاتيح الدخول</h1>
+              <p class="section-sub" data-t="accessSub">أنشئ اسم مستخدم ورقم سري لتفعيل التطبيق لعميل جديد أو غيّر كلمة السر أو فك ربط Gmail.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="openNewCredBtn">+ <span data-t="createClientBtn">إضافة عميل جديد</span></button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input class="input" id="credSearch" data-tp="credSearchPh" placeholder="ابحث باسم المستخدم أو اسم العميل أو الإيميل..." />
+            </div>
+            <div class="chip-row" id="credFilterChips"></div>
+          </div>
+
+          <div class="item-list" id="credsList"></div>
+        </section>
+
+        <!-- Tab 4: Short Links -->
+        <section class="tab-panel" id="panel-links">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="linksTitle">الروابط القصيرة للمتاجر</h1>
+              <p class="section-sub" data-t="linksSub">إدارة الروابط المباشرة وتغييرها وتفعيلها أو إيقافها ومراقبة الزيارات والطلبات.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input class="input" id="linkSearch" data-tp="linkSearchPh" placeholder="ابحث بالرابط (slug) أو اسم المتجر..." />
+            </div>
+          </div>
+
+          <div class="item-list" id="linksList"></div>
+        </section>
+
+        <!-- Tab 5: Users & Devices -->
+        <section class="tab-panel" id="panel-users">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="usersTitle">المستخدمون والأجهزة</h1>
+              <p class="section-sub" data-t="usersSub">متابعة الحسابات المسجلة وتغيير الصلاحيات وإيقاف أي جلسة جهاز عن بُعد.</p>
+            </div>
+          </div>
+
+          <div class="sub-tabs">
+            <button type="button" class="chip active" id="subUsersBtn" data-t="usersSubTab">المستخدمون</button>
+            <button type="button" class="chip" id="subDevicesBtn" data-t="devicesSubTab">الأجهزة النشطة</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input class="input" id="userDevSearch" data-tp="userDevSearchPh" placeholder="ابحث بالإيميل أو الاسم أو نوع الجهاز..." />
+            </div>
+          </div>
+
+          <div id="usersTableWrap"></div>
+          <div id="devicesTableWrap" style="display:none;"></div>
+        </section>
+
+        <!-- Tab 6: Broadcasts -->
+        <section class="tab-panel" id="panel-broadcasts">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="brdTitle">الإشعارات العامة للمتاجر</h1>
+              <p class="section-sub" data-t="brdSub">أرسل تنبيهاً فورياً لجميع أصحاب المتاجر أو المنتهية اشتراكاتهم داخل التطبيق.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="clearBroadcastsBtn" data-t="clearAll">مسح الكل</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title" data-t="brdNewTitle">إرسال إشعار جديد</div>
+            </div>
+            <form id="broadcastForm">
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label for="brdAudience" data-t="brdAudience">الفئة المستهدفة</label>
+                  <select class="select" id="brdAudience">
+                    <option value="ALL">الجميع (ALL)</option>
+                    <option value="OWNERS">أصحاب المتاجر (OWNERS)</option>
+                    <option value="EXPIRED">الاشتراكات المنتهية (EXPIRED)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="brdTitleAr" data-t="brdTitleAr">العنوان (عربي)</label>
+                  <input class="input" id="brdTitleAr" maxlength="120" required />
+                </div>
+                <div class="field">
+                  <label for="brdTitleEn" data-t="brdTitleEn">Title (English)</label>
+                  <input class="input" id="brdTitleEn" maxlength="120" />
+                </div>
+                <div class="field">
+                  <label for="brdBodyAr" data-t="brdBodyAr">نص الرسالة (عربي)</label>
+                  <textarea class="textarea" id="brdBodyAr" maxlength="500" required></textarea>
+                </div>
+                <div class="field">
+                  <label for="brdBodyEn" data-t="brdBodyEn">Message (English)</label>
+                  <textarea class="textarea" id="brdBodyEn" maxlength="500"></textarea>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                <button type="submit" class="btn btn-primary" id="sendBrdBtn" data-t="sendBrd">إرسال الإشعار الآن</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="item-list" id="broadcastsList"></div>
+        </section>
+
+        <!-- Tab 7: Audit Logs -->
+        <section class="tab-panel" id="panel-audit">
+          <div class="section-head">
+            <div>
+              <h1 class="section-title" data-t="auditTitle">سجل العمليات والرقابة</h1>
+              <p class="section-sub" data-t="auditSub">سجل تفصيلي لكل تغيير إداري أو اشتراك أو صلاحية على المنصة.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="clearAuditBtn" data-t="clearLogs">مسح السجل</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input class="input" id="auditSearch" data-tp="auditSearchPh" placeholder="ابحث بنوع العملية أو الإيميل أو التفاصيل..." />
+            </div>
+          </div>
+
+          <div id="auditTableWrap"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Shop Subscription -->
+  <div class="modal-backdrop" id="shopSubModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="shopSubModalTitle">إدارة اشتراك المتجر</div>
+          <div class="hint mono" id="shopSubModalId">—</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="shopSubModal">✕</button>
+      </div>
+      <form id="shopSubForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="subPlanTier" data-t="planTier">الباقة</label>
+              <select class="select" id="subPlanTier"></select>
+              <span class="hint" data-t="planAutoHint">تغيير الباقة يعبئ الحدود والسعر الافتراضي تلقائياً.</span>
+            </div>
+            <div class="field">
+              <label for="subStatus" data-t="subStatus">حالة الاشتراك</label>
+              <select class="select" id="subStatus">
+                <option value="ACTIVE">ACTIVE — نشط</option>
+                <option value="TRIAL">TRIAL — تجريبي</option>
+                <option value="EXPIRED">EXPIRED — منتهي</option>
+                <option value="SUSPENDED">SUSPENDED — موقوف</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="subExpiry" data-t="expiryDate">تاريخ الانتهاء</label>
+              <input class="input mono" id="subExpiry" type="date" />
+              <div class="preset-row">
+                <button type="button" class="preset-btn" data-sub-days="2">+2 يوم</button>
+                <button type="button" class="preset-btn" data-sub-days="30">+30</button>
+                <button type="button" class="preset-btn" data-sub-days="90">+90</button>
+                <button type="button" class="preset-btn" data-sub-days="180">+180</button>
+                <button type="button" class="preset-btn" data-sub-days="365">+سنة</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="subPrice" data-t="monthlyPrice">السعر المخصص</label>
+              <input class="input num" id="subPrice" type="number" min="0" step="1" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="subMaxProducts" data-t="maxProducts">أقصى منتجات</label>
+              <input class="input num" id="subMaxProducts" type="number" min="1" max="10000" />
+            </div>
+            <div class="field">
+              <label for="subMaxOrders" data-t="maxOrders">أقصى طلبات</label>
+              <input class="input num" id="subMaxOrders" type="number" min="1" max="1000000" />
+            </div>
+            <div class="field">
+              <label for="subMaxEmployees" data-t="maxEmployees">أقصى موظفين</label>
+              <input class="input num" id="subMaxEmployees" type="number" min="1" max="500" />
+            </div>
+            <div class="field">
+              <label for="subMaxDevices" data-t="maxDevices">أقصى أجهزة</label>
+              <input class="input num" id="subMaxDevices" type="number" min="1" max="200" />
+            </div>
+            <div class="field">
+              <label for="subMaxCoupons" data-t="maxCoupons">أقصى كوبونات</label>
+              <input class="input num" id="subMaxCoupons" type="number" min="0" max="1000" />
+            </div>
+            <div class="field">
+              <label for="subSlugCooldown" data-t="slugCooldown">مهلة تغيير الرابط (ساعات)</label>
+              <input class="input num" id="subSlugCooldown" type="number" min="1" max="720" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid">
+            <label class="switch-row">
+              <div class="switch-row-text"><strong data-t="swActive">المتجر نشط</strong><span data-t="swActiveD">تشغيل التطبيق والمنيو</span></div>
+              <div class="toggle"><input type="checkbox" id="subActive" /><span class="toggle-track"></span></div>
+            </label>
+            <label class="switch-row">
+              <div class="switch-row-text"><strong data-t="swLifetime">مدى الحياة</strong><span data-t="swLifetimeD">بدون تاريخ انتهاء</span></div>
+              <div class="toggle"><input type="checkbox" id="subLifetime" /><span class="toggle-track"></span></div>
+            </label>
+            <label class="switch-row">
+              <div class="switch-row-text"><strong data-t="swBanner">ميزة البانر العلوي</strong><span data-t="swBannerD">صور العروض في المتجر</span></div>
+              <div class="toggle"><input type="checkbox" id="subCanBanner" /><span class="toggle-track"></span></div>
+            </label>
+            <label class="switch-row">
+              <div class="switch-row-text"><strong data-t="swFloating">ميزة البنر العائم</strong><span data-t="swFloatingD">قرار الإدارة فقط</span></div>
+              <div class="toggle"><input type="checkbox" id="subCanFloating" /><span class="toggle-track"></span></div>
+            </label>
+            <label class="switch-row span-2">
+              <div class="switch-row-text"><strong data-t="swTimed">كوبونات بوقت محدد</strong><span data-t="swTimedD">السماح بعروض محددة بزمن</span></div>
+              <div class="toggle"><input type="checkbox" id="subCanTimed" /><span class="toggle-track"></span></div>
+            </label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="shopSubModal" data-t="cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveShopSubBtn" data-t="saveChanges">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Shop Slug / Link -->
+  <div class="modal-backdrop" id="slugModal">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <div class="modal-title" data-t="editSlugTitle">تعديل رابط المتجر</div>
+        <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="slugModal">✕</button>
+      </div>
+      <form id="slugForm">
+        <div class="modal-body">
+          <div id="slugShopLabel" style="font-weight:700;">—</div>
+          <div class="field">
+            <label for="newSlugInput" data-t="newSlugLabel">الرابط الجديد (إنجليزي وأرقام وشرطة فقط)</label>
+            <input class="input mono" id="newSlugInput" maxlength="40" placeholder="my-waffle-shop" required />
+            <span class="hint mono" id="slugPreview">https://wafora.wasmer.app/?shop=</span>
+          </div>
+          <p class="hint" data-t="slugTransferNote">سيتم نقل عداد الزيارات والطلبات للرابط الجديد وحذف الرابط القديم نهائياً.</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="slugModal" data-t="cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveSlugBtn" data-t="saveSlug">تحديث الرابط</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Client Access Credential -->
+  <div class="modal-backdrop" id="newCredModal">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <div class="modal-title" data-t="createClientBtn">إضافة عميل جديد</div>
+        <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="newCredModal">✕</button>
+      </div>
+      <form id="newCredForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="credUsername" data-t="credUserLabel">اسم المستخدم (إنجليزي/أرقام، 3 أحرف على الأقل)</label>
+            <input class="input mono" id="credUsername" maxlength="40" placeholder="ahmed_waffle" required />
+          </div>
+          <div class="field">
+            <label for="credPassword" data-t="credPassLabel">الرقم السري (4 أحرف على الأقل)</label>
+            <div style="display:flex;gap:8px;">
+              <input class="input mono" id="credPassword" maxlength="64" required style="flex:1;" />
+              <button type="button" class="btn btn-sm" id="genPassBtn" data-t="generate">توليد</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="credLabel" data-t="credLabelField">اسم العميل / ملاحظة</label>
+            <input class="input" id="credLabel" maxlength="100" placeholder="كافيه السعادة — أحمد" />
+          </div>
+          <div class="field">
+            <label for="credShopSelect" data-t="credShopField">ربط بمتجر حالي (اختياري)</label>
+            <select class="select" id="credShopSelect">
+              <option value="">— بدون ربط مسبق —</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="newCredModal" data-t="cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveNewCredBtn" data-t="createNow">إنشاء الحساب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Credential Password -->
+  <div class="modal-backdrop" id="resetPassModal">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <div class="modal-title" data-t="resetPassTitle">تغيير الرقم السري</div>
+        <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="resetPassModal">✕</button>
+      </div>
+      <form id="resetPassForm">
+        <div class="modal-body">
+          <div class="mono" id="resetPassUser" style="font-weight:700;">—</div>
+          <div class="field">
+            <label for="resetPassInput" data-t="newPassLabel">الرقم السري الجديد</label>
+            <div style="display:flex;gap:8px;">
+              <input class="input mono" id="resetPassInput" maxlength="64" required style="flex:1;" />
+              <button type="button" class="btn btn-sm" id="genResetPassBtn" data-t="generate">توليد</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="resetPassModal" data-t="cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveResetPassBtn" data-t="saveChanges">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    const FIREBASE_PROJECT_ID = "gen-lang-client-0446424530";
+    const FIREBASE_API_KEY = (typeof window !== "undefined" && window.WAFORA_FIREBASE_API_KEY) || "";
+    const _rawAuthDomain = (typeof window !== "undefined" && String(window.WAFORA_FIREBASE_AUTH_DOMAIN || "").trim()) || "";
+    const _hasCustomProxy = (typeof window !== "undefined" && window.WAFORA_USE_CUSTOM_AUTH_PROXY === true);
+    const FIREBASE_AUTH_DOMAIN = (_rawAuthDomain && (_hasCustomProxy || /\.(firebaseapp\.com|web\.app)$/i.test(_rawAuthDomain)))
+      ? _rawAuthDomain
+      : `${FIREBASE_PROJECT_ID}.firebaseapp.com`;
+    const FIRESTORE_DB_ID = "ai-studio-android-mahmoudi-04ae5def-75e3-4a38-84a4-bbc512f068ef";
+    const SUPER_ADMIN_EMAILS = ["virusahlawy@gmail.com", "mr.tibia.com@gmail.com"];
+    const SITE_ORIGIN = "https://wafora.wasmer.app";
+
+    const PLAN_TIERS = {
+      TRIAL_48H:   { ar: "تجريبي 48 ساعة", en: "48h Trial",     price: 0,    hours: 48,      maxProducts: 5,     maxOrders: 15,      maxEmployees: 2,  maxDevices: 1,  maxCoupons: 2,   timed: false, banner: false, cooldown: 168, lifetime: false },
+      MONTHLY:     { ar: "شهري (100)",     en: "Monthly (100)", price: 100,  hours: 720,     maxProducts: 150,   maxOrders: 5000,    maxEmployees: 5,  maxDevices: 3,  maxCoupons: 5,   timed: false, banner: false, cooldown: 168, lifetime: false },
+      PRO_MONTHLY: { ar: "برو شهري (200)", en: "Pro Monthly",   price: 200,  hours: 720,     maxProducts: 250,   maxOrders: 12000,   maxEmployees: 8,  maxDevices: 5,  maxCoupons: 25,  timed: true,  banner: true,  cooldown: 48,  lifetime: false },
+      QUARTERLY:   { ar: "3 شهور",         en: "3 Months",      price: 250,  hours: 2160,    maxProducts: 300,   maxOrders: 15000,   maxEmployees: 10, maxDevices: 5,  maxCoupons: 25,  timed: true,  banner: true,  cooldown: 48,  lifetime: false },
+      SEMIANNUAL:  { ar: "6 شهور",         en: "6 Months",      price: 450,  hours: 4320,    maxProducts: 500,   maxOrders: 30000,   maxEmployees: 15, maxDevices: 8,  maxCoupons: 50,  timed: true,  banner: true,  cooldown: 24,  lifetime: false },
+      ANNUAL:      { ar: "سنة (12 شهر)",   en: "12 Months",     price: 800,  hours: 8760,    maxProducts: 1000,  maxOrders: 100000,  maxEmployees: 25, maxDevices: 12, maxCoupons: 100, timed: true,  banner: true,  cooldown: 24,  lifetime: false },
+      LIFETIME:    { ar: "مدى الحياة",     en: "Lifetime",      price: 2000, hours: 0,       maxProducts: 10000, maxOrders: 1000000, maxEmployees: 50, maxDevices: 25, maxCoupons: 500, timed: true,  banner: true,  cooldown: 24,  lifetime: true  }
+    };
+
+    const I18N = {
+      ar: {
+        gateBadge: "بوابة الإدارة العليا",
+        gateTitle: "لوحة تحكم إدارة Wafora",
+        gateDesc: "سجّل الدخول بحساب Gmail الخاص بإدارة النظام للتحكم الكامل في المتاجر والاشتراكات والخصومات والروابط وإضافة العملاء.",
+        googleBtn: "المتابعة باستخدام حساب Gmail",
+        backSite: "← العودة للموقع",
+        checkingTitle: "جاري التحقق من صلاحية الإدارة...",
+        checkingDesc: "لحظات ويتم تحميل البيانات المباشرة.",
+        deniedBadge: "صلاحية مقيدة",
+        deniedTitle: "هذا الحساب ليس حساب إدارة",
+        switchAccount: "تبديل حساب Gmail",
+        sideSub: "إدارة المنصة والتطبيق",
+        openSite: "الموقع ↗",
+        homeShort: "الموقع",
+        signOut: "خروج",
+        live: "مباشر",
+        ovTitle: "نظرة عامة والخصومات",
+        ovSub: "ملخص مباشر لجميع المتاجر والاشتراكات مع تحكم فوري في عروض الخصم.",
+        addClientShort: "إضافة عميل",
+        sendBroadcastShort: "إشعار عام",
+        offerCardTitle: "خصم وعروض الاشتراكات العامة",
+        offerCardSub: "يظهر هذا الخصم تلقائياً لجميع المتاجر داخل التطبيق عند تفعيله.",
+        offerToggleTitle: "تفعيل عرض الخصم على الباقات",
+        offerToggleDesc: "عند الإيقاف تعود الأسعار الافتراضية للباقات فوراً.",
+        offerTitleAr: "عنوان العرض (عربي)",
+        offerTitleEn: "Offer Title (English)",
+        offerPercent: "نسبة الخصم (%)",
+        offerPercentHint: "من 0% إلى 90%",
+        offerEndsAt: "تاريخ ووقت انتهاء الخصم (اختياري)",
+        saveOffer: "حفظ إعدادات الخصم",
+        recentShopsTitle: "أحدث المتاجر والاشتراكات",
+        recentShopsSub: "إدارة سريعة لآخر المتاجر المسجلة.",
+        viewAll: "عرض الكل",
+        shopsTitle: "المتاجر والاشتراكات",
+        shopsSub: "تعديل الباقات والأسعار والصلاحيات وتاريخ الانتهاء وروابط المتاجر والبنر العائم.",
+        shopSearchPh: "ابحث باسم المتجر أو الرابط أو العنوان...",
+        accessTitle: "إضافة عملاء ومفاتيح الدخول",
+        accessSub: "أنشئ اسم مستخدم ورقم سري لتفعيل التطبيق لعميل جديد أو غيّر كلمة السر أو فك ربط Gmail.",
+        createClientBtn: "إضافة عميل جديد",
+        credSearchPh: "ابحث باسم المستخدم أو اسم العميل أو الإيميل...",
+        linksTitle: "الروابط القصيرة للمتاجر",
+        linksSub: "إدارة الروابط المباشرة وتغييرها وتفعيلها أو إيقافها ومراقبة الزيارات والطلبات.",
+        linkSearchPh: "ابحث بالرابط (slug) أو اسم المتجر...",
+        usersTitle: "المستخدمون والأجهزة",
+        usersSub: "متابعة الحسابات المسجلة وتغيير الصلاحيات وإيقاف أي جلسة جهاز عن بُعد.",
+        usersSubTab: "المستخدمون",
+        devicesSubTab: "الأجهزة النشطة",
+        userDevSearchPh: "ابحث بالإيميل أو الاسم أو نوع الجهاز...",
+        brdTitle: "الإشعارات العامة للمتاجر",
+        brdSub: "أرسل تنبيهاً فورياً لجميع أصحاب المتاجر أو المنتهية اشتراكاتهم داخل التطبيق.",
+        clearAll: "مسح الكل",
+        brdNewTitle: "إرسال إشعار جديد",
+        brdAudience: "الفئة المستهدفة",
+        brdTitleAr: "العنوان (عربي)",
+        brdTitleEn: "Title (English)",
+        brdBodyAr: "نص الرسالة (عربي)",
+        brdBodyEn: "Message (English)",
+        sendBrd: "إرسال الإشعار الآن",
+        auditTitle: "سجل العمليات والرقابة",
+        auditSub: "سجل تفصيلي لكل تغيير إداري أو اشتراك أو صلاحية على المنصة.",
+        clearLogs: "مسح السجل",
+        auditSearchPh: "ابحث بنوع العملية أو الإيميل أو التفاصيل...",
+        planTier: "الباقة",
+        planAutoHint: "تغيير الباقة يعبئ الحدود والسعر الافتراضي تلقائياً.",
+        subStatus: "حالة الاشتراك",
+        expiryDate: "تاريخ الانتهاء",
+        monthlyPrice: "السعر المخصص",
+        maxProducts: "أقصى منتجات",
+        maxOrders: "أقصى طلبات",
+        maxEmployees: "أقصى موظفين",
+        maxDevices: "أقصى أجهزة",
+        maxCoupons: "أقصى كوبونات",
+        slugCooldown: "مهلة تغيير الرابط (ساعات)",
+        swActive: "المتجر نشط",
+        swActiveD: "تشغيل التطبيق والمنيو",
+        swLifetime: "مدى الحياة",
+        swLifetimeD: "بدون تاريخ انتهاء",
+        swBanner: "ميزة البانر العلوي",
+        swBannerD: "صور العروض في المتجر",
+        swFloating: "ميزة البنر العائم",
+        swFloatingD: "قرار الإدارة فقط",
+        swTimed: "كوبونات بوقت محدد",
+        swTimedD: "السماح بعروض محددة بزمن",
+        cancel: "إلغاء",
+        saveChanges: "حفظ التعديلات",
+        editSlugTitle: "تعديل رابط المتجر",
+        newSlugLabel: "الرابط الجديد (إنجليزي وأرقام وشرطة فقط)",
+        slugTransferNote: "سيتم نقل عداد الزيارات والطلبات للرابط الجديد وحذف الرابط القديم نهائياً.",
+        saveSlug: "تحديث الرابط",
+        credUserLabel: "اسم المستخدم (إنجليزي/أرقام، 3 أحرف على الأقل)",
+        credPassLabel: "الرقم السري (4 أحرف على الأقل)",
+        generate: "توليد",
+        credLabelField: "اسم العميل / ملاحظة",
+        credShopField: "ربط بمتجر حالي (اختياري)",
+        createNow: "إنشاء الحساب",
+        resetPassTitle: "تغيير الرقم السري",
+        newPassLabel: "الرقم السري الجديد"
+      },
+      en: {
+        gateBadge: "Super Admin Portal",
+        gateTitle: "Wafora Admin Console",
+        gateDesc: "Sign in with your Super Admin Gmail account to manage shops, subscriptions, discounts, links, and client accounts.",
+        googleBtn: "Continue with Gmail",
+        backSite: "← Back to Website",
+        checkingTitle: "Verifying admin access...",
+        checkingDesc: "Loading live platform data.",
+        deniedBadge: "Restricted",
+        deniedTitle: "Not an Admin Account",
+        switchAccount: "Switch Gmail Account",
+        sideSub: "Platform & App Control",
+        openSite: "Website ↗",
+        homeShort: "Site",
+        signOut: "Sign out",
+        live: "Live",
+        ovTitle: "Overview & Discounts",
+        ovSub: "Live summary across all shops with instant subscription discount controls.",
+        addClientShort: "Add Client",
+        sendBroadcastShort: "Broadcast",
+        offerCardTitle: "Global Subscription Discount",
+        offerCardSub: "Displayed automatically inside the app for all shops when active.",
+        offerToggleTitle: "Enable subscription discount offer",
+        offerToggleDesc: "When off, default plan prices apply immediately.",
+        offerTitleAr: "Offer Title (Arabic)",
+        offerTitleEn: "Offer Title (English)",
+        offerPercent: "Discount Percent (%)",
+        offerPercentHint: "0% to 90%",
+        offerEndsAt: "Ends At (Optional)",
+        saveOffer: "Save Discount Settings",
+        recentShopsTitle: "Recent Shops",
+        recentShopsSub: "Quick management for newly registered stores.",
+        viewAll: "View All",
+        shopsTitle: "Shops & Subscriptions",
+        shopsSub: "Edit plans, pricing, limits, expiry dates, links, and floating banner access.",
+        shopSearchPh: "Search shop name, slug, or address...",
+        accessTitle: "Clients & Access Keys",
+        accessSub: "Create username/password credentials to activate new clients, rotate passwords, or unbind Gmail.",
+        createClientBtn: "Add New Client",
+        credSearchPh: "Search username, client label, or email...",
+        linksTitle: "Short Links",
+        linksSub: "Manage storefront links, toggle active state, rename, and monitor visits/orders.",
+        linkSearchPh: "Search slug or shop name...",
+        usersTitle: "Users & Devices",
+        usersSub: "Inspect registered accounts, update roles, and revoke active device sessions.",
+        usersSubTab: "Users",
+        devicesSubTab: "Devices",
+        userDevSearchPh: "Search email, name, or device model...",
+        brdTitle: "Platform Broadcasts",
+        brdSub: "Send instant announcements to all merchants or expired accounts inside the app.",
+        clearAll: "Clear All",
+        brdNewTitle: "Send New Broadcast",
+        brdAudience: "Target Audience",
+        brdTitleAr: "Title (Arabic)",
+        brdTitleEn: "Title (English)",
+        brdBodyAr: "Message (Arabic)",
+        brdBodyEn: "Message (English)",
+        sendBrd: "Send Broadcast Now",
+        auditTitle: "Audit Logs",
+        auditSub: "Immutable trail of administrative actions across the platform.",
+        clearLogs: "Clear Logs",
+        auditSearchPh: "Search action, email, or details...",
+        planTier: "Plan Tier",
+        planAutoHint: "Changing the plan pre-fills default limits and price.",
+        subStatus: "Subscription Status",
+        expiryDate: "Expiry Date",
+        monthlyPrice: "Custom Price",
+        maxProducts: "Max Products",
+        maxOrders: "Max Orders",
+        maxEmployees: "Max Employees",
+        maxDevices: "Max Devices",
+        maxCoupons: "Max Coupons",
+        slugCooldown: "Slug Cooldown (hrs)",
+        swActive: "Shop Active",
+        swActiveD: "Enable app & storefront",
+        swLifetime: "Lifetime",
+        swLifetimeD: "No expiry date",
+        swBanner: "Top Banner",
+        swBannerD: "Promo banners on storefront",
+        swFloating: "Floating Banner",
+        swFloatingD: "Admin-granted entitlement",
+        swTimed: "Timed Coupons",
+        swTimedD: "Allow expiring coupons",
+        cancel: "Cancel",
+        saveChanges: "Save Changes",
+        editSlugTitle: "Edit Shop Link",
+        newSlugLabel: "New Slug (lowercase, numbers, hyphen)",
+        slugTransferNote: "Visits and conversions move to the new link and the old link is deleted.",
+        saveSlug: "Update Link",
+        credUserLabel: "Username (a-z, 0-9, _ or -, min 3 chars)",
+        credPassLabel: "Password (min 4 chars)",
+        generate: "Generate",
+        credLabelField: "Client Label / Note",
+        credShopField: "Link Existing Shop (Optional)",
+        createNow: "Create Client",
+        resetPassTitle: "Reset Password",
+        newPassLabel: "New Password"
+      }
+    };
+
+    const TABS = [
+      { id: "overview",   ico: "📊", ar: "نظرة عامة",  en: "Overview" },
+      { id: "shops",      ico: "🏪", ar: "المتاجر",    en: "Shops",      count: () => state.shops.length },
+      { id: "access",     ico: "🔑", ar: "العملاء",    en: "Clients",    count: () => state.creds.length },
+      { id: "links",      ico: "🔗", ar: "الروابط",    en: "Links",      count: () => state.links.length },
+      { id: "users",      ico: "👥", ar: "المستخدمون", en: "Users",      count: () => state.users.length },
+      { id: "broadcasts", ico: "📣", ar: "الإشعارات",  en: "Broadcasts", count: () => state.broadcasts.length },
+      { id: "audit",      ico: "📋", ar: "السجل",      en: "Audit",      count: () => state.audits.length }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    let lang = (() => { try { return localStorage.getItem("wafora_lang") === "en" ? "en" : "ar"; } catch (_) { return "ar"; } })();
+    let theme = (() => { try { return localStorage.getItem("wafora_theme") === "dark" ? "dark" : "light"; } catch (_) { return "light"; } })();
+    let activeTab = "overview";
+    let userSubView = "users";
+    let shopFilter = "ALL";
+    let credFilter = "ALL";
+    let editingShopId = null;
+    let editingSlugShopId = null;
+    let resettingCredUsername = null;
+
+    let sdk = null;
+    let adminUser = null;
+    let unsubs = [];
+
+    const state = {
+      shops: [],
+      links: [],
+      users: [],
+      devices: [],
+      broadcasts: [],
+      audits: [],
+      creds: [],
+      offer: null
+    };
+
+    function applyTheme(next) {
+      theme = next === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+      const meta = $("themeMeta");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#14100D" : "#FAF6F0");
+      try { localStorage.setItem("wafora_theme", theme); } catch (_) {}
+    }
+
+    function applyLang(next) {
+      lang = next === "en" ? "en" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      try { localStorage.setItem("wafora_lang", lang); } catch (_) {}
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-t]").forEach(el => {
+        const k = el.getAttribute("data-t");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll("[data-tp]").forEach(el => {
+        const k = el.getAttribute("data-tp");
+        if (dict[k]) el.setAttribute("placeholder", dict[k]);
+      });
+      if ($("langBtn")) $("langBtn").textContent = lang === "ar" ? "EN" : "ع";
+      if ($("gateLangBtn")) $("gateLangBtn").textContent = lang === "ar" ? "EN" : "ع";
+      populatePlanSelect();
+      renderNav();
+      renderAll();
+    }
+
+    function toast(msg, tone = "") {
+      const box = $("toastStack");
+      if (!box) return;
+      const el = document.createElement("div");
+      el.className = `toast ${tone}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.2s"; setTimeout(() => el.remove(), 220); }, 3600);
+    }
+
+    function setGateAlert(tone, msg) {
+      const el = $("gateAlert");
+      if (!el) return;
+      if (!msg) { el.className = "gate-alert"; el.textContent = ""; return; }
+      el.className = `gate-alert show ${tone}`;
+      el.textContent = msg;
+    }
+
+    function showGate(mode) {
+      $("authGate").style.display = "flex";
+      $("adminShell").classList.remove("active");
+      $("gateSignInBox").style.display = mode === "signin" ? "block" : "none";
+      $("gateLoadingBox").style.display = mode === "loading" ? "block" : "none";
+      $("gateDeniedBox").style.display = mode === "denied" ? "block" : "none";
+    }
+
+    function openModal(id) { $(id)?.classList.add("open"); }
+    function closeModal(id) { $(id)?.classList.remove("open"); }
+
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); });
+    });
+
+    function tsToMillis(v) {
+      if (!v) return 0;
+      if (typeof v.toMillis === "function") return v.toMillis();
+      if (typeof v.seconds === "number") return v.seconds * 1000;
+      if (typeof v === "number") return v;
+      const p = Date.parse(v);
+      return Number.isNaN(p) ? 0 : p;
+    }
+
+    function fmtDate(ms) {
+      if (!ms || ms <= 0) return "—";
+      try {
+        return new Date(ms).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", {
+          year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      } catch (_) { return new Date(ms).toISOString().slice(0, 16).replace("T", " "); }
+    }
+
+    function fmtDateOnly(ms) {
+      if (!ms || ms <= 0) return "";
+      const d = new Date(ms);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateEndMillis(label) {
+      const m = String(label || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return 0;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999).getTime();
+    }
+
+    function isSafeImg(raw) {
+      const s = String(raw || "").trim();
+      return s.length <= 160000 && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s);
+    }
+
+    function normalizeUsername(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "").slice(0, 40);
+    }
+
+    function normalizeSlug(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9\-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    }
+
+    function randomPassword(len = 8) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => chars[b % chars.length]).join("");
+    }
+
+    async function computeProofId(username, password) {
+      const cleanUser = normalizeUsername(username);
+      const data = new TextEncoder().encode(`${cleanUser}::${password}`);
+      const hashBuf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function resolveShopStatus(s) {
+      if (s.subscriptionStatus === "SUSPENDED" || s.active === false) return "SUSPENDED";
+      if (s.isLifetime === true || s.planTier === "LIFETIME") return "LIFETIME";
+      const exp = Number(s.expiryAtMillis || 0) || parseDateEndMillis(s.expiryDateLabel);
+      if (exp > 0 && exp < Date.now()) return "EXPIRED";
+      if (s.subscriptionStatus === "EXPIRED") return "EXPIRED";
+      if (s.subscriptionStatus === "TRIAL" || s.planTier === "TRIAL" || s.planTier === "TRIAL_48H") return "TRIAL";
+      return "ACTIVE";
+    }
+
+    function statusBadge(st) {
+      const map = {
+        ACTIVE:    { cls: "ok",      ar: "نشط",        en: "Active" },
+        LIFETIME:  { cls: "accent",  ar: "مدى الحياة", en: "Lifetime" },
+        TRIAL:     { cls: "info",    ar: "تجريبي",     en: "Trial" },
+        EXPIRED:   { cls: "warn",    ar: "منتهي",      en: "Expired" },
+        SUSPENDED: { cls: "danger",  ar: "موقوف",      en: "Suspended" }
+      };
+      const m = map[st] || { cls: "neutral", ar: st, en: st };
+      return `<span class="badge ${m.cls}">${esc(lang === "ar" ? m.ar : m.en)}</span>`;
+    }
+
+    function tierLabel(raw) {
+      const k = raw === "TRIAL" ? "TRIAL_48H" : raw;
+      const t = PLAN_TIERS[k];
+      return t ? (lang === "ar" ? t.ar : t.en) : (raw || "—");
+    }
+
+    function populatePlanSelect() {
+      const sel = $("subPlanTier");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = Object.entries(PLAN_TIERS).map(([k, v]) =>
+        `<option value="${esc(k)}">${esc(lang === "ar" ? v.ar : v.en)}</option>`
+      ).join("");
+      if (prev && PLAN_TIERS[prev]) sel.value = prev;
+    }
+
+    async function writeAudit(shopId, action, target, details) {
+      if (!sdk || !adminUser) return;
+      try {
+        const logId = `aud_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        await sdk.setDoc(sdk.doc(sdk.db, "audit_logs", logId), {
+          actorUid: adminUser.uid,
+          actorEmail: String(adminUser.email || "admin").slice(0, 180),
+          shopId: shopId ? String(shopId).slice(0, 128) : "",
+          action: String(action).slice(0, 80),
+          target: String(target || "-").slice(0, 120),
+          details: String(details || "").slice(0, 500),
+          createdAt: sdk.serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Audit write skipped:", e);
+      }
+    }
+
+    // Navigation
+    function renderNav() {
+      const side = $("sideNav");
+      const mob = $("mobileTabs");
+      const activeObj = TABS.find(t => t.id === activeTab) || TABS[0];
+      $("topbarTitle").textContent = lang === "ar" ? activeObj.ar : activeObj.en;
+
+      if (side) {
+        side.innerHTML = TABS.map(t => {
+          const c = t.count ? t.count() : null;
+          return `<button type="button" class="nav-item ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">
+            <span class="nav-item-main"><span class="nav-item-ico">${t.ico}</span><span>${esc(lang === "ar" ? t.ar : t.en)}</span></span>
+            ${c !== null ? `<span class="nav-badge">${c}</span>` : ""}
+          </button>`;
+        }).join("");
+        side.querySelectorAll("[data-tab]").forEach(btn => {
+          btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+        });
+      }
+
+      if (mob) {
+        mob.innerHTML = TABS.map(t => {
+          const c = t.count ? t.count() : null;
+          return `<button type="button" class="m-tab ${t.id === activeTab ? "active" : ""}" data-tab="${t.id}">${t.ico} ${esc(lang === "ar" ? t.ar : t.en)}${c !== null ? ` (${c})` : ""}</button>`;
+        }).join("");
+        mob.querySelectorAll("[data-tab]").forEach(btn => {
+          btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+        });
+      }
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${id}`));
+      renderNav();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Firebase SDK & Auth
+    async function initSdk() {
+      if (sdk) return sdk;
+      if (!FIREBASE_API_KEY) {
+        setGateAlert("warn", lang === "ar"
+          ? "ملف config.js غير مضبوط بعد (window.WAFORA_FIREBASE_API_KEY)."
+          : "config.js is missing window.WAFORA_FIREBASE_API_KEY.");
+        return null;
+      }
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp({
+        apiKey: FIREBASE_API_KEY,
+        authDomain: FIREBASE_AUTH_DOMAIN,
+        projectId: FIREBASE_PROJECT_ID
+      });
+      const auth = authMod.getAuth(app);
+      const db = fsMod.initializeFirestore(app, {}, FIRESTORE_DB_ID);
+      sdk = { app, auth, db, ...authMod, ...fsMod };
+      return sdk;
+    }
+
+    async function verifyAndStart(user) {
+      if (!user) { stopListeners(); showGate("signin"); return; }
+      showGate("loading");
+      adminUser = user;
+      const email = String(user.email || "").trim().toLowerCase();
+      let allowed = Boolean(user.emailVerified) && SUPER_ADMIN_EMAILS.includes(email);
+      if (!allowed) {
+        try {
+          const [admSnap, uSnap] = await Promise.all([
+            sdk.getDoc(sdk.doc(sdk.db, "admins", user.uid)).catch(() => null),
+            sdk.getDoc(sdk.doc(sdk.db, "users", user.uid)).catch(() => null)
+          ]);
+          if ((admSnap && admSnap.exists()) || (uSnap && uSnap.exists() && String(uSnap.data()?.role || "").toUpperCase() === "SUPER_ADMIN")) {
+            allowed = true;
+          }
+        } catch (_) {}
+      }
+      if (!allowed) {
+        stopListeners();
+        $("deniedEmailDesc").textContent = `${email || user.uid} — ${lang === "ar" ? "يرجى الدخول بحساب الإدارة المعتمد." : "Please sign in with an authorized Super Admin account."}`;
+        showGate("denied");
+        return;
+      }
+
+      $("sideAvatar").src = user.photoURL || "./wafora-logo.jpg";
+      $("sideName").textContent = user.displayName || "Super Admin";
+      $("sideEmail").textContent = user.email || "";
+      $("authGate").style.display = "none";
+      $("adminShell").classList.add("active");
+      startListeners();
+    }
+
+    function stopListeners() {
+      unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    }
+
+    function startListeners() {
+      stopListeners();
+      const { db, collection, doc, onSnapshot, query, orderBy, limit } = sdk;
+
+      unsubs.push(onSnapshot(collection(db, "shops"), snap => {
+        state.shops = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt));
+        renderNav(); renderOverview(); renderShops(); populateCredShopSelect();
+      }, e => toast(lang === "ar" ? `تعذر قراءة المتاجر: ${e.message}` : e.message, "err")));
+
+      unsubs.push(onSnapshot(collection(db, "short_links"), snap => {
+        state.links = snap.docs.map(d => ({ id: d.id, slug: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => Number(b.visits || 0) - Number(a.visits || 0));
+        renderNav(); renderLinks();
+      }, e => console.warn("links err", e)));
+
+      unsubs.push(onSnapshot(collection(db, "users"), snap => {
+        state.users = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => tsToMillis(b.lastLoginAt || b.updatedAt) - tsToMillis(a.lastLoginAt || a.updatedAt));
+        renderNav(); renderOverview(); renderUsersAndDevices();
+      }, e => console.warn("users err", e)));
+
+      unsubs.push(onSnapshot(collection(db, "devices"), snap => {
+        state.devices = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => tsToMillis(b.lastSeenAt || b.createdAt) - tsToMillis(a.lastSeenAt || a.createdAt));
+        renderOverview(); renderUsersAndDevices();
+      }, e => console.warn("devices err", e)));
+
+      unsubs.push(onSnapshot(collection(db, "broadcasts"), snap => {
+        state.broadcasts = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt));
+        renderNav(); renderBroadcasts();
+      }, e => console.warn("broadcasts err", e)));
+
+      unsubs.push(onSnapshot(query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(150)), snap => {
+        state.audits = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+        renderNav(); renderAudit();
+      }, () => {
+        // Fallback without orderBy index
+        unsubs.push(onSnapshot(collection(db, "audit_logs"), snap => {
+          state.audits = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+            .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt)).slice(0, 150);
+          renderNav(); renderAudit();
+        }, e => console.warn("audit err", e)));
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "access_credentials"), snap => {
+        state.creds = snap.docs.map(d => ({ id: d.id, username: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt));
+        renderNav(); renderOverview(); renderCreds();
+      }, e => console.warn("creds err", e)));
+
+      unsubs.push(onSnapshot(doc(db, "platform_config", "subscription_offer"), snap => {
+        state.offer = snap.exists() ? (snap.data() || {}) : null;
+        renderOfferForm();
+      }, e => console.warn("offer err", e)));
+    }
+
+    // Renderers
+    function renderAll() {
+      renderOverview();
+      renderOfferForm();
+      renderShops();
+      renderCreds();
+      renderLinks();
+      renderUsersAndDevices();
+      renderBroadcasts();
+      renderAudit();
+      populateCredShopSelect();
+    }
+
+    function renderOverview() {
+      const total = state.shops.length;
+      const activeCount = state.shops.filter(s => ["ACTIVE", "LIFETIME"].includes(resolveShopStatus(s))).length;
+      const trialCount = state.shops.filter(s => resolveShopStatus(s) === "TRIAL").length;
+      const expiredCount = state.shops.filter(s => ["EXPIRED", "SUSPENDED"].includes(resolveShopStatus(s))).length;
+      const orders = state.shops.reduce((acc, s) => acc + Number(s.orderCount || 0), 0);
+      const visits = state.shops.reduce((acc, s) => acc + Number(s.visitCount || 0), 0);
+      const activeDevs = state.devices.filter(d => !d.revoked).length;
+
+      $("kpiGrid").innerHTML = [
+        { label: lang === "ar" ? "إجمالي المتاجر" : "Total Shops", val: total, hint: `${activeCount} ${lang === "ar" ? "نشط" : "active"} • ${trialCount} ${lang === "ar" ? "تجريبي" : "trial"}`, cls: "" },
+        { label: lang === "ar" ? "منتهي / موقوف" : "Expired / Suspended", val: expiredCount, hint: `${state.creds.length} ${lang === "ar" ? "مفتاح عميل" : "client keys"}`, cls: expiredCount > 0 ? "danger" : "ok" },
+        { label: lang === "ar" ? "إجمالي الطلبات" : "Total Orders", val: orders.toLocaleString(), hint: `${visits.toLocaleString()} ${lang === "ar" ? "زيارة" : "visits"}`, cls: "accent" },
+        { label: lang === "ar" ? "المستخدمون والأجهزة" : "Users & Devices", val: state.users.length, hint: `${activeDevs} ${lang === "ar" ? "جهاز متصل" : "active devices"}`, cls: "ok" }
+      ].map(k => `<div class="kpi-card">
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val ${k.cls}">${esc(k.val)}</div>
+        <div class="kpi-hint">${esc(k.hint)}</div>
+      </div>`).join("");
+
+      const recent = state.shops.slice(0, 5);
+      $("overviewRecentShops").innerHTML = recent.length
+        ? recent.map(shopRowHtml).join("")
+        : `<div class="empty">${lang === "ar" ? "لا توجد متاجر مسجلة بعد." : "No shops registered yet."}</div>`;
+      bindShopRowActions($("overviewRecentShops"));
+    }
+
+    function renderOfferForm() {
+      const o = state.offer || {};
+      const active = o.active === true;
+      $("offerActive").checked = active;
+      $("offerTitleAr").value = o.offerTitleAr || "";
+      $("offerTitleEn").value = o.offerTitleEn || "";
+      $("offerPercent").value = o.discountPercent != null ? String(o.discountPercent) : "0";
+      const endsMs = Number(o.discountEndsAtMillis || 0);
+      if (endsMs > 0) {
+        const d = new Date(endsMs - new Date().getTimezoneOffset() * 60000);
+        $("offerEndsAt").value = d.toISOString().slice(0, 16);
+      } else {
+        $("offerEndsAt").value = "";
+      }
+      const badge = $("offerStatusBadge");
+      if (active && Number(o.discountPercent || 0) > 0) {
+        badge.className = "badge ok";
+        badge.textContent = lang === "ar" ? `نشط • خصم ${o.discountPercent}%` : `Active • ${o.discountPercent}% OFF`;
+      } else {
+        badge.className = "badge neutral";
+        badge.textContent = lang === "ar" ? "متوقف" : "Inactive";
+      }
+    }
+
+    function shopRowHtml(s) {
+      const st = resolveShopStatus(s);
+      const name = (lang === "ar" ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)) || "Wafora";
+      const initials = name.trim().slice(0, 2).toUpperCase();
+      const avatar = isSafeImg(s.logoDataUrl) ? `<img src="${esc(s.logoDataUrl)}" alt="" />` : esc(initials);
+      const expText = st === "LIFETIME"
+        ? (lang === "ar" ? "مدى الحياة" : "Lifetime")
+        : (s.expiryDateLabel && s.expiryDateLabel !== "LIFETIME"
+            ? s.expiryDateLabel
+            : (s.expiryAtMillis ? fmtDateOnly(Number(s.expiryAtMillis)) : "—"));
+      const slug = s.shortSlug || "";
+      const liveUrl = slug ? `${SITE_ORIGIN}/?shop=${encodeURIComponent(slug)}` : "";
+      const floatOn = s.canUseFloatingBanner === true;
+      return `<div class="item-row">
+        <div class="item-row-top">
+          <div class="item-identity">
+            <div class="shop-avatar">${avatar}</div>
+            <div style="min-width:0;">
+              <div class="item-title">${esc(name)}</div>
+              <div class="item-meta">
+                ${slug ? `<span class="mono">?shop=${esc(slug)}</span>` : ""}
+                ${s.address ? `<span>• ${esc(s.address)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="item-badges">
+            ${statusBadge(st)}
+            <span class="badge neutral">${esc(tierLabel(s.planTier))}</span>
+            ${floatOn ? `<span class="badge accent">${lang === "ar" ? "بنر عائم" : "Floating"}</span>` : ""}
+          </div>
+        </div>
+        <div class="item-stats">
+          <div class="stat-mini"><small>${lang === "ar" ? "الانتهاء" : "Expiry"}</small><strong class="mono">${esc(expText)}</strong></div>
+          <div class="stat-mini"><small>${lang === "ar" ? "السعر" : "Price"}</small><strong class="num">${esc(s.monthlyPrice ?? 0)} ${esc(s.currency || "EGP")}</strong></div>
+          <div class="stat-mini"><small>${lang === "ar" ? "الطلبات" : "Orders"}</small><strong class="num">${esc(s.orderCount ?? 0)} / ${esc(s.maxOrders ?? "∞")}</strong></div>
+          <div class="stat-mini"><small>${lang === "ar" ? "الزيارات" : "Visits"}</small><strong class="num">${esc(s.visitCount ?? 0)}</strong></div>
+          <div class="stat-mini"><small>${lang === "ar" ? "الحدود (منتج/موظف/جهاز)" : "Limits (P/E/D)"}</small><strong class="mono">${esc(s.maxProducts ?? "—")}/${esc(s.maxEmployees ?? "—")}/${esc(s.maxDevices ?? "—")}</strong></div>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-sm btn-primary" data-shop-sub="${esc(s.id)}">⚙️ ${lang === "ar" ? "إدارة الاشتراك" : "Manage Plan"}</button>
+          <button type="button" class="btn btn-sm" data-shop-slug="${esc(s.id)}">🔗 ${lang === "ar" ? "تعديل الرابط" : "Edit Link"}</button>
+          <button type="button" class="btn btn-sm ${floatOn ? "btn-ok" : ""}" data-shop-float="${esc(s.id)}">${floatOn ? "✓ " : ""}${lang === "ar" ? "بنر عائم" : "Floating Banner"}</button>
+          ${liveUrl ? `<a class="btn btn-sm" href="${esc(liveUrl)}" target="_blank" rel="noopener">↗ ${lang === "ar" ? "فتح المتجر" : "Open"}</a>` : ""}
+          <button type="button" class="btn btn-sm btn-danger" data-shop-del="${esc(s.id)}">${lang === "ar" ? "حذف" : "Delete"}</button>
+        </div>
+      </div>`;
+    }
+
+    function bindShopRowActions(container) {
+      container.querySelectorAll("[data-shop-sub]").forEach(btn => {
+        btn.onclick = () => openShopSubModal(btn.getAttribute("data-shop-sub"));
+      });
+      container.querySelectorAll("[data-shop-slug]").forEach(btn => {
+        btn.onclick = () => openSlugModal(btn.getAttribute("data-shop-slug"));
+      });
+      container.querySelectorAll("[data-shop-float]").forEach(btn => {
+        btn.onclick = () => toggleShopFloatingBanner(btn.getAttribute("data-shop-float"));
+      });
+      container.querySelectorAll("[data-shop-del]").forEach(btn => {
+        btn.onclick = () => deleteShop(btn.getAttribute("data-shop-del"));
+      });
+    }
+
+    function renderShops() {
+      const filters = [
+        { id: "ALL", ar: "الكل", en: "All" },
+        { id: "ACTIVE", ar: "نشط", en: "Active" },
+        { id: "LIFETIME", ar: "مدى الحياة", en: "Lifetime" },
+        { id: "TRIAL", ar: "تجريبي", en: "Trial" },
+        { id: "EXPIRED", ar: "منتهي", en: "Expired" },
+        { id: "SUSPENDED", ar: "موقوف", en: "Suspended" }
+      ];
+      $("shopFilterChips").innerHTML = filters.map(f =>
+        `<button type="button" class="chip ${shopFilter === f.id ? "active" : ""}" data-sf="${f.id}">${esc(lang === "ar" ? f.ar : f.en)}</button>`
+      ).join("");
+      $("shopFilterChips").querySelectorAll("[data-sf]").forEach(btn => {
+        btn.onclick = () => { shopFilter = btn.getAttribute("data-sf"); renderShops(); };
+      });
+
+      const q = ($("shopSearch").value || "").trim().toLowerCase();
+      const filtered = state.shops.filter(s => {
+        if (shopFilter !== "ALL" && resolveShopStatus(s) !== shopFilter) return false;
+        if (!q) return true;
+        return [s.nameAr, s.nameEn, s.shortSlug, s.address, s.id, s.ownerId].some(v => String(v || "").toLowerCase().includes(q));
+      });
+      $("shopsList").innerHTML = filtered.length
+        ? filtered.map(shopRowHtml).join("")
+        : `<div class="empty">${lang === "ar" ? "لا توجد متاجر مطابقة للبحث." : "No matching shops found."}</div>`;
+      bindShopRowActions($("shopsList"));
+    }
+
+    function populateCredShopSelect() {
+      const sel = $("credShopSelect");
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">— ${lang === "ar" ? "بدون ربط مسبق" : "No linked shop yet"} —</option>` +
+        state.shops.map(s => `<option value="${esc(s.id)}">${esc(s.nameAr || s.nameEn || s.id)} (${esc(s.shortSlug || s.id)})</option>`).join("");
+      sel.value = cur;
+    }
+
+    function renderCreds() {
+      const filters = [
+        { id: "ALL", ar: "الكل", en: "All" },
+        { id: "ACTIVE", ar: "نشط", en: "Active" },
+        { id: "BOUND", ar: "مربوط بـ Gmail", en: "Bound" },
+        { id: "UNBOUND", ar: "غير مربوط", en: "Unbound" },
+        { id: "DISABLED", ar: "معطّل", en: "Disabled" }
+      ];
+      $("credFilterChips").innerHTML = filters.map(f =>
+        `<button type="button" class="chip ${credFilter === f.id ? "active" : ""}" data-cf="${f.id}">${esc(lang === "ar" ? f.ar : f.en)}</button>`
+      ).join("");
+      $("credFilterChips").querySelectorAll("[data-cf]").forEach(btn => {
+        btn.onclick = () => { credFilter = btn.getAttribute("data-cf"); renderCreds(); };
+      });
+
+      const q = ($("credSearch").value || "").trim().toLowerCase();
+      const list = state.creds.filter(c => {
+        const bound = Boolean(c.boundUid);
+        if (credFilter === "ACTIVE" && c.active === false) return false;
+        if (credFilter === "DISABLED" && c.active !== false) return false;
+        if (credFilter === "BOUND" && !bound) return false;
+        if (credFilter === "UNBOUND" && bound) return false;
+        if (!q) return true;
+        return [c.username, c.label, c.boundEmail, c.shopId].some(v => String(v || "").toLowerCase().includes(q));
+      });
+
+      $("credsList").innerHTML = list.length ? list.map(c => {
+        const isActive = c.active !== false;
+        const isBound = Boolean(c.boundUid);
+        const linkedShop = state.shops.find(s => s.id === c.shopId);
+        return `<div class="item-row">
+          <div class="item-row-top">
+            <div style="min-width:0;">
+              <div class="item-title mono">${esc(c.username)}</div>
+              <div class="item-meta">
+                ${c.label ? `<span>${esc(c.label)}</span>` : ""}
+                ${linkedShop ? `<span>• 🏪 ${esc(linkedShop.nameAr || linkedShop.nameEn)}</span>` : ""}
+              </div>
+              <div class="item-meta" style="margin-top:4px;">
+                ${isBound ? `<span class="badge ok">📧 ${esc(c.boundEmail || c.boundUid)}</span>` : `<span class="badge neutral">${lang === "ar" ? "غير مربوط بحساب Gmail بعد" : "Not bound to Gmail yet"}</span>`}
+              </div>
+            </div>
+            <div class="item-badges">
+              <span class="badge ${isActive ? "ok" : "danger"}">${isActive ? (lang === "ar" ? "نشط" : "Active") : (lang === "ar" ? "معطّل" : "Disabled")}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-cred-reset="${esc(c.username)}">🔄 ${lang === "ar" ? "تغيير الرقم السري" : "Reset Password"}</button>
+            ${isBound ? `<button type="button" class="btn btn-sm" data-cred-unbind="${esc(c.username)}">🔓 ${lang === "ar" ? "فك الربط" : "Unbind"}</button>` : ""}
+            <button type="button" class="btn btn-sm" data-cred-toggle="${esc(c.username)}">${isActive ? (lang === "ar" ? "تعطيل" : "Disable") : (lang === "ar" ? "تفعيل" : "Enable")}</button>
+            <button type="button" class="btn btn-sm btn-danger" data-cred-del="${esc(c.username)}">${lang === "ar" ? "حذف" : "Delete"}</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="empty">${lang === "ar" ? "لا توجد مفاتيح عملاء بعد — اضغط «إضافة عميل جديد»." : "No client keys yet — tap Add New Client."}</div>`;
+
+      $("credsList").querySelectorAll("[data-cred-reset]").forEach(btn => {
+        btn.onclick = () => {
+          resettingCredUsername = btn.getAttribute("data-cred-reset");
+          $("resetPassUser").textContent = resettingCredUsername;
+          $("resetPassInput").value = randomPassword(8);
+          openModal("resetPassModal");
+        };
+      });
+      $("credsList").querySelectorAll("[data-cred-unbind]").forEach(btn => {
+        btn.onclick = () => unbindCred(btn.getAttribute("data-cred-unbind"));
+      });
+      $("credsList").querySelectorAll("[data-cred-toggle]").forEach(btn => {
+        btn.onclick = () => toggleCred(btn.getAttribute("data-cred-toggle"));
+      });
+      $("credsList").querySelectorAll("[data-cred-del]").forEach(btn => {
+        btn.onclick = () => deleteCred(btn.getAttribute("data-cred-del"));
+      });
+    }
+
+    function renderLinks() {
+      const q = ($("linkSearch").value || "").trim().toLowerCase();
+      const list = state.links.filter(l => {
+        if (!q) return true;
+        const sh = state.shops.find(s => s.id === l.shopId);
+        return [l.slug, l.shopId, sh?.nameAr, sh?.nameEn].some(v => String(v || "").toLowerCase().includes(q));
+      });
+      $("linksList").innerHTML = list.length ? list.map(l => {
+        const sh = state.shops.find(s => s.id === l.shopId);
+        const url = `${SITE_ORIGIN}/?shop=${encodeURIComponent(l.slug)}`;
+        const active = l.active === true;
+        return `<div class="item-row">
+          <div class="item-row-top">
+            <div>
+              <div class="item-title mono">${esc(l.slug)}</div>
+              <div class="item-meta">
+                <span>${esc(sh ? (sh.nameAr || sh.nameEn) : l.shopId)}</span>
+                <span>• 👁 ${esc(l.visits ?? 0)}</span>
+                <span>• 🛒 ${esc(l.conversions ?? 0)}</span>
+              </div>
+            </div>
+            <span class="badge ${active ? "ok" : "danger"}">${active ? (lang === "ar" ? "فعال" : "Active") : (lang === "ar" ? "موقوف" : "Paused")}</span>
+          </div>
+          <div class="item-actions">
+            <a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener">↗ ${lang === "ar" ? "فتح" : "Open"}</a>
+            <button type="button" class="btn btn-sm" data-copy="${esc(url)}">📋 ${lang === "ar" ? "نسخ الرابط" : "Copy"}</button>
+            ${sh ? `<button type="button" class="btn btn-sm" data-link-rename="${esc(sh.id)}">✎ ${lang === "ar" ? "تغيير الاسم" : "Rename"}</button>` : ""}
+            <button type="button" class="btn btn-sm ${active ? "" : "btn-ok"}" data-link-toggle="${esc(l.slug)}">${active ? (lang === "ar" ? "إيقاف" : "Pause") : (lang === "ar" ? "تفعيل" : "Activate")}</button>
+            <button type="button" class="btn btn-sm btn-danger" data-link-del="${esc(l.slug)}">${lang === "ar" ? "حذف" : "Delete"}</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="empty">${lang === "ar" ? "لا توجد روابط قصيرة مطابقة." : "No matching short links."}</div>`;
+
+      $("linksList").querySelectorAll("[data-copy]").forEach(btn => {
+        btn.onclick = () => copyText(btn.getAttribute("data-copy"));
+      });
+      $("linksList").querySelectorAll("[data-link-rename]").forEach(btn => {
+        btn.onclick = () => openSlugModal(btn.getAttribute("data-link-rename"));
+      });
+      $("linksList").querySelectorAll("[data-link-toggle]").forEach(btn => {
+        btn.onclick = () => toggleShortLink(btn.getAttribute("data-link-toggle"));
+      });
+      $("linksList").querySelectorAll("[data-link-del]").forEach(btn => {
+        btn.onclick = () => deleteShortLink(btn.getAttribute("data-link-del"));
+      });
+    }
+
+    function renderUsersAndDevices() {
+      const q = ($("userDevSearch").value || "").trim().toLowerCase();
+      $("usersTableWrap").style.display = userSubView === "users" ? "block" : "none";
+      $("devicesTableWrap").style.display = userSubView === "devices" ? "block" : "none";
+      $("subUsersBtn").classList.toggle("active", userSubView === "users");
+      $("subDevicesBtn").classList.toggle("active", userSubView === "devices");
+
+      const uList = state.users.filter(u => !q || [u.email, u.displayName, u.role, u.shopId, u.deviceModel, u.appVersion].some(v => String(v || "").toLowerCase().includes(q)));
+      $("usersTableWrap").innerHTML = uList.length ? `<div class="table-wrap"><table>
+        <thead><tr>
+          <th>${lang === "ar" ? "المستخدم" : "User"}</th>
+          <th>${lang === "ar" ? "الصلاحية" : "Role"}</th>
+          <th>${lang === "ar" ? "الإصدار والجهاز" : "Version & Device"}</th>
+          <th>${lang === "ar" ? "آخر دخول" : "Last Login"}</th>
+        </tr></thead>
+        <tbody>
+          ${uList.map(u => `<tr>
+            <td><strong>${esc(u.displayName || "—")}</strong><div class="hint mono">${esc(u.email || u.id)}</div></td>
+            <td>
+              <select class="select" style="min-height:36px;padding:4px 8px;min-width:140px;" data-user-role="${esc(u.id)}">
+                ${["CUSTOMER", "SHOP_OWNER", "SHOP_MANAGER", "CASHIER", "KITCHEN", "DELIVERY", "SUPER_ADMIN"].map(r =>
+                  `<option value="${r}" ${String(u.role || "CUSTOMER") === r ? "selected" : ""}>${r}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td class="mono">${esc(u.appVersion ? `v${u.appVersion}` : "—")} • ${esc(u.deviceModel || "—")}</td>
+            <td class="hint">${esc(fmtDate(tsToMillis(u.lastLoginAt || u.updatedAt)))}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : `<div class="empty">${lang === "ar" ? "لا يوجد مستخدمون مطابقون." : "No matching users."}</div>`;
+
+      $("usersTableWrap").querySelectorAll("[data-user-role]").forEach(sel => {
+        sel.onchange = () => updateUserRole(sel.getAttribute("data-user-role"), sel.value);
+      });
+
+      const dList = state.devices.filter(d => !q || [d.email, d.deviceModel, d.osVersion, d.appVersion, d.shopId].some(v => String(v || "").toLowerCase().includes(q)));
+      $("devicesTableWrap").innerHTML = dList.length ? `<div class="table-wrap"><table>
+        <thead><tr>
+          <th>${lang === "ar" ? "الحساب" : "Account"}</th>
+          <th>${lang === "ar" ? "الجهاز والنظام" : "Device & OS"}</th>
+          <th>${lang === "ar" ? "الحالة" : "Status"}</th>
+          <th>${lang === "ar" ? "إجراء" : "Action"}</th>
+        </tr></thead>
+        <tbody>
+          ${dList.map(d => `<tr>
+            <td><span class="mono">${esc(d.email || d.userId)}</span><div class="hint">${esc(fmtDate(tsToMillis(d.lastSeenAt || d.createdAt)))}</div></td>
+            <td>${esc(d.deviceModel || "—")} <div class="hint mono">${esc(d.osVersion || "")} ${d.appVersion ? `• v${esc(d.appVersion)}` : ""}</div></td>
+            <td>${d.revoked ? `<span class="badge danger">${lang === "ar" ? "موقوف" : "Revoked"}</span>` : `<span class="badge ok">${lang === "ar" ? "نشط" : "Active"}</span>`}</td>
+            <td>${d.revoked
+              ? `<button type="button" class="btn btn-sm btn-ok" data-dev-restore="${esc(d.id)}">${lang === "ar" ? "إعادة تفعيل" : "Restore"}</button>`
+              : `<button type="button" class="btn btn-sm btn-danger" data-dev-revoke="${esc(d.id)}">${lang === "ar" ? "إيقاف الجلسة" : "Revoke"}</button>`
+            }</td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : `<div class="empty">${lang === "ar" ? "لا توجد أجهزة مسجلة." : "No registered devices."}</div>`;
+
+      $("devicesTableWrap").querySelectorAll("[data-dev-revoke]").forEach(btn => {
+        btn.onclick = () => setDeviceRevoked(btn.getAttribute("data-dev-revoke"), true);
+      });
+      $("devicesTableWrap").querySelectorAll("[data-dev-restore]").forEach(btn => {
+        btn.onclick = () => setDeviceRevoked(btn.getAttribute("data-dev-restore"), false);
+      });
+    }
+
+    function renderBroadcasts() {
+      $("broadcastsList").innerHTML = state.broadcasts.length ? state.broadcasts.map(b => `<div class="item-row">
+        <div class="item-row-top">
+          <div style="min-width:0;">
+            <div class="item-title">${esc(lang === "ar" ? (b.titleAr || b.titleEn) : (b.titleEn || b.titleAr))}</div>
+            <div class="hint" style="margin-top:4px;white-space:pre-line;">${esc(lang === "ar" ? (b.bodyAr || b.bodyEn) : (b.bodyEn || b.bodyAr))}</div>
+          </div>
+          <div class="item-badges">
+            <span class="badge info">${esc(b.audience || "ALL")}</span>
+            <button type="button" class="btn btn-sm btn-danger" data-brd-del="${esc(b.id)}">${lang === "ar" ? "حذف" : "Delete"}</button>
+          </div>
+        </div>
+        <div class="hint">${esc(fmtDate(tsToMillis(b.createdAt)))}</div>
+      </div>`).join("") : `<div class="empty">${lang === "ar" ? "لم يتم إرسال إشعارات عامة بعد." : "No broadcasts sent yet."}</div>`;
+
+      $("broadcastsList").querySelectorAll("[data-brd-del]").forEach(btn => {
+        btn.onclick = () => deleteBroadcast(btn.getAttribute("data-brd-del"));
+      });
+    }
+
+    function renderAudit() {
+      const q = ($("auditSearch").value || "").trim().toLowerCase();
+      const list = state.audits.filter(a => !q || [a.action, a.actorEmail, a.target, a.details, a.shopId].some(v => String(v || "").toLowerCase().includes(q)));
+      $("auditTableWrap").innerHTML = list.length ? `<div class="table-wrap"><table>
+        <thead><tr>
+          <th>${lang === "ar" ? "العملية" : "Action"}</th>
+          <th>${lang === "ar" ? "المنفّذ" : "Actor"}</th>
+          <th>${lang === "ar" ? "الهدف / التفاصيل" : "Target & Details"}</th>
+          <th>${lang === "ar" ? "الوقت" : "Time"}</th>
+        </tr></thead>
+        <tbody>
+          ${list.map(a => `<tr>
+            <td><span class="badge neutral mono">${esc(a.action || "—")}</span></td>
+            <td class="mono">${esc(a.actorEmail || "—")}</td>
+            <td><strong>${esc(a.target || "—")}</strong><div class="hint">${esc(a.details || "")}</div></td>
+            <td class="hint">${esc(fmtDate(tsToMillis(a.createdAt)))}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : `<div class="empty">${lang === "ar" ? "لا توجد سجلات مطابقة." : "No audit logs found."}</div>`;
+    }
+
+    // Actions
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(lang === "ar" ? "تم النسخ ✓" : "Copied ✓", "ok");
+      } catch (_) {
+        toast(text, "warn");
+      }
+    }
+
+    function openShopSubModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      editingShopId = shopId;
+      $("shopSubModalTitle").textContent = (lang === "ar" ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)) || shopId;
+      $("shopSubModalId").textContent = `ID: ${shopId}`;
+      const tier = s.planTier === "TRIAL" ? "TRIAL_48H" : (PLAN_TIERS[s.planTier] ? s.planTier : "TRIAL_48H");
+      $("subPlanTier").value = tier;
+      $("subStatus").value = s.subscriptionStatus || "ACTIVE";
+      const isLt = s.isLifetime === true || tier === "LIFETIME";
+      $("subLifetime").checked = isLt;
+      $("subActive").checked = s.active !== false;
+      const expMs = Number(s.expiryAtMillis || 0) || parseDateEndMillis(s.expiryDateLabel);
+      $("subExpiry").value = (!isLt && expMs > 0) ? fmtDateOnly(expMs) : "";
+      $("subExpiry").disabled = isLt;
+      $("subPrice").value = String(s.monthlyPrice ?? PLAN_TIERS[tier].price);
+      $("subMaxProducts").value = String(s.maxProducts ?? PLAN_TIERS[tier].maxProducts);
+      $("subMaxOrders").value = String(s.maxOrders ?? PLAN_TIERS[tier].maxOrders);
+      $("subMaxEmployees").value = String(s.maxEmployees ?? PLAN_TIERS[tier].maxEmployees);
+      $("subMaxDevices").value = String(s.maxDevices ?? PLAN_TIERS[tier].maxDevices);
+      $("subMaxCoupons").value = String(s.maxCoupons ?? PLAN_TIERS[tier].maxCoupons);
+      $("subSlugCooldown").value = String(s.slugCooldownHours ?? PLAN_TIERS[tier].cooldown);
+      $("subCanBanner").checked = s.canUseBanner === true;
+      $("subCanFloating").checked = s.canUseFloatingBanner === true;
+      $("subCanTimed").checked = s.canUseTimedCoupons === true;
+      openModal("shopSubModal");
+    }
+
+    $("subPlanTier").onchange = () => {
+      const t = PLAN_TIERS[$("subPlanTier").value];
+      if (!t) return;
+      $("subPrice").value = String(t.price);
+      $("subMaxProducts").value = String(t.maxProducts);
+      $("subMaxOrders").value = String(t.maxOrders);
+      $("subMaxEmployees").value = String(t.maxEmployees);
+      $("subMaxDevices").value = String(t.maxDevices);
+      $("subMaxCoupons").value = String(t.maxCoupons);
+      $("subSlugCooldown").value = String(t.cooldown);
+      $("subCanBanner").checked = t.banner;
+      $("subCanTimed").checked = t.timed;
+      $("subLifetime").checked = t.lifetime;
+      $("subExpiry").disabled = t.lifetime;
+      if (t.lifetime) {
+        $("subExpiry").value = "";
+        $("subStatus").value = "ACTIVE";
+      } else if (t.hours > 0) {
+        $("subExpiry").value = fmtDateOnly(Date.now() + t.hours * 3600000);
+        if ($("subStatus").value === "EXPIRED") $("subStatus").value = t === PLAN_TIERS.TRIAL_48H ? "TRIAL" : "ACTIVE";
+      }
+    };
+    $("subLifetime").onchange = () => {
+      const lt = $("subLifetime").checked;
+      $("subExpiry").disabled = lt;
+      if (lt) { $("subExpiry").value = ""; $("subStatus").value = "ACTIVE"; }
+    };
+    document.querySelectorAll("[data-sub-days]").forEach(btn => {
+      btn.onclick = () => {
+        const days = Number(btn.getAttribute("data-sub-days"));
+        $("subLifetime").checked = false;
+        $("subExpiry").disabled = false;
+        const base = Math.max(Date.now(), parseDateEndMillis($("subExpiry").value) || 0);
+        $("subExpiry").value = fmtDateOnly(base + days * 86400000);
+      };
+    });
+
+    $("shopSubForm").onsubmit = async e => {
+      e.preventDefault();
+      if (!editingShopId) return;
+      const btn = $("saveShopSubBtn");
+      btn.disabled = true;
+      try {
+        const shopId = editingShopId;
+        const shop = state.shops.find(s => s.id === shopId) || {};
+        const planTier = $("subPlanTier").value;
+        const isLifetime = $("subLifetime").checked;
+        const rawStatus = $("subStatus").value;
+        const active = $("subActive").checked && rawStatus !== "SUSPENDED";
+        const effectiveStatus = (isLifetime && active) ? "ACTIVE" : rawStatus;
+        const expiryDateStr = $("subExpiry").value.trim();
+        const expiryAtMillis = isLifetime ? 0 : (parseDateEndMillis(expiryDateStr) || 0);
+        const expiryDateLabel = isLifetime ? "LIFETIME" : (expiryDateStr || "—");
+        const canUseBanner = $("subCanBanner").checked;
+        const canUseFloatingBanner = $("subCanFloating").checked;
+        const canUseTimedCoupons = $("subCanTimed").checked;
+
+        const payload = {
+          planTier,
+          subscriptionStatus: effectiveStatus,
+          monthlyPrice: Math.max(0, Number($("subPrice").value || 0)),
+          maxProducts: Math.min(10000, Math.max(1, Math.round(Number($("subMaxProducts").value || 5)))),
+          maxOrders: Math.min(1000000, Math.max(1, Math.round(Number($("subMaxOrders").value || 15)))),
+          maxEmployees: Math.min(500, Math.max(1, Math.round(Number($("subMaxEmployees").value || 2)))),
+          maxDevices: Math.min(200, Math.max(1, Math.round(Number($("subMaxDevices").value || 1)))),
+          maxCoupons: Math.min(1000, Math.max(0, Math.round(Number($("subMaxCoupons").value || 0)))),
+          slugCooldownHours: Math.min(720, Math.max(1, Math.round(Number($("subSlugCooldown").value || 24)))),
+          canUseBanner,
+          canUseFloatingBanner,
+          canUseTimedCoupons,
+          expiryAtMillis,
+          isLifetime,
+          expiryDateLabel,
+          active,
+          updatedAt: sdk.serverTimestamp()
+        };
+        await sdk.updateDoc(sdk.doc(sdk.db, "shops", shopId), payload);
+        const sfActive = active && (isLifetime || effectiveStatus !== "EXPIRED");
+        const sfRef = sdk.doc(sdk.db, "storefronts", shopId);
+        const sfSnap = await sdk.getDoc(sfRef).catch(() => null);
+        if (sfSnap && sfSnap.exists()) {
+          await sdk.updateDoc(sfRef, {
+            ownerId: shop.ownerId || adminUser.uid,
+            nameAr: (shop.nameAr || "Wafora").slice(0, 80),
+            nameEn: (shop.nameEn || "Wafora").slice(0, 80),
+            shortSlug: shop.shortSlug || shopId,
+            bannerEnabled: canUseBanner && shop.bannerEnabled === true,
+            floatingBannerEnabled: canUseFloatingBanner && shop.floatingBannerEnabled === true,
+            active: sfActive,
+            updatedAt: sdk.serverTimestamp()
+          });
+        } else {
+          await sdk.setDoc(sfRef, {
+            ownerId: shop.ownerId || adminUser.uid,
+            nameAr: (shop.nameAr || "Wafora").slice(0, 80),
+            nameEn: (shop.nameEn || "Wafora").slice(0, 80),
+            address: (shop.address || "").slice(0, 200),
+            whatsapp: (shop.whatsapp || "").slice(0, 30),
+            workingHours: (shop.workingHours || "").slice(0, 100),
+            shortSlug: shop.shortSlug || shopId,
+            currency: (shop.currency || "EGP").slice(0, 10),
+            taxRatePercent: Number(shop.taxRatePercent ?? 14),
+            logoKey: (shop.logoKey || "waffle").slice(0, 60),
+            logoDataUrl: shop.logoDataUrl || "",
+            bannerEnabled: canUseBanner && shop.bannerEnabled === true,
+            floatingBannerEnabled: canUseFloatingBanner && shop.floatingBannerEnabled === true,
+            active: sfActive,
+            updatedAt: sdk.serverTimestamp()
+          });
+        }
+        await writeAudit(shopId, "SUBSCRIPTION_UPDATED", shopId, `${planTier} / ${effectiveStatus} / exp=${expiryDateLabel} / active=${active}`);
+        closeModal("shopSubModal");
+        toast(lang === "ar" ? "تم حفظ تعديلات الاشتراك بنجاح ✓" : "Subscription updated ✓", "ok");
+      } catch (err) {
+        toast(lang === "ar" ? `تعذر الحفظ: ${err.message}` : err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function toggleShopFloatingBanner(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      const next = !(s.canUseFloatingBanner === true);
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "shops", shopId), {
+          canUseFloatingBanner: next,
+          updatedAt: sdk.serverTimestamp()
+        });
+        if (!next) {
+          await sdk.updateDoc(sdk.doc(sdk.db, "storefronts", shopId), {
+            floatingBannerEnabled: false,
+            updatedAt: sdk.serverTimestamp()
+          }).catch(() => {});
+        }
+        await writeAudit(shopId, "FLOATING_BANNER_ENTITLEMENT", shopId, `canUseFloatingBanner=${next}`);
+        toast(next ? (lang === "ar" ? "تم تفعيل ميزة البنر العائم ✓" : "Floating banner enabled ✓") : (lang === "ar" ? "تم إيقاف ميزة البنر العائم" : "Floating banner disabled"), "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function deleteShop(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      const name = s ? (s.nameAr || s.nameEn || shopId) : shopId;
+      if (!confirm(lang === "ar" ? `حذف متجر «${name}» نهائياً؟ لا يمكن التراجع.` : `Permanently delete shop "${name}"?`)) return;
+      try {
+        await sdk.deleteDoc(sdk.doc(sdk.db, "shops", shopId));
+        if (s && s.shortSlug) {
+          await sdk.deleteDoc(sdk.doc(sdk.db, "short_links", s.shortSlug)).catch(() => {});
+        }
+        await sdk.deleteDoc(sdk.doc(sdk.db, "storefronts", shopId)).catch(() => {});
+        await writeAudit(shopId, "SHOP_DELETED", name, `Deleted shop ${shopId}`);
+        toast(lang === "ar" ? "تم حذف المتجر" : "Shop deleted", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function openSlugModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      editingSlugShopId = shopId;
+      $("slugShopLabel").textContent = `${s.nameAr || s.nameEn || shopId}`;
+      const cur = s.shortSlug || "";
+      $("newSlugInput").value = cur;
+      $("slugPreview").textContent = `${SITE_ORIGIN}/?shop=${cur}`;
+      openModal("slugModal");
+    }
+    $("newSlugInput").oninput = () => {
+      const clean = normalizeSlug($("newSlugInput").value);
+      $("slugPreview").textContent = `${SITE_ORIGIN}/?shop=${clean}`;
+    };
+    $("slugForm").onsubmit = async e => {
+      e.preventDefault();
+      const s = state.shops.find(x => x.id === editingSlugShopId);
+      if (!s) return;
+      const newSlug = normalizeSlug($("newSlugInput").value);
+      if (newSlug.length < 3) {
+        toast(lang === "ar" ? "الرابط يجب أن يكون 3 أحرف إنجليزية على الأقل" : "Slug must be at least 3 characters", "warn");
+        return;
+      }
+      const btn = $("saveSlugBtn");
+      btn.disabled = true;
+      try {
+        const existingSnap = await sdk.getDoc(sdk.doc(sdk.db, "short_links", newSlug));
+        if (existingSnap.exists() && existingSnap.data()?.shopId !== s.id) {
+          toast(lang === "ar" ? "هذا الرابط محجوز لمتجر آخر" : "This link is already taken", "err");
+          return;
+        }
+        // Gather old links for this shop to preserve stats and clean them up
+        const oldLinks = state.links.filter(l => l.shopId === s.id && l.slug !== newSlug);
+        const totalVisits = Math.max(Number(s.visitCount || 0), oldLinks.reduce((a, l) => a + Number(l.visits || 0), 0));
+        const totalConv = Math.max(Number(s.orderCount || 0), oldLinks.reduce((a, l) => a + Number(l.conversions || 0), 0));
+
+        const batch = sdk.writeBatch(sdk.db);
+        const newRef = sdk.doc(sdk.db, "short_links", newSlug);
+        if (existingSnap.exists()) {
+          batch.update(newRef, { active: true, updatedAt: sdk.serverTimestamp() });
+        } else {
+          batch.set(newRef, {
+            shopId: s.id,
+            ownerId: s.ownerId || adminUser.uid,
+            slug: newSlug,
+            active: s.slugActive !== false,
+            visits: Math.max(0, Math.round(totalVisits)),
+            conversions: Math.max(0, Math.round(totalConv)),
+            createdAt: sdk.serverTimestamp(),
+            updatedAt: sdk.serverTimestamp()
+          });
+        }
+        batch.update(sdk.doc(sdk.db, "shops", s.id), {
+          shortSlug: newSlug,
+          slugActive: true,
+          lastSlugChangedAt: sdk.serverTimestamp(),
+          updatedAt: sdk.serverTimestamp()
+        });
+        const sfRef = sdk.doc(sdk.db, "storefronts", s.id);
+        const sfSnap = await sdk.getDoc(sfRef).catch(() => null);
+        if (sfSnap && sfSnap.exists()) {
+          batch.update(sfRef, {
+            ownerId: s.ownerId || adminUser.uid,
+            shortSlug: newSlug,
+            updatedAt: sdk.serverTimestamp()
+          });
+        }
+        oldLinks.forEach(ol => batch.delete(sdk.doc(sdk.db, "short_links", ol.slug)));
+        await batch.commit();
+        await writeAudit(s.id, "ADMIN_SLUG_UPDATED", newSlug, `Old: ${s.shortSlug || "-"} -> New: ${newSlug}`);
+        closeModal("slugModal");
+        toast(lang === "ar" ? "تم تغيير الرابط ونقل الإحصائيات ✓" : "Link updated & stats transferred ✓", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Offer / Discount Form
+    document.querySelectorAll("[data-offer-days]").forEach(btn => {
+      btn.onclick = () => {
+        const d = Number(btn.getAttribute("data-offer-days"));
+        if (d <= 0) { $("offerEndsAt").value = ""; return; }
+        const dt = new Date(Date.now() + d * 86400000 - new Date().getTimezoneOffset() * 60000);
+        $("offerEndsAt").value = dt.toISOString().slice(0, 16);
+      };
+    });
+    $("offerForm").onsubmit = async e => {
+      e.preventDefault();
+      const btn = $("saveOfferBtn");
+      btn.disabled = true;
+      try {
+        const active = $("offerActive").checked;
+        const pct = Math.min(90, Math.max(0, Number($("offerPercent").value || 0)));
+        const rawEnd = $("offerEndsAt").value;
+        const endsMs = rawEnd ? new Date(rawEnd).getTime() : 0;
+        await sdk.setDoc(sdk.doc(sdk.db, "platform_config", "subscription_offer"), {
+          active,
+          offerTitleAr: ($("offerTitleAr").value.trim() || "عرض خاص لفترة محدودة").slice(0, 120),
+          offerTitleEn: ($("offerTitleEn").value.trim() || "Limited-Time Special Offer").slice(0, 120),
+          discountPercent: pct,
+          discountEndsAtMillis: endsMs > 0 ? Math.round(endsMs) : 0,
+          updatedAt: sdk.serverTimestamp()
+        });
+        await writeAudit(null, "SUBSCRIPTION_OFFER_UPDATED", "subscription_offer", `active=${active} discount=${pct}% ends=${endsMs}`);
+        toast(lang === "ar" ? "تم حفظ إعدادات الخصم بنجاح ✓" : "Discount settings saved ✓", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Credentials (Add Clients)
+    function openNewCredModal() {
+      $("credUsername").value = "";
+      $("credPassword").value = randomPassword(8);
+      $("credLabel").value = "";
+      $("credShopSelect").value = "";
+      openModal("newCredModal");
+    }
+    $("openNewCredBtn").onclick = openNewCredModal;
+    $("quickAddClientBtn").onclick = openNewCredModal;
+    $("genPassBtn").onclick = () => { $("credPassword").value = randomPassword(8); };
+    $("genResetPassBtn").onclick = () => { $("resetPassInput").value = randomPassword(8); };
+
+    $("newCredForm").onsubmit = async e => {
+      e.preventDefault();
+      const username = normalizeUsername($("credUsername").value);
+      const password = $("credPassword").value.trim();
+      const label = $("credLabel").value.trim();
+      const shopId = $("credShopSelect").value.trim();
+      if (username.length < 3) {
+        toast(lang === "ar" ? "اسم المستخدم 3 أحرف إنجليزية على الأقل" : "Username must be at least 3 chars", "warn");
+        return;
+      }
+      if (password.length < 4) {
+        toast(lang === "ar" ? "الرقم السري 4 أحرف على الأقل" : "Password must be at least 4 chars", "warn");
+        return;
+      }
+      const btn = $("saveNewCredBtn");
+      btn.disabled = true;
+      try {
+        const credRef = sdk.doc(sdk.db, "access_credentials", username);
+        const exists = await sdk.getDoc(credRef);
+        if (exists.exists()) {
+          toast(lang === "ar" ? "اسم المستخدم مسجل بالفعل" : "Username already exists", "err");
+          return;
+        }
+        const proofId = await computeProofId(username, password);
+        const batch = sdk.writeBatch(sdk.db);
+        batch.set(sdk.doc(sdk.db, "credential_proofs", proofId), {
+          username,
+          active: true,
+          createdAt: sdk.serverTimestamp()
+        });
+        batch.set(credRef, {
+          username,
+          label: label.slice(0, 100),
+          shopId: shopId.slice(0, 128),
+          boundUid: "",
+          boundEmail: "",
+          active: true,
+          proofId,
+          createdAt: sdk.serverTimestamp(),
+          updatedAt: sdk.serverTimestamp()
+        });
+        await batch.commit();
+        await writeAudit(shopId || null, "ACCESS_CREATED", username, `Created client credential (${label})`);
+        closeModal("newCredModal");
+        const msg = lang === "ar"
+          ? `بيانات الدخول لتطبيق Wafora:\nاسم المستخدم: ${username}\nالرقم السري: ${password}\n\nسجّل الدخول أولاً بحساب Gmail الخاص بك ثم أدخل البيانات أعلاه.`
+          : `Wafora App Credentials:\nUsername: ${username}\nPassword: ${password}\n\nSign in with Gmail first, then enter the credentials above.`;
+        await copyText(msg);
+        toast(lang === "ar" ? "تم إنشاء العميل ونسخ بيانات الدخول ✓" : "Client created & credentials copied ✓", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $("resetPassForm").onsubmit = async e => {
+      e.preventDefault();
+      if (!resettingCredUsername) return;
+      const newPass = $("resetPassInput").value.trim();
+      if (newPass.length < 4) { toast(lang === "ar" ? "الرقم السري 4 أحرف على الأقل" : "Min 4 characters", "warn"); return; }
+      const c = state.creds.find(x => x.username === resettingCredUsername);
+      if (!c) return;
+      const btn = $("saveResetPassBtn");
+      btn.disabled = true;
+      try {
+        const newProofId = await computeProofId(c.username, newPass);
+        const oldSnap = await sdk.getDocs(sdk.query(sdk.collection(sdk.db, "credential_proofs"), sdk.where("username", "==", c.username)));
+        const batch = sdk.writeBatch(sdk.db);
+        oldSnap.forEach(d => { if (d.id !== newProofId) batch.delete(d.ref); });
+        batch.set(sdk.doc(sdk.db, "credential_proofs", newProofId), {
+          username: c.username,
+          active: c.active !== false,
+          createdAt: sdk.serverTimestamp()
+        });
+        batch.update(sdk.doc(sdk.db, "access_credentials", c.username), {
+          proofId: newProofId,
+          updatedAt: sdk.serverTimestamp()
+        });
+        await batch.commit();
+        await writeAudit(c.shopId || null, "ACCESS_PASSWORD_RESET", c.username, "Password rotated from web admin");
+        closeModal("resetPassModal");
+        await copyText(`${c.username} / ${newPass}`);
+        toast(lang === "ar" ? "تم تغيير الرقم السري ونسخه ✓" : "Password reset & copied ✓", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function unbindCred(username) {
+      const c = state.creds.find(x => x.username === username);
+      if (!c) return;
+      if (!confirm(lang === "ar" ? `فك ارتباط «${username}» من ${c.boundEmail || "Gmail"}؟` : `Unbind ${username}?`)) return;
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "access_credentials", username), {
+          boundUid: "", boundEmail: "", updatedAt: sdk.serverTimestamp()
+        });
+        if (c.boundUid) {
+          await sdk.updateDoc(sdk.doc(sdk.db, "users", c.boundUid), {
+            accessUsername: "", updatedAt: sdk.serverTimestamp()
+          }).catch(() => {});
+        }
+        await writeAudit(c.shopId || null, "ACCESS_UNBOUND", username, `Unbound from ${c.boundEmail}`);
+        toast(lang === "ar" ? "تم فك الارتباط بنجاح ✓" : "Unbound ✓", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function toggleCred(username) {
+      const c = state.creds.find(x => x.username === username);
+      if (!c) return;
+      const next = c.active === false;
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "access_credentials", username), {
+          active: next, updatedAt: sdk.serverTimestamp()
+        });
+        if (c.proofId && c.proofId.length === 64) {
+          await sdk.updateDoc(sdk.doc(sdk.db, "credential_proofs", c.proofId), { active: next }).catch(() => {});
+        }
+        await writeAudit(c.shopId || null, "ACCESS_TOGGLED", username, `active=${next}`);
+        toast(lang === "ar" ? (next ? "تم التفعيل ✓" : "تم التعطيل") : (next ? "Enabled ✓" : "Disabled"), "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function deleteCred(username) {
+      const c = state.creds.find(x => x.username === username);
+      if (!c) return;
+      if (!confirm(lang === "ar" ? `حذف مفتاح العميل «${username}» نهائياً؟` : `Delete credential ${username}?`)) return;
+      try {
+        const oldSnap = await sdk.getDocs(sdk.query(sdk.collection(sdk.db, "credential_proofs"), sdk.where("username", "==", username)));
+        const batch = sdk.writeBatch(sdk.db);
+        oldSnap.forEach(d => batch.delete(d.ref));
+        batch.delete(sdk.doc(sdk.db, "access_credentials", username));
+        await batch.commit();
+        if (c.boundUid) {
+          await sdk.updateDoc(sdk.doc(sdk.db, "users", c.boundUid), {
+            accessUsername: "", updatedAt: sdk.serverTimestamp()
+          }).catch(() => {});
+        }
+        await writeAudit(c.shopId || null, "ACCESS_DELETED", username, "Deleted credential from web admin");
+        toast(lang === "ar" ? "تم الحذف" : "Deleted", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    // Short links actions
+    async function toggleShortLink(slug) {
+      const l = state.links.find(x => x.slug === slug);
+      if (!l) return;
+      const next = !(l.active === true);
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "short_links", slug), { active: next, updatedAt: sdk.serverTimestamp() });
+        if (l.shopId) {
+          await sdk.updateDoc(sdk.doc(sdk.db, "shops", l.shopId), { slugActive: next, updatedAt: sdk.serverTimestamp() }).catch(() => {});
+          await sdk.updateDoc(sdk.doc(sdk.db, "storefronts", l.shopId), { active: next, updatedAt: sdk.serverTimestamp() }).catch(() => {});
+        }
+        await writeAudit(l.shopId || null, "SHORT_LINK_TOGGLED", slug, `active=${next}`);
+        toast(lang === "ar" ? "تم تحديث حالة الرابط ✓" : "Link updated ✓", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function deleteShortLink(slug) {
+      const l = state.links.find(x => x.slug === slug);
+      if (!l) return;
+      if (!confirm(lang === "ar" ? `حذف الرابط «${slug}» نهائياً؟` : `Delete link ${slug}?`)) return;
+      try {
+        await sdk.deleteDoc(sdk.doc(sdk.db, "short_links", slug));
+        if (l.shopId) {
+          const sh = state.shops.find(s => s.id === l.shopId);
+          if (sh && sh.shortSlug === slug) {
+            await sdk.updateDoc(sdk.doc(sdk.db, "shops", l.shopId), { slugActive: false, updatedAt: sdk.serverTimestamp() }).catch(() => {});
+            await sdk.updateDoc(sdk.doc(sdk.db, "storefronts", l.shopId), { active: false, updatedAt: sdk.serverTimestamp() }).catch(() => {});
+          }
+        }
+        await writeAudit(l.shopId || null, "ADMIN_SHORT_LINK_DELETED", slug, `Deleted short link ${slug}`);
+        toast(lang === "ar" ? "تم حذف الرابط" : "Link deleted", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    // Users & Devices
+    async function updateUserRole(uid, newRole) {
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "users", uid), { role: newRole, updatedAt: sdk.serverTimestamp() });
+        await writeAudit(null, "USER_ROLE_UPDATED", uid, `role=${newRole}`);
+        toast(lang === "ar" ? `تم تحديث الصلاحية إلى ${newRole}` : `Role updated to ${newRole}`, "ok");
+      } catch (err) { toast(err.message, "err"); renderUsersAndDevices(); }
+    }
+
+    async function setDeviceRevoked(deviceId, revoked) {
+      const d = state.devices.find(x => x.id === deviceId);
+      try {
+        await sdk.updateDoc(sdk.doc(sdk.db, "devices", deviceId), { revoked, lastSeenAt: sdk.serverTimestamp() });
+        await writeAudit(null, revoked ? "DEVICE_REVOKED" : "DEVICE_RESTORED", d?.email || deviceId, `session=${deviceId}`);
+        toast(revoked ? (lang === "ar" ? "تم إيقاف الجلسة ✓" : "Session revoked ✓") : (lang === "ar" ? "تمت إعادة التفعيل ✓" : "Session restored ✓"), "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    // Broadcasts
+    $("broadcastForm").onsubmit = async e => {
+      e.preventDefault();
+      const titleAr = $("brdTitleAr").value.trim().slice(0, 120);
+      const titleEn = ($("brdTitleEn").value.trim() || titleAr).slice(0, 120);
+      const bodyAr = $("brdBodyAr").value.trim().slice(0, 500);
+      const bodyEn = ($("brdBodyEn").value.trim() || bodyAr).slice(0, 500);
+      const audience = $("brdAudience").value;
+      if (titleAr.length < 2 || bodyAr.length < 2) {
+        toast(lang === "ar" ? "أدخل العنوان ونص الرسالة" : "Enter title and message", "warn");
+        return;
+      }
+      const btn = $("sendBrdBtn");
+      btn.disabled = true;
+      try {
+        const docId = `brd_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        await sdk.setDoc(sdk.doc(sdk.db, "broadcasts", docId), {
+          titleAr, titleEn, bodyAr, bodyEn, audience,
+          createdByUid: adminUser.uid,
+          createdAt: sdk.serverTimestamp()
+        });
+        await writeAudit(null, "BROADCAST_SENT", audience, titleEn || titleAr);
+        $("broadcastForm").reset();
+        toast(lang === "ar" ? "تم إرسال الإشعار للجميع ✓" : "Broadcast sent ✓", "ok");
+      } catch (err) { toast(err.message, "err"); }
+      finally { btn.disabled = false; }
+    };
+
+    async function deleteBroadcast(id) {
+      try {
+        await sdk.deleteDoc(sdk.doc(sdk.db, "broadcasts", id));
+        toast(lang === "ar" ? "تم حذف الإشعار" : "Broadcast deleted", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    $("clearBroadcastsBtn").onclick = async () => {
+      if (!state.broadcasts.length) return;
+      if (!confirm(lang === "ar" ? "مسح جميع الإشعارات المرسلة؟" : "Delete all broadcasts?")) return;
+      try {
+        for (let i = 0; i < state.broadcasts.length; i += 400) {
+          const b = sdk.writeBatch(sdk.db);
+          state.broadcasts.slice(i, i + 400).forEach(x => b.delete(sdk.doc(sdk.db, "broadcasts", x.id)));
+          await b.commit();
+        }
+        toast(lang === "ar" ? "تم مسح جميع الإشعارات" : "All broadcasts cleared", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    };
+
+    $("clearAuditBtn").onclick = async () => {
+      if (!state.audits.length) return;
+      if (!confirm(lang === "ar" ? "مسح سجل العمليات المعروض؟" : "Clear displayed audit logs?")) return;
+      try {
+        for (let i = 0; i < state.audits.length; i += 400) {
+          const b = sdk.writeBatch(sdk.db);
+          state.audits.slice(i, i + 400).forEach(x => b.delete(sdk.doc(sdk.db, "audit_logs", x.id)));
+          await b.commit();
+        }
+        toast(lang === "ar" ? "تم مسح السجل" : "Logs cleared", "ok");
+      } catch (err) { toast(err.message, "err"); }
+    };
+
+    // Wire controls
+    $("shopSearch").oninput = renderShops;
+    $("credSearch").oninput = renderCreds;
+    $("linkSearch").oninput = renderLinks;
+    $("userDevSearch").oninput = renderUsersAndDevices;
+    $("auditSearch").oninput = renderAudit;
+    $("subUsersBtn").onclick = () => { userSubView = "users"; renderUsersAndDevices(); };
+    $("subDevicesBtn").onclick = () => { userSubView = "devices"; renderUsersAndDevices(); };
+    $("goShopsBtn").onclick = () => switchTab("shops");
+    $("quickSendBroadcastBtn").onclick = () => switchTab("broadcasts");
+    $("refreshAllBtn").onclick = () => { if (adminUser) { startListeners(); toast(lang === "ar" ? "تم تحديث البيانات" : "Refreshed", "ok"); } };
+    $("themeBtn").onclick = () => applyTheme(theme === "dark" ? "light" : "dark");
+    $("gateThemeBtn").onclick = () => applyTheme(theme === "dark" ? "light" : "dark");
+    $("langBtn").onclick = () => applyLang(lang === "ar" ? "en" : "ar");
+    $("gateLangBtn").onclick = () => applyLang(lang === "ar" ? "en" : "ar");
+
+    async function doGoogleSignIn() {
+      setGateAlert("", "");
+      const btn = $("adminGoogleBtn");
+      btn.disabled = true;
+      try {
+        const s = await initSdk();
+        if (!s) return;
+        const provider = new s.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          const res = await s.signInWithPopup(s.auth, provider);
+          await verifyAndStart(res.user);
+        } catch (err) {
+          const code = String(err?.code || "");
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            await s.signInWithRedirect(s.auth, provider);
+            return;
+          }
+          if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+            setGateAlert("err", lang === "ar" ? `تعذر تسجيل الدخول: ${err.message}` : err.message);
+          }
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doSignOut(reopen = false) {
+      stopListeners();
+      adminUser = null;
+      if (sdk && sdk.auth) await sdk.signOut(sdk.auth).catch(() => {});
+      showGate("signin");
+      if (reopen) doGoogleSignIn();
+    }
+
+    $("adminGoogleBtn").onclick = doGoogleSignIn;
+    $("sideSignOutBtn").onclick = () => doSignOut(false);
+    $("deniedSwitchBtn").onclick = () => doSignOut(true);
+
+    // Boot
+    applyTheme(theme);
+    applyLang(lang);
+    (async () => {
+      if (!FIREBASE_API_KEY) {
+        showGate("signin");
+        setGateAlert("warn", lang === "ar"
+          ? "مفتاح الاتصال غير مفعّل بعد على الاستضافة (window.WAFORA_FIREBASE_API_KEY في ملف config.js)."
+          : "Missing window.WAFORA_FIREBASE_API_KEY in config.js.");
+        return;
+      }
+      showGate("loading");
+      try {
+        const s = await initSdk();
+        if (!s) { showGate("signin"); return; }
+        s.onAuthStateChanged(s.auth, user => {
+          verifyAndStart(user);
+        });
+        const redir = await s.getRedirectResult(s.auth).catch(() => null);
+        if (redir && redir.user) await verifyAndStart(redir.user);
+      } catch (err) {
+        showGate("signin");
+        setGateAlert("err", err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

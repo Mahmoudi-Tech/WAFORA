@@ -4119,6 +4119,11 @@
             <button class="pill-btn" id="memberSignOutBtn" type="button" data-i18n="signOutShort" style="padding:6px 10px;font-size:0.74rem;min-height:40px;">خروج</button>
           </div>
 
+          <a href="./admin.html" id="openWebAdminBtn" class="portal-wa-btn" style="display:none;margin-bottom:12px;background:var(--gold,#b46a1a);color:#fff;text-decoration:none;justify-content:center;">
+            <span>🛡️</span>
+            <span id="openWebAdminLabel">فتح لوحة تحكم الإدارة الكاملة</span>
+          </a>
+
           <div class="dl-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <div>
@@ -9918,6 +9923,14 @@
             subPill.textContent = lang === "ar" ? "فترة تجريبية" : "Trial";
           } else {
             subPill.textContent = lang === "ar" ? "اشتراك نشط" : "Active Plan";
+          }
+        }
+        const adminLaunchBtn = $("openWebAdminBtn");
+        if (adminLaunchBtn) {
+          adminLaunchBtn.style.display = meta.isAdmin ? "flex" : "none";
+          const lbl = $("openWebAdminLabel");
+          if (lbl) {
+            lbl.textContent = lang === "ar" ? "فتح لوحة تحكم الإدارة الكاملة" : "Open Full Admin Console";
           }
         }
         const shopBadge = $("verifiedShopBadge");
