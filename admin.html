@@ -3,78 +3,79 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF6F0" id="themeMeta" />
+  <meta name="theme-color" content="#F7F3EC" id="themeMeta" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Wafora — لوحة تحكم الإدارة</title>
   <link rel="icon" type="image/jpeg" href="./wafora-logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="./config.js" onerror="window.__waforaNoConfig=true;"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <style>
     :root {
-      --bg: #FAF6F0;
-      --bg-alt: #F3EDE3;
-      --surface: #FFFFFF;
-      --surface-soft: #F7F2EA;
-      --surface-hover: #EFE8DD;
-      --border: #E5DCD0;
-      --border-strong: #D4C7B6;
-      --text: #221A14;
-      --text-2: #524438;
-      --muted: #7C6C5E;
-      --accent: #B46A1A;
-      --accent-hover: #965512;
-      --accent-soft: rgba(180, 106, 26, 0.11);
-      --accent-text: #FFFFFF;
-      --ok: #1E7A55;
-      --ok-soft: rgba(30, 122, 85, 0.11);
-      --warn: #A86B11;
-      --warn-soft: rgba(168, 107, 17, 0.13);
-      --danger: #B93A30;
-      --danger-soft: rgba(185, 58, 48, 0.11);
-      --info: #2660A4;
-      --info-soft: rgba(38, 96, 164, 0.11);
-      --shadow-sm: 0 1px 2px rgba(34, 26, 20, 0.05);
-      --shadow-md: 0 12px 32px rgba(34, 26, 20, 0.10);
-      --radius: 14px;
-      --radius-sm: 10px;
-      --radius-xs: 8px;
+      --bg: #F7F3EC;
+      --bg-alt: #EDE7DC;
+      --surface: #FFFDF9;
+      --surface-soft: #F2EDE4;
+      --surface-hover: #E9E2D6;
+      --border: #DDD5C7;
+      --border-strong: #C5B9A6;
+      --text: #191410;
+      --text-2: #4A3F36;
+      --muted: #63564B;
+      --accent: #1D543D;
+      --accent-hover: #15402E;
+      --accent-soft: rgba(29, 84, 61, 0.10);
+      --accent-text: #FFFDF9;
+      --ok: #1D543D;
+      --ok-soft: rgba(29, 84, 61, 0.10);
+      --warn: #8C6226;
+      --warn-soft: rgba(140, 98, 38, 0.11);
+      --danger: #A32F2F;
+      --danger-soft: rgba(163, 47, 47, 0.10);
+      --info: #29526F;
+      --info-soft: rgba(41, 82, 111, 0.10);
+      --shadow-sm: 0 1px 3px rgba(25, 20, 16, 0.05);
+      --shadow-md: 0 12px 28px rgba(25, 20, 16, 0.09);
+      --radius: 12px;
+      --radius-sm: 9px;
+      --radius-xs: 7px;
       --sidebar-w: 252px;
       --topbar-h: 64px;
-      --font: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
-      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
     html[data-theme="dark"] {
-      --bg: #14100D;
-      --bg-alt: #1C1612;
-      --surface: #201A15;
-      --surface-soft: #27201A;
-      --surface-hover: #312820;
-      --border: #362C23;
-      --border-strong: #4A3C30;
-      --text: #F6EFE7;
-      --text-2: #D4C7B9;
-      --muted: #9E8F80;
-      --accent: #E2A24E;
-      --accent-hover: #EEB363;
-      --accent-soft: rgba(226, 162, 78, 0.16);
-      --accent-text: #1A130D;
-      --ok: #52C997;
-      --ok-soft: rgba(82, 201, 151, 0.14);
-      --warn: #F0B454;
-      --warn-soft: rgba(240, 180, 84, 0.15);
-      --danger: #F07B70;
-      --danger-soft: rgba(240, 123, 112, 0.15);
-      --info: #78B1F2;
-      --info-soft: rgba(120, 177, 242, 0.15);
+      --bg: #120F0C;
+      --bg-alt: #0B0907;
+      --surface: #1A1612;
+      --surface-soft: #231E19;
+      --surface-hover: #2C251F;
+      --border: #332B24;
+      --border-strong: #493E34;
+      --text: #F3ECE2;
+      --text-2: #D2C7BA;
+      --muted: #A69A8D;
+      --accent: #58A682;
+      --accent-hover: #6DB895;
+      --accent-soft: rgba(88, 166, 130, 0.15);
+      --accent-text: #120F0C;
+      --ok: #58A682;
+      --ok-soft: rgba(88, 166, 130, 0.14);
+      --warn: #CBA15B;
+      --warn-soft: rgba(203, 161, 91, 0.14);
+      --danger: #DF7474;
+      --danger-soft: rgba(223, 116, 116, 0.14);
+      --info: #70A1C2;
+      --info-soft: rgba(112, 161, 194, 0.14);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.50);
+      --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.48);
     }
 
     html[lang="en"] {
-      --font: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -800,6 +801,33 @@
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .modal-box { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 92vh; }
     }
+    /* Batch A4 Barcode Print Toolbar */
+    .batch-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .batch-bar-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .batch-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .shop-select-wrap {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .shop-select-chk {
+      width: 20px; height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .item-row.is-selected {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+    }
   </style>
 </head>
 <body>
@@ -979,6 +1007,18 @@
               <input class="input" id="shopSearch" data-tp="shopSearchPh" placeholder="ابحث باسم المتجر أو الرابط أو العنوان..." />
             </div>
             <div class="chip-row" id="shopFilterChips"></div>
+          </div>
+
+          <div class="batch-bar" id="batchPrintBar">
+            <div class="batch-bar-info">
+              <span>🖨 <span id="batchBarTitle">طباعة باركود A4 مجمّعة</span></span>
+              <span class="badge accent" id="batchSelectedBadge">0</span>
+            </div>
+            <div class="batch-bar-actions">
+              <button type="button" class="btn btn-sm" id="batchSelectAllBtn">تحديد الكل</button>
+              <button type="button" class="btn btn-sm btn-primary" id="batchPrintBtn" disabled>🖨 طباعة A4 (0)</button>
+              <button type="button" class="btn btn-sm" id="batchPdfBtn" disabled>📄 تصدير PDF (0)</button>
+            </div>
           </div>
 
           <div class="item-list" id="shopsList"></div>
@@ -1557,6 +1597,7 @@
     let activeTab = "overview";
     let userSubView = "users";
     let shopFilter = "ALL";
+    const selectedBatchShopIds = new Set();
     let credFilter = "ALL";
     let editingShopId = null;
     let editingSlugShopId = null;
@@ -1581,7 +1622,7 @@
       theme = next === "dark" ? "dark" : "light";
       document.documentElement.dataset.theme = theme;
       const meta = $("themeMeta");
-      if (meta) meta.setAttribute("content", theme === "dark" ? "#14100D" : "#FAF6F0");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#120F0C" : "#F7F3EC");
       try { localStorage.setItem("wafora_theme", theme); } catch (_) {}
     }
 
@@ -1993,9 +2034,13 @@
       const slug = s.shortSlug || "";
       const liveUrl = slug ? `${SITE_ORIGIN}/?shop=${encodeURIComponent(slug)}` : "";
       const floatOn = s.canUseFloatingBanner === true;
-      return `<div class="item-row">
+      const isSelected = selectedBatchShopIds.has(s.id);
+      return `<div class="item-row${isSelected ? " is-selected" : ""}">
         <div class="item-row-top">
           <div class="item-identity">
+            <label class="shop-select-wrap" title="${esc(lang === "ar" ? "تحديد للطباعة المجمّعة" : "Select for batch print")}">
+              <input type="checkbox" class="shop-select-chk" data-shop-select="${esc(s.id)}" ${isSelected ? "checked" : ""} aria-label="${esc(name)}" />
+            </label>
             <div class="shop-avatar">${avatar}</div>
             <div style="min-width:0;">
               <div class="item-title">${esc(name)}</div>
@@ -2020,6 +2065,7 @@
         </div>
         <div class="item-actions">
           <button type="button" class="btn btn-sm btn-primary" data-shop-sub="${esc(s.id)}">⚙️ ${lang === "ar" ? "إدارة الاشتراك" : "Manage Plan"}</button>
+          <button type="button" class="btn btn-sm" data-shop-qr="${esc(s.id)}">▣ ${lang === "ar" ? "باركود A4" : "A4 QR"}</button>
           <button type="button" class="btn btn-sm" data-shop-slug="${esc(s.id)}">🔗 ${lang === "ar" ? "تعديل الرابط" : "Edit Link"}</button>
           <button type="button" class="btn btn-sm ${floatOn ? "btn-ok" : ""}" data-shop-float="${esc(s.id)}">${floatOn ? "✓ " : ""}${lang === "ar" ? "بنر عائم" : "Floating Banner"}</button>
           ${liveUrl ? `<a class="btn btn-sm" href="${esc(liveUrl)}" target="_blank" rel="noopener">↗ ${lang === "ar" ? "فتح المتجر" : "Open"}</a>` : ""}
@@ -2028,7 +2074,300 @@
       </div>`;
     }
 
+    function updateBatchBarUI(filtered) {
+      const validIds = new Set(state.shops.map(s => s.id));
+      [...selectedBatchShopIds].forEach(id => { if (!validIds.has(id)) selectedBatchShopIds.delete(id); });
+      const count = selectedBatchShopIds.size;
+      const allSelected = filtered.length > 0 && filtered.every(s => selectedBatchShopIds.has(s.id));
+      if ($("batchBarTitle")) {
+        $("batchBarTitle").textContent = lang === "ar" ? "طباعة باركود A4 مجمّعة" : "Batch A4 Barcode Print";
+      }
+      if ($("batchSelectedBadge")) {
+        $("batchSelectedBadge").textContent = lang === "ar" ? `${count} محدد` : `${count} selected`;
+      }
+      if ($("batchSelectAllBtn")) {
+        $("batchSelectAllBtn").disabled = !filtered.length;
+        $("batchSelectAllBtn").textContent = allSelected
+          ? (lang === "ar" ? "إلغاء التحديد" : "Clear All")
+          : (lang === "ar" ? "تحديد الكل" : "Select All");
+        $("batchSelectAllBtn").onclick = () => {
+          if (allSelected) {
+            filtered.forEach(s => selectedBatchShopIds.delete(s.id));
+          } else {
+            filtered.forEach(s => selectedBatchShopIds.add(s.id));
+          }
+          renderShops();
+        };
+      }
+      if ($("batchPrintBtn")) {
+        $("batchPrintBtn").disabled = count === 0;
+        $("batchPrintBtn").textContent = lang === "ar" ? `🖨 طباعة A4 (${count})` : `🖨 Print A4 (${count})`;
+        $("batchPrintBtn").onclick = () => {
+          const picked = state.shops.filter(s => selectedBatchShopIds.has(s.id));
+          openBatchQrPrintWindow(picked, false);
+        };
+      }
+      if ($("batchPdfBtn")) {
+        $("batchPdfBtn").disabled = count === 0;
+        $("batchPdfBtn").textContent = lang === "ar" ? `📄 تصدير PDF (${count})` : `📄 Export PDF (${count})`;
+        $("batchPdfBtn").onclick = () => {
+          const picked = state.shops.filter(s => selectedBatchShopIds.has(s.id));
+          openBatchQrPrintWindow(picked, true);
+        };
+      }
+    }
+
+    function openBatchQrPrintWindow(shops, autoExportPdf = false) {
+      if (!Array.isArray(shops) || !shops.length) {
+        toast(lang === "ar" ? "اختر فرعاً واحداً على الأقل" : "Select at least one branch", "warn");
+        return;
+      }
+      const isAr = lang === "ar";
+      const dir = isAr ? "rtl" : "ltr";
+      const eyebrow = isAr ? "المنيو الإلكتروني المباشر" : "LIVE DIGITAL MENU";
+      const ctaTitle = isAr ? "امسح الكود واطلب الآن" : "Scan to Browse & Order";
+      const ctaSub = isAr
+        ? "تصفح جميع الأصناف والعروض والأسعار المحدّثة مباشرة من هاتفك"
+        : "Explore our live menu, latest prices & offers right from your phone";
+      const scanHint = isAr ? "وجّه كاميرا هاتفك نحو الرمز" : "Point your phone camera at the QR code";
+      const s1 = isAr ? "افتح الكاميرا" : "Open Camera";
+      const s2 = isAr ? "امسح الرمز" : "Scan Code";
+      const s3 = isAr ? "اختر واطلب" : "Browse & Order";
+      const footerTag = isAr ? "محدّث لحظياً • بدون تحميل تطبيق" : "Always up to date • No app required";
+
+      const pagesHtml = shops.map((s, idx) => {
+        const slug = String(s.shortSlug || "").trim();
+        const url = slug ? `${SITE_ORIGIN}/?shop=${encodeURIComponent(slug)}` : `${SITE_ORIGIN}/?shopId=${encodeURIComponent(s.id)}`;
+        const rawTitle = (isAr ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)) || slug || "Wafora";
+        const title = esc(rawTitle);
+        const initial = esc(rawTitle.trim().charAt(0).toUpperCase() || "W");
+        const address = String(s.address || "").trim();
+        const hours = String(s.workingHours || "").trim();
+        const phone = String(s.whatsapp || s.phone || "").trim();
+
+        let qrMarkup = "";
+        try {
+          if (typeof window.qrcode === "function") {
+            const qr = window.qrcode(0, "H");
+            qr.addData(url);
+            qr.make();
+            qrMarkup = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+          }
+        } catch (_) {}
+        if (!qrMarkup) {
+          qrMarkup = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=${encodeURIComponent(url)}" alt="QR" crossorigin="anonymous" />`;
+        }
+
+        const logoBlock = isSafeImg(s.logoDataUrl)
+          ? `<div class="logo-ring"><img src="${esc(s.logoDataUrl)}" alt="${title}" /></div>`
+          : `<div class="logo-ring monogram"><span>${initial}</span></div>`;
+
+        const metaPills = [];
+        if (address) metaPills.push(`<div class="meta-item"><span>📍</span><span>${esc(address)}</span></div>`);
+        if (hours) metaPills.push(`<div class="meta-item"><span>🕒</span><span dir="ltr">${esc(hours)}</span></div>`);
+        if (phone) metaPills.push(`<div class="meta-item"><span>📞</span><span dir="ltr">${esc(phone)}</span></div>`);
+        const metaSection = metaPills.length ? `<div class="meta-strip">${metaPills.join("")}</div>` : "";
+        const breakCls = idx < shops.length - 1 ? " page-break" : "";
+
+        return `<main class="sheet${breakCls}">
+          <div class="outer-frame"></div>
+          <div class="inner-frame"></div>
+          <div class="corner c-tl"></div>
+          <div class="corner c-tr"></div>
+          <div class="corner c-bl"></div>
+          <div class="corner c-br"></div>
+          <header class="hero">
+            <div class="eyebrow">✦ ${esc(eyebrow)} ✦</div>
+            ${logoBlock}
+            <h1 class="shop-name">${title}</h1>
+            ${address ? `<p class="shop-addr-hero">📍 ${esc(address)}</p>` : ""}
+          </header>
+          <section class="body">
+            <div class="qr-card">
+              <h2 class="cta-title">${esc(ctaTitle)}</h2>
+              <p class="cta-sub">${esc(ctaSub)}</p>
+              <div class="qr-stage">
+                <span class="vf vf-tl"></span><span class="vf vf-tr"></span><span class="vf vf-bl"></span><span class="vf vf-br"></span>
+                ${qrMarkup}
+              </div>
+              <div><span class="scan-pill">📷 ${esc(scanHint)}</span></div>
+              <div class="steps">
+                <div class="step"><span class="step-num">1</span><span class="step-label">${esc(s1)}</span></div>
+                <div class="step"><span class="step-num">2</span><span class="step-label">${esc(s2)}</span></div>
+                <div class="step"><span class="step-num">3</span><span class="step-label">${esc(s3)}</span></div>
+              </div>
+            </div>
+            ${metaSection}
+            <div class="url-box">${esc(url)}</div>
+          </section>
+          <footer class="footer">
+            <div class="footer-line"></div>
+            <div class="footer-note">${esc(footerTag)}</div>
+            <div class="powered">Powered by Wafora</div>
+          </footer>
+        </main>`;
+      }).join("\n");
+
+      const fileName = shops.length === 1
+        ? `Wafora-QR-A4-${(shops[0].shortSlug || "branch").replace(/[^a-z0-9\-]+/gi, "_")}.pdf`
+        : `Wafora-Batch-QR-A4-${shops.length}-branches.pdf`;
+      const win = window.open("", "_blank", "width=900,height=980");
+      if (!win) {
+        toast(isAr ? "اسمح بالنوافذ المنبثقة للطباعة أو تصدير PDF" : "Allow popups to print or export PDF", "warn");
+        return;
+      }
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="${isAr ? "ar" : "en"}" dir="${dir}">
+<head>
+  <meta charset="utf-8" />
+  <title>${esc(isAr ? `طباعة باركود A4 (${shops.length} فرع)` : `Batch A4 Barcodes (${shops.length})`)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: #E8E1D7; color: #1C1410;
+      font-family: "IBM Plex Sans Arabic", "Cairo", system-ui, sans-serif;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+      padding: 12px 18px; background: rgba(28, 20, 16, 0.95); backdrop-filter: blur(8px);
+      color: #FFFDF9; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+    .toolbar button {
+      border: 0; border-radius: 10px; padding: 10px 18px;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .toolbar button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-print { background: linear-gradient(135deg, #D99B43, #B87922); color: #1C1410; }
+    .btn-pdf { background: #1E7A55; color: #FFFFFF; }
+    .btn-close { background: rgba(255,255,255,0.12); color: #FFFDF9; border: 1px solid rgba(255,255,255,0.2) !important; }
+    .toolbar-count { font-size: 13px; color: #F2CE8A; font-weight: 700; margin-inline: 4px; }
+    .sheet {
+      width: 210mm; height: 297mm; margin: 18px auto;
+      background: #FAF6F0; position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 18px 56px rgba(28,20,16,0.24);
+      page-break-inside: avoid; break-inside: avoid;
+    }
+    .sheet.page-break { page-break-after: always; break-after: page; }
+    .outer-frame { position: absolute; inset: 7mm; border: 1.5px solid #C8923E; border-radius: 8mm; pointer-events: none; z-index: 5; }
+    .inner-frame { position: absolute; inset: 9.2mm; border: 0.4px solid rgba(200,146,62,0.45); border-radius: 6.5mm; pointer-events: none; z-index: 5; }
+    .corner { position: absolute; width: 11mm; height: 11mm; border: 2.5px solid #B67A25; pointer-events: none; z-index: 6; }
+    .c-tl { top: 5.2mm; left: 5.2mm; border-right: 0; border-bottom: 0; border-top-left-radius: 5mm; }
+    .c-tr { top: 5.2mm; right: 5.2mm; border-left: 0; border-bottom: 0; border-top-right-radius: 5mm; }
+    .c-bl { bottom: 5.2mm; left: 5.2mm; border-right: 0; border-top: 0; border-bottom-left-radius: 5mm; }
+    .c-br { bottom: 5.2mm; right: 5.2mm; border-left: 0; border-top: 0; border-bottom-right-radius: 5mm; }
+    .hero {
+      position: relative; padding: 18mm 20mm 25mm; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(217,155,67,0.28), transparent 62%), linear-gradient(165deg, #241913 0%, #160F0B 100%);
+      color: #FFFDF9; clip-path: ellipse(125% 94% at 50% 4%);
+    }
+    .eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 2mm 6.5mm; border-radius: 99mm; border: 1px solid rgba(217,155,67,0.58); background: rgba(217,155,67,0.14); color: #F2CE8A; font-size: 9.5pt; font-weight: 700; margin-bottom: 6mm; }
+    .logo-ring { width: 34mm; height: 34mm; margin: 0 auto 5.5mm; border-radius: 9mm; padding: 1.8mm; background: linear-gradient(145deg, #F0C878, #A86D1F); box-shadow: 0 10px 28px rgba(0,0,0,0.42); display: grid; place-items: center; }
+    .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 7.4mm; background: #FFFFFF; display: block; }
+    .logo-ring.monogram span { width: 100%; height: 100%; border-radius: 7.4mm; background: #231812; color: #F2CE8A; display: grid; place-items: center; font-family: "Playfair Display","Cairo",serif; font-size: 38pt; font-weight: 800; }
+    .shop-name { margin: 0; font-family: ${isAr ? '"Cairo","IBM Plex Sans Arabic",sans-serif' : '"Playfair Display","Cairo",serif'}; font-size: 33pt; font-weight: 900; line-height: 1.18; color: #FFFDF9; word-break: break-word; }
+    .shop-addr-hero { margin: 3mm auto 0; max-width: 145mm; font-size: 11.5pt; font-weight: 600; color: #E7D5B8; }
+    .body { position: relative; z-index: 3; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; padding: 0 20mm; margin-top: -13mm; }
+    .qr-card { width: 100%; max-width: 152mm; background: #FFFFFF; border: 1.2px solid #E3D3BA; border-radius: 9mm; padding: 10mm 12mm 9mm; text-align: center; box-shadow: 0 14px 36px rgba(45,29,16,0.10); }
+    .cta-title { margin: 0 0 2.5mm; font-family: "Cairo","IBM Plex Sans Arabic",sans-serif; font-size: 21pt; font-weight: 800; color: #1C1410; }
+    .cta-sub { margin: 0 auto 7mm; max-width: 118mm; font-size: 11pt; line-height: 1.55; color: #6B5B4E; }
+    .qr-stage { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 6.5mm; border-radius: 7mm; background: #FFFFFF; border: 1px solid #EDE3D3; }
+    .vf { position: absolute; width: 11mm; height: 11mm; border: 3.2px solid #C8923E; pointer-events: none; }
+    .vf-tl { top: -1.6mm; left: -1.6mm; border-right: 0; border-bottom: 0; border-top-left-radius: 5mm; }
+    .vf-tr { top: -1.6mm; right: -1.6mm; border-left: 0; border-bottom: 0; border-top-right-radius: 5mm; }
+    .vf-bl { bottom: -1.6mm; left: -1.6mm; border-right: 0; border-top: 0; border-bottom-left-radius: 5mm; }
+    .vf-br { bottom: -1.6mm; right: -1.6mm; border-left: 0; border-top: 0; border-bottom-right-radius: 5mm; }
+    .qr-stage svg, .qr-stage img { width: 82mm !important; height: 82mm !important; display: block !important; }
+    .scan-pill { display: inline-flex; align-items: center; gap: 2.2mm; margin-top: 6mm; padding: 2.2mm 6.5mm; border-radius: 99mm; background: #FBF3E4; border: 1px solid #E5C890; color: #8A5C18; font-size: 10.5pt; font-weight: 700; }
+    .steps { margin-top: 7mm; padding-top: 6mm; border-top: 1px dashed #DFD2BE; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+    .step-num { width: 8.5mm; height: 8.5mm; border-radius: 99mm; background: #1C1410; color: #F2CE8A; font-family: "JetBrains Mono",monospace; font-size: 10.5pt; font-weight: 700; display: grid; place-items: center; }
+    .step-label { font-size: 9.8pt; font-weight: 700; color: #3B2D23; }
+    .meta-strip { width: 100%; max-width: 152mm; margin-top: 7mm; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3mm 6mm; color: #4E3E31; font-size: 10.2pt; font-weight: 600; }
+    .meta-item { display: inline-flex; align-items: center; gap: 1.8mm; }
+    .url-box { margin-top: 5.5mm; padding: 2.6mm 7mm; border-radius: 99mm; background: #F1EAE0; border: 1px solid #DDD1BF; color: #1C1410; font-family: "JetBrains Mono",monospace; font-size: 9.5pt; font-weight: 700; direction: ltr; unicode-bidi: embed; word-break: break-all; max-width: 156mm; }
+    .footer { margin-top: auto; padding: 0 20mm 14mm; text-align: center; }
+    .footer-line { height: 0.4mm; width: 100%; max-width: 152mm; margin: 0 auto 4mm; background: linear-gradient(90deg, transparent, #C8923E, transparent); }
+    .footer-note { font-size: 9.8pt; font-weight: 600; color: #6B5B4E; margin-bottom: 1.5mm; }
+    .powered { font-size: 9.5pt; font-weight: 800; color: #9A6620; letter-spacing: 0.4px; }
+    @media print {
+      html, body { background: #FAF6F0 !important; }
+      .toolbar { display: none !important; }
+      .sheet { margin: 0 !important; box-shadow: none !important; width: 210mm !important; height: 297mm !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-count">${esc(isAr ? `${shops.length} صفحة A4` : `${shops.length} A4 Page(s)`)}</span>
+    <button class="btn-print" type="button" onclick="window.print()">🖨️ ${esc(isAr ? "طباعة الكل A4" : "Print All A4")}</button>
+    <button class="btn-pdf" id="exportPdfBtn" type="button">📄 ${esc(isAr ? "تنزيل PDF عالي الدقة" : "Download High-Res PDF")}</button>
+    <button class="btn-close" type="button" onclick="window.close()">${esc(isAr ? "إغلاق" : "Close")}</button>
+  </div>
+  ${pagesHtml}
+  <script>
+    function loadScript(src) {
+      return new Promise(function(resolve, reject){
+        var s = document.createElement("script");
+        s.src = src; s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    async function exportBatchPdf() {
+      var btn = document.getElementById("exportPdfBtn");
+      var orig = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = ${JSON.stringify(isAr ? "جاري التحضير..." : "Preparing...")}; }
+      try {
+        if (!window.html2canvas) await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+        if (!window.jspdf) await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        var sheets = Array.prototype.slice.call(document.querySelectorAll(".sheet"));
+        var pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+        for (var i = 0; i < sheets.length; i++) {
+          if (btn) btn.textContent = ${JSON.stringify(isAr ? "جاري تصدير " : "Exporting ")} + (i + 1) + "/" + sheets.length + "...";
+          var canvas = await window.html2canvas(sheets[i], { scale: 2.2, useCORS: true, backgroundColor: "#FAF6F0" });
+          var img = canvas.toDataURL("image/jpeg", 0.95);
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(img, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        }
+        pdf.save(${JSON.stringify(fileName)});
+      } catch (e) {
+        alert(${JSON.stringify(isAr ? "تعذر تحميل مكتبة PDF — سيتم فتح نافذة الطباعة لحفظ الملف كـ PDF." : "Could not load PDF generator — opening print dialog so you can Save as PDF.")});
+        window.print();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = orig; }
+      }
+    }
+    document.getElementById("exportPdfBtn").onclick = exportBatchPdf;
+    ${autoExportPdf ? `window.addEventListener("load", function(){ setTimeout(exportBatchPdf, 600); });` : `window.addEventListener("load", function(){ setTimeout(function(){ try { if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function(){ setTimeout(function(){ window.print(); }, 200); }); } else { window.print(); } } catch(e){} }, 350); });`}
+  <\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
     function bindShopRowActions(container) {
+      container.querySelectorAll("[data-shop-select]").forEach(chk => {
+        chk.onchange = () => {
+          const id = chk.getAttribute("data-shop-select");
+          if (chk.checked) selectedBatchShopIds.add(id);
+          else selectedBatchShopIds.delete(id);
+          renderShops();
+        };
+      });
+      container.querySelectorAll("[data-shop-qr]").forEach(btn => {
+        btn.onclick = () => {
+          const s = state.shops.find(x => x.id === btn.getAttribute("data-shop-qr"));
+          if (s) openBatchQrPrintWindow([s], false);
+        };
+      });
       container.querySelectorAll("[data-shop-sub]").forEach(btn => {
         btn.onclick = () => openShopSubModal(btn.getAttribute("data-shop-sub"));
       });
@@ -2065,6 +2404,7 @@
         if (!q) return true;
         return [s.nameAr, s.nameEn, s.shortSlug, s.address, s.id, s.ownerId].some(v => String(v || "").toLowerCase().includes(q));
       });
+      updateBatchBarUI(filtered);
       $("shopsList").innerHTML = filtered.length
         ? filtered.map(shopRowHtml).join("")
         : `<div class="empty">${lang === "ar" ? "لا توجد متاجر مطابقة للبحث." : "No matching shops found."}</div>`;
