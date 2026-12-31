@@ -798,244 +798,6 @@
       100% { transform: scale(1); }
     }
 
-    /* Header Branch Selector Dropdown */
-    .branch-selector {
-      position: relative;
-      flex: 0 1 auto;
-      min-width: 0;
-      max-width: 230px;
-    }
-    .branch-selector.is-hidden { display: none; }
-    .branch-selector-btn {
-      width: 100%;
-      min-height: 40px;
-      padding: 6px 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      font: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-align: start;
-      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .branch-selector-btn:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-elev);
-    }
-    .branch-selector-btn[aria-expanded="true"] {
-      border-color: var(--gold);
-      background: var(--surface-elev);
-      box-shadow: 0 0 0 3px var(--gold-soft);
-    }
-    .branch-selector-pin {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      color: var(--gold);
-      display: grid;
-      place-items: center;
-      font-size: 0.72rem;
-      flex-shrink: 0;
-    }
-    .branch-selector-text {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-    .branch-selector-kicker {
-      font-size: 0.62rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .branch-selector-name {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .branch-selector-caret {
-      flex-shrink: 0;
-      width: 14px;
-      height: 14px;
-      display: inline-grid;
-      place-items: center;
-      color: var(--muted);
-      transition: transform 0.2s cubic-bezier(.22,.8,.36,1), color 0.18s ease;
-    }
-    .branch-selector-btn[aria-expanded="true"] .branch-selector-caret {
-      transform: rotate(180deg);
-      color: var(--gold);
-    }
-    .branch-dropdown-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      inset-inline-start: 0;
-      min-width: 268px;
-      width: max-content;
-      max-width: min(340px, calc(100vw - 24px));
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-      padding: 6px;
-      z-index: 60;
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-      pointer-events: none;
-      visibility: hidden;
-      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.22,.8,.36,1), visibility 0.18s ease;
-    }
-    html[data-theme="dark"] .branch-dropdown-menu {
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
-    }
-    .branch-dropdown-menu.open {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-      visibility: visible;
-    }
-    .branch-dropdown-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .branch-dropdown-refresh {
-      border: none;
-      background: transparent;
-      color: var(--gold);
-      font: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 8px;
-    }
-    .branch-dropdown-refresh:hover { background: var(--gold-soft); }
-    .branch-dropdown-list {
-      max-height: 300px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .branch-dropdown-section {
-      font-size: 0.67rem;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 6px 10px 3px;
-    }
-    .branch-option {
-      width: 100%;
-      min-height: 48px;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--text);
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: start;
-      cursor: pointer;
-      font: inherit;
-      transition: background-color 0.16s ease, border-color 0.16s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .branch-option:hover {
-      background: var(--surface-elev);
-      border-color: var(--border);
-    }
-    .branch-option.active {
-      background: var(--green-soft);
-      border-color: rgba(46, 139, 87, 0.35);
-    }
-    .branch-option-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface-elev);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      overflow: hidden;
-      font-size: 0.9rem;
-    }
-    .branch-option-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .branch-option-info {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .branch-option-name {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .branch-option-meta {
-      font-size: 0.71rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .branch-option-check {
-      flex-shrink: 0;
-      width: 22px;
-      height: 22px;
-      border-radius: 99px;
-      display: grid;
-      place-items: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--green);
-      opacity: 0;
-    }
-    .branch-option.active .branch-option-check {
-      opacity: 1;
-      background: rgba(46, 139, 87, 0.14);
-    }
-    .branch-dropdown-empty {
-      padding: 16px 12px;
-      text-align: center;
-      font-size: 0.79rem;
-      color: var(--muted);
-    }
-
     /* Mobile quick-action bar (hidden on desktop) */
     .mobile-quick-bar {
       display: none; align-items: center; gap: 6px; flex-shrink: 0;
@@ -2569,10 +2331,6 @@
       .drawer-count-pill.is-bump {
         animation: none !important;
       }
-      .branch-dropdown-menu,
-      .branch-selector-caret {
-        transition: none !important;
-      }
     }
     .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .cart-item-info { flex: 1; min-width: 0; }
@@ -3741,24 +3499,6 @@
     }
 
     @media (max-width: 860px) {
-      .nav { flex-wrap: wrap; row-gap: 8px; }
-      .branch-selector {
-        order: 3;
-        flex: 0 0 100%;
-        max-width: 100%;
-        width: 100%;
-      }
-      .branch-selector-btn {
-        min-height: 44px;
-        border-radius: 12px;
-      }
-      .branch-dropdown-menu {
-        inset-inline-start: 0;
-        inset-inline-end: 0;
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
-      }
       .mobile-quick-bar { display: flex; }
       .nav-actions {
         position: absolute;
@@ -3963,27 +3703,6 @@
           <div class="brand-sub" id="shopSlugLabel">wafora.wasmer.app</div>
         </div>
       </a>
-      <div class="branch-selector" id="branchSelectorWrap">
-        <button class="branch-selector-btn" id="branchDropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="branchDropdownMenu">
-          <span class="branch-selector-pin" aria-hidden="true">📍</span>
-          <span class="branch-selector-text">
-            <span class="branch-selector-kicker" id="branchSelectorKicker">الفرع / المتجر</span>
-            <span class="branch-selector-name" id="branchDropdownLabel">اختر الفرع</span>
-          </span>
-          <span class="branch-selector-caret" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </span>
-        </button>
-        <div class="branch-dropdown-menu" id="branchDropdownMenu" role="listbox" aria-label="Shop branches">
-          <div class="branch-dropdown-head">
-            <span id="branchDropdownHeading">الفروع والمواقع المتاحة</span>
-            <button class="branch-dropdown-refresh" id="branchDropdownRefreshBtn" type="button">↻ تحديث</button>
-          </div>
-          <div class="branch-dropdown-list" id="branchDropdownList">
-            <div class="branch-dropdown-empty">جاري تحميل الفروع...</div>
-          </div>
-        </div>
-      </div>
       <div class="mobile-quick-bar" aria-label="Quick actions">
         <button class="mq-btn mq-member" id="mobileMemberProxy" type="button" aria-label="Member portal &amp; app download">
           <img class="mq-member-avatar" id="mobileMemberAvatar" alt="" />
@@ -6808,187 +6527,16 @@
       }
     }
 
-    let branchDropdownItems = [];
-    let branchDropdownLoadedAt = 0;
-    let branchDropdownLoading = false;
-    let branchDropdownError = false;
-    let branchDropdownOpen = false;
     let newlyAddedCartItemId = null;
     let newlyAddedCartTimer = null;
     let cartDrawerStaggerPass = false;
 
-    function getBranchDisplayName(sf) {
-      if (!sf) return "Wafora";
-      return lang === "ar"
-        ? (sf.nameAr || sf.nameEn || sf.shortSlug || "Wafora")
-        : (sf.nameEn || sf.nameAr || sf.shortSlug || "Wafora");
-    }
-
-    function updateBranchDropdownTrigger() {
-      const wrap = $("branchSelectorWrap");
-      if (wrap) wrap.classList.toggle("is-hidden", Boolean(directReceiptKey));
-      const kicker = $("branchSelectorKicker");
-      if (kicker) kicker.textContent = lang === "ar" ? "الفرع / الموقع" : "Location / Branch";
-      const heading = $("branchDropdownHeading");
-      if (heading) heading.textContent = lang === "ar" ? "الفروع والمواقع المتاحة" : "Available Locations";
-      const refreshBtn = $("branchDropdownRefreshBtn");
-      if (refreshBtn) refreshBtn.textContent = lang === "ar" ? "↻ تحديث" : "↻ Refresh";
-      const menu = $("branchDropdownMenu");
-      if (menu) menu.setAttribute("aria-label", lang === "ar" ? "فروع المتجر" : "Shop branches");
-      const label = $("branchDropdownLabel");
-      if (!label) return;
-      if (shopConfig && shopConfig.shopId) {
-        label.textContent = lang === "ar"
-          ? (shopConfig.nameAr || shopConfig.nameEn || currentSlug || "Wafora")
-          : (shopConfig.nameEn || shopConfig.nameAr || currentSlug || "Wafora");
-      } else {
-        label.textContent = lang === "ar" ? "اختر الفرع" : "Select branch";
-      }
-    }
-
-    function setBranchDropdownOpen(open) {
-      branchDropdownOpen = Boolean(open);
-      const btn = $("branchDropdownBtn");
-      const menu = $("branchDropdownMenu");
-      if (btn) btn.setAttribute("aria-expanded", branchDropdownOpen ? "true" : "false");
-      if (menu) menu.classList.toggle("open", branchDropdownOpen);
-      if (branchDropdownOpen) {
-        setMobileMenuOpen(false);
-        renderBranchDropdownList();
-        const isStale = Date.now() - branchDropdownLoadedAt > 60000;
-        if (!branchDropdownItems.length || isStale || branchDropdownError) {
-          loadBranchDropdownList(false);
-        }
-      }
-    }
-
-    function renderBranchDropdownList() {
-      const listEl = $("branchDropdownList");
-      if (!listEl) return;
-      if (branchDropdownLoading && !branchDropdownItems.length) {
-        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "جاري تحميل الفروع..." : "Loading locations...")}</div>`;
-        return;
-      }
-      if (branchDropdownError && !branchDropdownItems.length) {
-        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "تعذر تحميل الفروع — اضغط تحديث للمحاولة" : "Could not load locations — tap Refresh to retry")}</div>`;
-        return;
-      }
-      if (!branchDropdownItems.length) {
-        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "لا توجد فروع نشطة متاحة حالياً" : "No active locations available right now")}</div>`;
-        return;
-      }
-      const curId = shopConfig.shopId || "";
-      const curOwner = shopConfig.ownerId || "";
-      const sortAlpha = (a, b) => getBranchDisplayName(a).localeCompare(getBranchDisplayName(b), lang === "ar" ? "ar" : "en");
-      const sameOwner = curOwner ? branchDropdownItems.filter(sf => sf.ownerId && sf.ownerId === curOwner).sort(sortAlpha) : [];
-      const otherShops = curOwner ? branchDropdownItems.filter(sf => !sf.ownerId || sf.ownerId !== curOwner).sort(sortAlpha) : [...branchDropdownItems].sort(sortAlpha);
-
-      const renderOption = sf => {
-        const isCurrent = Boolean((curId && sf._id === curId) || (currentSlug && sf.shortSlug && sf.shortSlug.toLowerCase() === currentSlug.toLowerCase()));
-        const name = getBranchDisplayName(sf);
-        const addr = String(sf.address || "").trim();
-        const slugText = sf.shortSlug ? `@${sf.shortSlug}` : "";
-        const meta = [addr, slugText].filter(Boolean).join(" • ") || (lang === "ar" ? "متجر نشط" : "Active location");
-        const logoUrl = isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "";
-        const logoHtml = logoUrl
-          ? `<img src="${esc(logoUrl)}" alt="" loading="lazy" />`
-          : `<span aria-hidden="true">🏪</span>`;
-        const idx = branchDropdownItems.indexOf(sf);
-        return `
-          <button class="branch-option${isCurrent ? " active" : ""}" type="button" role="option" aria-selected="${isCurrent ? "true" : "false"}" data-branch-idx="${idx}">
-            <span class="branch-option-logo">${logoHtml}</span>
-            <span class="branch-option-info">
-              <span class="branch-option-name">${esc(name)}</span>
-              <span class="branch-option-meta">${esc(meta)}</span>
-            </span>
-            <span class="branch-option-check" aria-hidden="true">✓</span>
-          </button>`;
-      };
-
-      const parts = [];
-      if (sameOwner.length > 1) {
-        parts.push(`<div class="branch-dropdown-section">${esc(lang === "ar" ? "فروع هذا المتجر" : "This shop's branches")}</div>`);
-        sameOwner.forEach(sf => parts.push(renderOption(sf)));
-        if (otherShops.length) {
-          parts.push(`<div class="branch-dropdown-section">${esc(lang === "ar" ? "متاجر ومواقع أخرى" : "Other locations")}</div>`);
-          otherShops.forEach(sf => parts.push(renderOption(sf)));
-        }
-      } else {
-        const merged = [...sameOwner, ...otherShops];
-        merged.sort((a, b) => {
-          const aCur = (curId && a._id === curId) ? -1 : 0;
-          const bCur = (curId && b._id === curId) ? -1 : 0;
-          if (aCur !== bCur) return aCur - bCur;
-          return sortAlpha(a, b);
-        });
-        merged.forEach(sf => parts.push(renderOption(sf)));
-      }
-
-      listEl.innerHTML = parts.join("");
-      listEl.querySelectorAll("[data-branch-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const target = branchDropdownItems[Number(btn.getAttribute("data-branch-idx"))];
-          if (target) selectBranchFromDropdown(target);
-        });
-      });
-    }
-
-    async function loadBranchDropdownList(force = false) {
-      if (branchDropdownLoading) return branchDropdownItems;
-      if (!force && branchDropdownItems.length && (Date.now() - branchDropdownLoadedAt < 60000)) {
-        renderBranchDropdownList();
-        return branchDropdownItems;
-      }
-      branchDropdownLoading = true;
-      branchDropdownError = false;
-      renderBranchDropdownList();
-      try {
-        const docs = await restRunQuery("", "storefronts", "active", true, 50);
-        const seen = new Set();
-        branchDropdownItems = (Array.isArray(docs) ? docs : []).filter(sf => {
-          if (!sf || !sf._id || seen.has(sf._id)) return false;
-          seen.add(sf._id);
-          return sf.active !== false;
-        });
-        branchDropdownLoadedAt = Date.now();
-      } catch (err) {
-        console.warn("Branch list load error:", err);
-        branchDropdownError = true;
-      } finally {
-        branchDropdownLoading = false;
-        renderBranchDropdownList();
-      }
-      return branchDropdownItems;
-    }
-
-    function selectBranchFromDropdown(sf) {
-      setBranchDropdownOpen(false);
-      if (!sf || !sf._id) return;
-      if (shopConfig.shopId && sf._id === shopConfig.shopId) {
-        showToast(lang === "ar" ? "أنت تتصفح هذا الفرع بالفعل" : "You are already viewing this location");
-        return;
-      }
-      const nextSlug = String(sf.shortSlug || "").trim().toLowerCase().replace(/[^a-z0-9\-]+/g, "-").replace(/^-+|-+$/g, "");
-      if (nextSlug.length >= 3) {
-        switchToSlug(nextSlug);
-        return;
-      }
-      directShopIdParam = sf._id;
-      currentSlug = "";
-      history.replaceState({}, "", `${location.pathname}?shopId=${encodeURIComponent(sf._id)}`);
-      cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
-      discountPct = 0; appliedCouponCode = "";
-      renderBranchesBar();
-      loadShopByIdDirect(sf._id, "");
-    }
-
     function renderBranchesBar() {
       const bar = $("branchesBar");
       if (!bar) return;
-      // Legacy inline strip stays hidden; multi-branch switching lives in the header dropdown.
+      // Strict single-store isolation: never list other tenants' links or branches.
       bar.classList.remove("show");
       bar.innerHTML = "";
-      updateBranchDropdownTrigger();
     }
 
     function switchToSlug(slug) {
@@ -7408,9 +6956,8 @@
       setSyncState("loading", "جاري الاتصال المباشر بقاعدة بيانات التطبيق...", "Connecting live to app database...");
       renderProducts();
 
-      // Start Firebase JS SDK import & branch directory preload in background (never block fast REST menu load)
+      // Start Firebase JS SDK import in background (never block fast REST menu load)
       initFirebaseRealtimeSdk().catch(() => {});
-      loadBranchDropdownList(false).catch(() => {});
 
       if (directShopIdParam && !currentSlug) {
         await loadShopByIdDirect(directShopIdParam, "");
@@ -7496,7 +7043,6 @@
       document.title = `${title} — Wafora`;
       $("brandTitle").textContent = title;
       applyShopLogoUI(shopConfig.logoDataUrl);
-      updateBranchDropdownTrigger();
       $("heroBrandSub").textContent = lang === "ar" ? "امسح لفتح المنيو" : "Scan to open menu";
       $("hoursLabel").textContent = `🕒 ${shopConfig.workingHours}`;
       if (shopConfig.address) {
@@ -9947,21 +9493,456 @@
     }
 
     function printShopQrPoster() {
+      const isAr = lang === "ar";
       const url = buildStorefrontUrl(currentSlug);
-      const title = esc(lang === "ar" ? shopConfig.nameAr : shopConfig.nameEn);
-      const qrHtml = $("shopQrContainer").innerHTML;
-      const logoImg = isSafeLogoDataUrl(shopConfig.logoDataUrl)
-        ? `<img src="${shopConfig.logoDataUrl}" alt="Logo" style="width:92px;height:92px;object-fit:cover;border-radius:18px;border:2px solid #9A6620;margin:0 auto 12px;display:block;"/>`
-        : "";
-      const win = window.open("", "_blank", "width=500,height=680");
-      if (!win) return showToast(lang === "ar" ? "اسمح بالنوافذ المنبثقة للطباعة" : "Allow popups to print");
-      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title} QR</title>
-        <style>body{font-family:"IBM Plex Sans Arabic",Cairo,sans-serif;text-align:center;padding:42px 24px;color:#1F1813;background:#FAF6F0;}
-        .box{border:2px solid #1F1813;border-radius:22px;padding:32px;max-width:380px;margin:0 auto;background:#FFFFFF;}
-        .qr svg,.qr img{width:240px!important;height:240px!important;margin:18px auto;display:block;}
-        h1{margin:0 0 6px;font-size:26px;} p{margin:6px 0;color:#6C5D50;} .url{direction:ltr;font-size:12px;word-break:break-all;color:#1F1813;}</style></head>
-        <body><div class="box">${logoImg}<h1>${title}</h1><p>امسح الكود لفتح المنيو والطلب أونلاين</p><div class="qr">${qrHtml}</div><p class="url">${esc(url)}</p><small style="color:#9A6620;font-weight:700;">Powered by Wafora</small></div>
-        <script>window.onload=function(){window.print();}<\/script></body></html>`);
+      const rawTitle = (isAr ? shopConfig.nameAr : shopConfig.nameEn) || shopConfig.nameAr || shopConfig.nameEn || "Wafora";
+      const title = esc(rawTitle);
+      const dir = isAr ? "rtl" : "ltr";
+      const address = String(shopConfig.address || "").trim();
+      const hours = String(shopConfig.workingHours || "").trim();
+      const phone = String(shopConfig.whatsappNumber || "").trim();
+      const initial = esc(rawTitle.trim().charAt(0).toUpperCase() || "W");
+
+      // Generate a crisp vector SVG QR for A4 print precision
+      let qrMarkup = "";
+      try {
+        if (typeof window.qrcode === "function") {
+          const qr = window.qrcode(0, "H");
+          qr.addData(url);
+          qr.make();
+          qrMarkup = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+        }
+      } catch (e) {
+        console.warn("Poster QR SVG fallback:", e);
+      }
+      if (!qrMarkup && $("shopQrContainer")) {
+        qrMarkup = $("shopQrContainer").innerHTML;
+      }
+
+      const safeLogo = isSafeLogoDataUrl(shopConfig.logoDataUrl) ? shopConfig.logoDataUrl.trim() : "";
+      const logoBlock = safeLogo
+        ? `<div class="logo-ring"><img src="${esc(safeLogo)}" alt="${title}" /></div>`
+        : `<div class="logo-ring monogram"><span>${initial}</span></div>`;
+
+      const eyebrow = isAr ? "المنيو الإلكتروني المباشر" : "LIVE DIGITAL MENU";
+      const ctaTitle = isAr ? "امسح الكود واطلب الآن" : "Scan to Browse & Order";
+      const ctaSub = isAr
+        ? "تصفح جميع الأصناف والعروض والأسعار المحدّثة مباشرة من هاتفك"
+        : "Explore our live menu, latest prices & offers right from your phone";
+      const scanHint = isAr ? "وجّه كاميرا هاتفك نحو الرمز" : "Point your phone camera at the QR code";
+      const s1 = isAr ? "افتح الكاميرا" : "Open Camera";
+      const s2 = isAr ? "امسح الرمز" : "Scan Code";
+      const s3 = isAr ? "اختر واطلب" : "Browse & Order";
+      const footerTag = isAr ? "محدّث لحظياً • بدون تحميل تطبيق" : "Always up to date • No app required";
+      const printBtnTxt = isAr ? "طباعة البوستر A4" : "Print A4 Poster";
+      const closeBtnTxt = isAr ? "إغلاق" : "Close";
+
+      const metaPills = [];
+      if (address) metaPills.push(`<div class="meta-item"><span class="meta-ico">📍</span><span>${esc(address)}</span></div>`);
+      if (hours) metaPills.push(`<div class="meta-item"><span class="meta-ico">🕒</span><span dir="ltr">${esc(hours)}</span></div>`);
+      if (phone) metaPills.push(`<div class="meta-item"><span class="meta-ico">📞</span><span dir="ltr">+${esc(phone.replace(/^\+/, ""))}</span></div>`);
+      const metaSection = metaPills.length ? `<div class="meta-strip">${metaPills.join("")}</div>` : "";
+
+      const win = window.open("", "_blank", "width=860,height=980");
+      if (!win) return showToast(isAr ? "اسمح بالنوافذ المنبثقة للطباعة" : "Allow popups to print");
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="${isAr ? "ar" : "en"}" dir="${dir}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${title} — A4 QR Poster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #E8E1D7;
+      color: #1C1410;
+      font-family: "IBM Plex Sans Arabic", "Cairo", system-ui, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 12px 18px;
+      background: rgba(28, 20, 16, 0.94);
+      backdrop-filter: blur(8px);
+      color: #FFFDF9;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+    .toolbar button {
+      border: 0; border-radius: 10px;
+      padding: 10px 20px;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print { background: linear-gradient(135deg, #D99B43, #B87922); color: #1C1410; }
+    .btn-close { background: rgba(255,255,255,0.12); color: #FFFDF9; border: 1px solid rgba(255,255,255,0.2) !important; }
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 18px auto;
+      background: #FAF6F0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 56px rgba(28, 20, 16, 0.24);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .outer-frame {
+      position: absolute;
+      inset: 7mm;
+      border: 1.5px solid #C8923E;
+      border-radius: 8mm;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .inner-frame {
+      position: absolute;
+      inset: 9.2mm;
+      border: 0.4px solid rgba(200, 146, 62, 0.45);
+      border-radius: 6.5mm;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .corner {
+      position: absolute;
+      width: 11mm; height: 11mm;
+      border: 2.5px solid #B67A25;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .c-tl { top: 5.2mm; left: 5.2mm; border-right: 0; border-bottom: 0; border-top-left-radius: 5mm; }
+    .c-tr { top: 5.2mm; right: 5.2mm; border-left: 0; border-bottom: 0; border-top-right-radius: 5mm; }
+    .c-bl { bottom: 5.2mm; left: 5.2mm; border-right: 0; border-top: 0; border-bottom-left-radius: 5mm; }
+    .c-br { bottom: 5.2mm; right: 5.2mm; border-left: 0; border-top: 0; border-bottom-right-radius: 5mm; }
+
+    .hero {
+      position: relative;
+      padding: 18mm 20mm 25mm;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(217, 155, 67, 0.28), transparent 62%),
+        linear-gradient(165deg, #241913 0%, #160F0B 100%);
+      color: #FFFDF9;
+      clip-path: ellipse(125% 94% at 50% 4%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2mm 6.5mm;
+      border-radius: 99mm;
+      border: 1px solid rgba(217, 155, 67, 0.58);
+      background: rgba(217, 155, 67, 0.14);
+      color: #F2CE8A;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: ${isAr ? "0" : "1.6px"};
+      margin-bottom: 6mm;
+    }
+    .logo-ring {
+      width: 34mm;
+      height: 34mm;
+      margin: 0 auto 5.5mm;
+      border-radius: 9mm;
+      padding: 1.8mm;
+      background: linear-gradient(145deg, #F0C878, #A86D1F);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      display: grid;
+      place-items: center;
+    }
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7.4mm;
+      background: #FFFFFF;
+      display: block;
+    }
+    .logo-ring.monogram span {
+      width: 100%;
+      height: 100%;
+      border-radius: 7.4mm;
+      background: #231812;
+      color: #F2CE8A;
+      display: grid;
+      place-items: center;
+      font-family: "Playfair Display", "Cairo", serif;
+      font-size: 38pt;
+      font-weight: 800;
+    }
+    .shop-name {
+      margin: 0;
+      font-family: ${isAr ? '"Cairo", "IBM Plex Sans Arabic", sans-serif' : '"Playfair Display", "Cairo", serif'};
+      font-size: 33pt;
+      font-weight: 900;
+      line-height: 1.18;
+      color: #FFFDF9;
+      word-break: break-word;
+    }
+    .shop-addr-hero {
+      margin: 3mm auto 0;
+      max-width: 145mm;
+      font-size: 11.5pt;
+      font-weight: 600;
+      color: #E7D5B8;
+      line-height: 1.45;
+    }
+
+    .body {
+      position: relative;
+      z-index: 3;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20mm;
+      margin-top: -13mm;
+    }
+    .qr-card {
+      width: 100%;
+      max-width: 152mm;
+      background: #FFFFFF;
+      border: 1.2px solid #E3D3BA;
+      border-radius: 9mm;
+      padding: 10mm 12mm 9mm;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(45, 29, 16, 0.10);
+    }
+    .cta-title {
+      margin: 0 0 2.5mm;
+      font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif;
+      font-size: 21pt;
+      font-weight: 800;
+      color: #1C1410;
+    }
+    .cta-sub {
+      margin: 0 auto 7mm;
+      max-width: 118mm;
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #6B5B4E;
+      font-weight: 500;
+    }
+    .qr-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6.5mm;
+      border-radius: 7mm;
+      background: #FFFFFF;
+      border: 1px solid #EDE3D3;
+      box-shadow: inset 0 0 0 1px rgba(200, 146, 62, 0.12);
+    }
+    .vf {
+      position: absolute;
+      width: 11mm;
+      height: 11mm;
+      border: 3.2px solid #C8923E;
+      pointer-events: none;
+    }
+    .vf-tl { top: -1.6mm; left: -1.6mm; border-right: 0; border-bottom: 0; border-top-left-radius: 5mm; }
+    .vf-tr { top: -1.6mm; right: -1.6mm; border-left: 0; border-bottom: 0; border-top-right-radius: 5mm; }
+    .vf-bl { bottom: -1.6mm; left: -1.6mm; border-right: 0; border-top: 0; border-bottom-left-radius: 5mm; }
+    .vf-br { bottom: -1.6mm; right: -1.6mm; border-left: 0; border-top: 0; border-bottom-right-radius: 5mm; }
+    .qr-stage svg, .qr-stage img {
+      width: 82mm !important;
+      height: 82mm !important;
+      display: block !important;
+    }
+    .scan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.2mm;
+      margin-top: 6mm;
+      padding: 2.2mm 6.5mm;
+      border-radius: 99mm;
+      background: #FBF3E4;
+      border: 1px solid #E5C890;
+      color: #8A5C18;
+      font-size: 10.5pt;
+      font-weight: 700;
+    }
+    .steps {
+      margin-top: 7mm;
+      padding-top: 6mm;
+      border-top: 1px dashed #DFD2BE;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2mm;
+    }
+    .step-num {
+      width: 8.5mm;
+      height: 8.5mm;
+      border-radius: 99mm;
+      background: #1C1410;
+      color: #F2CE8A;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5pt;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .step-label {
+      font-size: 9.8pt;
+      font-weight: 700;
+      color: #3B2D23;
+    }
+
+    .meta-strip {
+      width: 100%;
+      max-width: 152mm;
+      margin-top: 7mm;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3mm 6mm;
+      color: #4E3E31;
+      font-size: 10.2pt;
+      font-weight: 600;
+    }
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.8mm;
+    }
+    .meta-ico { font-size: 11pt; }
+
+    .url-box {
+      margin-top: 5.5mm;
+      padding: 2.6mm 7mm;
+      border-radius: 99mm;
+      background: #F1EAE0;
+      border: 1px solid #DDD1BF;
+      color: #1C1410;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5pt;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: embed;
+      word-break: break-all;
+      max-width: 156mm;
+    }
+
+    .footer {
+      margin-top: auto;
+      padding: 0 20mm 14mm;
+      text-align: center;
+    }
+    .footer-line {
+      height: 0.4mm;
+      width: 100%;
+      max-width: 152mm;
+      margin: 0 auto 4mm;
+      background: linear-gradient(90deg, transparent, #C8923E, transparent);
+    }
+    .footer-note {
+      font-size: 9.8pt;
+      font-weight: 600;
+      color: #6B5B4E;
+      margin-bottom: 1.5mm;
+    }
+    .powered {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #9A6620;
+      letter-spacing: 0.4px;
+    }
+
+    @media print {
+      html, body { background: #FAF6F0 !important; }
+      .toolbar { display: none !important; }
+      .sheet {
+        margin: 0 !important;
+        box-shadow: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn-print" type="button" onclick="window.print()">🖨️ ${esc(printBtnTxt)}</button>
+    <button class="btn-close" type="button" onclick="window.close()">${esc(closeBtnTxt)}</button>
+  </div>
+  <main class="sheet">
+    <div class="outer-frame"></div>
+    <div class="inner-frame"></div>
+    <div class="corner c-tl"></div>
+    <div class="corner c-tr"></div>
+    <div class="corner c-bl"></div>
+    <div class="corner c-br"></div>
+
+    <header class="hero">
+      <div class="eyebrow">✦ ${esc(eyebrow)} ✦</div>
+      ${logoBlock}
+      <h1 class="shop-name">${title}</h1>
+      ${address ? `<p class="shop-addr-hero">📍 ${esc(address)}</p>` : ""}
+    </header>
+
+    <section class="body">
+      <div class="qr-card">
+        <h2 class="cta-title">${esc(ctaTitle)}</h2>
+        <p class="cta-sub">${esc(ctaSub)}</p>
+        <div class="qr-stage">
+          <span class="vf vf-tl"></span>
+          <span class="vf vf-tr"></span>
+          <span class="vf vf-bl"></span>
+          <span class="vf vf-br"></span>
+          ${qrMarkup}
+        </div>
+        <div><span class="scan-pill">📷 ${esc(scanHint)}</span></div>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><span class="step-label">${esc(s1)}</span></div>
+          <div class="step"><span class="step-num">2</span><span class="step-label">${esc(s2)}</span></div>
+          <div class="step"><span class="step-num">3</span><span class="step-label">${esc(s3)}</span></div>
+        </div>
+      </div>
+
+      ${metaSection}
+      <div class="url-box">${esc(url)}</div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-line"></div>
+      <div class="footer-note">${esc(footerTag)}</div>
+      <div class="powered">Powered by Wafora</div>
+    </footer>
+  </main>
+  <script>
+    (function(){
+      var printed = false;
+      function triggerPrint() {
+        if (printed) return;
+        printed = true;
+        setTimeout(function(){ try { window.print(); } catch(e){} }, 180);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(triggerPrint).catch(triggerPrint);
+      }
+      window.addEventListener("load", function(){ setTimeout(triggerPrint, 450); });
+      setTimeout(triggerPrint, 1400);
+    })();
+  <\/script>
+</body>
+</html>`);
       win.document.close();
     }
 
@@ -10122,26 +10103,8 @@
       if (backdrop) backdrop.classList.toggle("open", open);
     }
 
-    if ($("branchDropdownBtn")) {
-      $("branchDropdownBtn").onclick = e => {
-        e.stopPropagation();
-        setBranchDropdownOpen(!branchDropdownOpen);
-      };
-    }
-    if ($("branchDropdownRefreshBtn")) {
-      $("branchDropdownRefreshBtn").onclick = e => {
-        e.stopPropagation();
-        loadBranchDropdownList(true);
-      };
-    }
-    document.addEventListener("click", e => {
-      if (!branchDropdownOpen) return;
-      const wrap = $("branchSelectorWrap");
-      if (wrap && !wrap.contains(e.target)) setBranchDropdownOpen(false);
-    });
     if ($("mobileMenuBtn")) {
       $("mobileMenuBtn").onclick = () => {
-        setBranchDropdownOpen(false);
         const isOpen = $("navActions").classList.contains("mobile-open");
         setMobileMenuOpen(!isOpen);
       };
@@ -10151,7 +10114,6 @@
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        setBranchDropdownOpen(false);
         setMobileMenuOpen(false);
         if ($("cartDrawer")) $("cartDrawer").classList.remove("open");
         if ($("productModal")) $("productModal").classList.remove("open");
@@ -10166,7 +10128,6 @@
     $("submitOrderBtn").onclick = () => submitOrderLive(false);
     $("whatsappBtn").onclick = () => submitOrderLive(true);
     const openCartAction = () => {
-      setBranchDropdownOpen(false);
       setMobileMenuOpen(false);
       cartDrawerStaggerPass = true;
       renderCart();
