@@ -789,6 +789,252 @@
       font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
     }
     .cart-btn:hover .cart-count { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+    .cart-count.is-bump, .drawer-count-pill.is-bump {
+      animation: cartBadgeBump 0.38s cubic-bezier(.22,1.28,.36,1);
+    }
+    @keyframes cartBadgeBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    /* Header Branch Selector Dropdown */
+    .branch-selector {
+      position: relative;
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 230px;
+    }
+    .branch-selector.is-hidden { display: none; }
+    .branch-selector-btn {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: start;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .branch-selector-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elev);
+    }
+    .branch-selector-btn[aria-expanded="true"] {
+      border-color: var(--gold);
+      background: var(--surface-elev);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+    .branch-selector-pin {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+    .branch-selector-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .branch-selector-kicker {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .branch-selector-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .branch-selector-caret {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      display: inline-grid;
+      place-items: center;
+      color: var(--muted);
+      transition: transform 0.2s cubic-bezier(.22,.8,.36,1), color 0.18s ease;
+    }
+    .branch-selector-btn[aria-expanded="true"] .branch-selector-caret {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+    .branch-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-start: 0;
+      min-width: 268px;
+      width: max-content;
+      max-width: min(340px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.22,.8,.36,1), visibility 0.18s ease;
+    }
+    html[data-theme="dark"] .branch-dropdown-menu {
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
+    }
+    .branch-dropdown-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .branch-dropdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .branch-dropdown-refresh {
+      border: none;
+      background: transparent;
+      color: var(--gold);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .branch-dropdown-refresh:hover { background: var(--gold-soft); }
+    .branch-dropdown-list {
+      max-height: 300px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .branch-dropdown-section {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 10px 3px;
+    }
+    .branch-option {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: start;
+      cursor: pointer;
+      font: inherit;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .branch-option:hover {
+      background: var(--surface-elev);
+      border-color: var(--border);
+    }
+    .branch-option.active {
+      background: var(--green-soft);
+      border-color: rgba(46, 139, 87, 0.35);
+    }
+    .branch-option-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    .branch-option-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .branch-option-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .branch-option-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .branch-option-meta {
+      font-size: 0.71rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .branch-option-check {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--green);
+      opacity: 0;
+    }
+    .branch-option.active .branch-option-check {
+      opacity: 1;
+      background: rgba(46, 139, 87, 0.14);
+    }
+    .branch-dropdown-empty {
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
 
     /* Mobile quick-action bar (hidden on desktop) */
     .mobile-quick-bar {
@@ -2296,6 +2542,37 @@
       background: var(--surface-elev); border: 1px solid var(--border);
       border-radius: 14px; padding: 10px 12px;
       display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cart-item.is-entering {
+      animation: cartItemEnter 0.44s cubic-bezier(.22,1,.36,1) both, cartItemHighlight 0.95s ease-out both;
+      will-change: transform, opacity;
+    }
+    .cart-item.is-stagger {
+      animation: cartItemEnter 0.34s cubic-bezier(.22,1,.36,1) both;
+      animation-delay: var(--enter-delay, 0ms);
+      will-change: transform, opacity;
+    }
+    @keyframes cartItemEnter {
+      0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.008); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cartItemHighlight {
+      0% { border-color: var(--gold-border); box-shadow: 0 0 0 3px var(--gold-soft); }
+      100% { border-color: var(--border); box-shadow: 0 0 0 0 transparent; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cart-item.is-entering,
+      .cart-item.is-stagger,
+      .cart-count.is-bump,
+      .drawer-count-pill.is-bump {
+        animation: none !important;
+      }
+      .branch-dropdown-menu,
+      .branch-selector-caret {
+        transition: none !important;
+      }
     }
     .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .cart-item-info { flex: 1; min-width: 0; }
@@ -3464,6 +3741,24 @@
     }
 
     @media (max-width: 860px) {
+      .nav { flex-wrap: wrap; row-gap: 8px; }
+      .branch-selector {
+        order: 3;
+        flex: 0 0 100%;
+        max-width: 100%;
+        width: 100%;
+      }
+      .branch-selector-btn {
+        min-height: 44px;
+        border-radius: 12px;
+      }
+      .branch-dropdown-menu {
+        inset-inline-start: 0;
+        inset-inline-end: 0;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
       .mobile-quick-bar { display: flex; }
       .nav-actions {
         position: absolute;
@@ -3668,6 +3963,27 @@
           <div class="brand-sub" id="shopSlugLabel">wafora.wasmer.app</div>
         </div>
       </a>
+      <div class="branch-selector" id="branchSelectorWrap">
+        <button class="branch-selector-btn" id="branchDropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="branchDropdownMenu">
+          <span class="branch-selector-pin" aria-hidden="true">📍</span>
+          <span class="branch-selector-text">
+            <span class="branch-selector-kicker" id="branchSelectorKicker">الفرع / المتجر</span>
+            <span class="branch-selector-name" id="branchDropdownLabel">اختر الفرع</span>
+          </span>
+          <span class="branch-selector-caret" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        <div class="branch-dropdown-menu" id="branchDropdownMenu" role="listbox" aria-label="Shop branches">
+          <div class="branch-dropdown-head">
+            <span id="branchDropdownHeading">الفروع والمواقع المتاحة</span>
+            <button class="branch-dropdown-refresh" id="branchDropdownRefreshBtn" type="button">↻ تحديث</button>
+          </div>
+          <div class="branch-dropdown-list" id="branchDropdownList">
+            <div class="branch-dropdown-empty">جاري تحميل الفروع...</div>
+          </div>
+        </div>
+      </div>
       <div class="mobile-quick-bar" aria-label="Quick actions">
         <button class="mq-btn mq-member" id="mobileMemberProxy" type="button" aria-label="Member portal &amp; app download">
           <img class="mq-member-avatar" id="mobileMemberAvatar" alt="" />
@@ -3933,7 +4249,10 @@
       <div class="opt-group" id="modalAddonsWrap">
         <h4>
           <span data-i18n="chooseAddons">اختر الإضافات</span>
-          <span class="addon-rule-pill" id="modalAddonRule"></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="addon-rule-pill" id="modalAddonRule"></span>
+            <button type="button" class="addon-rule-pill" id="modalAddonsToggleAllBtn" style="display:none;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);">اختيار الكل</button>
+          </span>
         </h4>
         <div id="modalAddons"></div>
       </div>
@@ -4130,24 +4449,23 @@
                 <div style="font-weight:800;font-size:1rem;" id="dlReleaseTitle">تطبيق Wafora الرسمي للأندرويد</div>
                 <div style="font-size:0.76rem;color:var(--muted);" data-i18n="dlSubtitle">نسخة أصلية موقّعة ومحدّثة تلقائياً</div>
               </div>
-              <span class="verified-pill" id="dlVersionPill">v1.3.0</span>
+              <span class="verified-pill" id="dlVersionPill">v1.5.0</span>
             </div>
 
             <div class="dl-meta-grid">
-              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">1.3.0</strong></div>
+              <div class="dl-meta-box"><small data-i18n="dlVerLabel">الإصدار</small><strong id="dlMetaVersion">1.5.0</strong></div>
               <div class="dl-meta-box"><small data-i18n="dlSizeLabel">الحجم</small><strong id="dlMetaSize">40 MB</strong></div>
               <div class="dl-meta-box"><small data-i18n="dlDateLabel">التاريخ</small><strong id="dlMetaDate">30/12/2026</strong></div>
             </div>
 
             <div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-bottom:5px;" data-i18n="dlNotesLabel">ما الجديد في هذا الإصدار</div>
             <div class="dl-notes" id="dlReleaseNotes">
-              <strong>تحديث Wafora v1.3.0</strong><br/>
-              • تطوير المحادثة المباشرة بين العميل والمندوب والإدارة: فتح تلقائي عند تعيين المندوب، تنبيه صوتي، وطلب مساعدة فوري من المندوب.<br/>
-              • إصلاح إغلاق المحادثة وإظهار قفل واضح للجميع عند إغلاقها، وإتاحة إعادة فتحها للعميل لمدة 3 ساعات بعد الاستلام.<br/>
-              • رفع صورة المندوب (الديلفري) من الإعدادات وظهور اسمه وصورته للعميل في الفاتورة والمحادثة.<br/>
-              • إعادة تصميم كاملة وعصرية لقسم الإدارة ولوحة الإعدادات لسهولة الاستخدام اليومي.<br/>
-              • إصلاح البنر العائم وتنسيق صور المنتجات (منتجان بجانب بعض) وتوافق ألوان الإشعارات مع الوضع النهاري والداكن.<br/>
-              • استبدال رسالة انتهاء المحادثة برسالة لطيفة تشكر العميل وتدعوه لتجربة الطلب مرة أخرى.
+              <strong>تحديث Wafora v1.5.0</strong><br/>
+              • لوحة تحكم إدارة كاملة على الموقع (Wafora Admin) لإضافة العملاء وتعديل الروابط والاشتراكات والخصومات والإشعارات العامة.<br/>
+              • إصلاح مشكلة «خادم التحديثات مشغول» بإضافة مسار بديل مباشر بدون حد طلبات لجلب التحديثات بسلاسة.<br/>
+              • توحيد اسم التطبيق والعلامة التجارية إلى Wafora في التطبيق والموقع بالكامل.<br/>
+              • تطوير المحادثة المباشرة (فتح تلقائي، تنبيه صوتي، قفل واضح للجميع، وإعادة فتح لمدة 3 ساعات بعد الاستلام) ورفع صورة المندوب.<br/>
+              • إعادة تصميم قسم الإدارة ولوحة الإعدادات وإصلاح البنر العائم وتنسيق صور المنتجات وتوافق الإشعارات مع الوضع النهاري والداكن.
             </div>
 
             <a class="dl-primary-btn disabled" id="downloadApkBtn" href="#" rel="noopener noreferrer" download>
@@ -5790,9 +6108,7 @@
         ? p.addonsJson.map(a => parsePipeOption(a, false)).filter(a => a.ar || a.en)
         : [];
       const rawMax = Number(p.maxAddons);
-      const maxAddons = rawAddons.length === 0
-        ? 0
-        : (Number.isFinite(rawMax) && rawMax > 0 ? Math.min(rawAddons.length, Math.floor(rawMax)) : rawAddons.length);
+      const maxAddons = rawAddons.length;
       const rawMin = Number(p.minAddons);
       const minAddons = (Number.isFinite(rawMin) && rawMin > 0)
         ? Math.min(maxAddons, Math.floor(rawMin))
@@ -5858,6 +6174,7 @@
       shopConfig = {
         ...shopConfig,
         shopId,
+        ownerId: String(sf.ownerId || ""),
         nameAr: sf.nameAr || sf.nameEn || "Wafora",
         nameEn: sf.nameEn || sf.nameAr || "Wafora",
         whatsappNumber: normalizeWhatsapp(sf.whatsapp),
@@ -6491,17 +6808,193 @@
       }
     }
 
+    let branchDropdownItems = [];
+    let branchDropdownLoadedAt = 0;
+    let branchDropdownLoading = false;
+    let branchDropdownError = false;
+    let branchDropdownOpen = false;
+    let newlyAddedCartItemId = null;
+    let newlyAddedCartTimer = null;
+    let cartDrawerStaggerPass = false;
+
+    function getBranchDisplayName(sf) {
+      if (!sf) return "Wafora";
+      return lang === "ar"
+        ? (sf.nameAr || sf.nameEn || sf.shortSlug || "Wafora")
+        : (sf.nameEn || sf.nameAr || sf.shortSlug || "Wafora");
+    }
+
+    function updateBranchDropdownTrigger() {
+      const wrap = $("branchSelectorWrap");
+      if (wrap) wrap.classList.toggle("is-hidden", Boolean(directReceiptKey));
+      const kicker = $("branchSelectorKicker");
+      if (kicker) kicker.textContent = lang === "ar" ? "الفرع / الموقع" : "Location / Branch";
+      const heading = $("branchDropdownHeading");
+      if (heading) heading.textContent = lang === "ar" ? "الفروع والمواقع المتاحة" : "Available Locations";
+      const refreshBtn = $("branchDropdownRefreshBtn");
+      if (refreshBtn) refreshBtn.textContent = lang === "ar" ? "↻ تحديث" : "↻ Refresh";
+      const menu = $("branchDropdownMenu");
+      if (menu) menu.setAttribute("aria-label", lang === "ar" ? "فروع المتجر" : "Shop branches");
+      const label = $("branchDropdownLabel");
+      if (!label) return;
+      if (shopConfig && shopConfig.shopId) {
+        label.textContent = lang === "ar"
+          ? (shopConfig.nameAr || shopConfig.nameEn || currentSlug || "Wafora")
+          : (shopConfig.nameEn || shopConfig.nameAr || currentSlug || "Wafora");
+      } else {
+        label.textContent = lang === "ar" ? "اختر الفرع" : "Select branch";
+      }
+    }
+
+    function setBranchDropdownOpen(open) {
+      branchDropdownOpen = Boolean(open);
+      const btn = $("branchDropdownBtn");
+      const menu = $("branchDropdownMenu");
+      if (btn) btn.setAttribute("aria-expanded", branchDropdownOpen ? "true" : "false");
+      if (menu) menu.classList.toggle("open", branchDropdownOpen);
+      if (branchDropdownOpen) {
+        setMobileMenuOpen(false);
+        renderBranchDropdownList();
+        const isStale = Date.now() - branchDropdownLoadedAt > 60000;
+        if (!branchDropdownItems.length || isStale || branchDropdownError) {
+          loadBranchDropdownList(false);
+        }
+      }
+    }
+
+    function renderBranchDropdownList() {
+      const listEl = $("branchDropdownList");
+      if (!listEl) return;
+      if (branchDropdownLoading && !branchDropdownItems.length) {
+        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "جاري تحميل الفروع..." : "Loading locations...")}</div>`;
+        return;
+      }
+      if (branchDropdownError && !branchDropdownItems.length) {
+        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "تعذر تحميل الفروع — اضغط تحديث للمحاولة" : "Could not load locations — tap Refresh to retry")}</div>`;
+        return;
+      }
+      if (!branchDropdownItems.length) {
+        listEl.innerHTML = `<div class="branch-dropdown-empty">${esc(lang === "ar" ? "لا توجد فروع نشطة متاحة حالياً" : "No active locations available right now")}</div>`;
+        return;
+      }
+      const curId = shopConfig.shopId || "";
+      const curOwner = shopConfig.ownerId || "";
+      const sortAlpha = (a, b) => getBranchDisplayName(a).localeCompare(getBranchDisplayName(b), lang === "ar" ? "ar" : "en");
+      const sameOwner = curOwner ? branchDropdownItems.filter(sf => sf.ownerId && sf.ownerId === curOwner).sort(sortAlpha) : [];
+      const otherShops = curOwner ? branchDropdownItems.filter(sf => !sf.ownerId || sf.ownerId !== curOwner).sort(sortAlpha) : [...branchDropdownItems].sort(sortAlpha);
+
+      const renderOption = sf => {
+        const isCurrent = Boolean((curId && sf._id === curId) || (currentSlug && sf.shortSlug && sf.shortSlug.toLowerCase() === currentSlug.toLowerCase()));
+        const name = getBranchDisplayName(sf);
+        const addr = String(sf.address || "").trim();
+        const slugText = sf.shortSlug ? `@${sf.shortSlug}` : "";
+        const meta = [addr, slugText].filter(Boolean).join(" • ") || (lang === "ar" ? "متجر نشط" : "Active location");
+        const logoUrl = isSafeLogoDataUrl(sf.logoDataUrl) ? sf.logoDataUrl.trim() : "";
+        const logoHtml = logoUrl
+          ? `<img src="${esc(logoUrl)}" alt="" loading="lazy" />`
+          : `<span aria-hidden="true">🏪</span>`;
+        const idx = branchDropdownItems.indexOf(sf);
+        return `
+          <button class="branch-option${isCurrent ? " active" : ""}" type="button" role="option" aria-selected="${isCurrent ? "true" : "false"}" data-branch-idx="${idx}">
+            <span class="branch-option-logo">${logoHtml}</span>
+            <span class="branch-option-info">
+              <span class="branch-option-name">${esc(name)}</span>
+              <span class="branch-option-meta">${esc(meta)}</span>
+            </span>
+            <span class="branch-option-check" aria-hidden="true">✓</span>
+          </button>`;
+      };
+
+      const parts = [];
+      if (sameOwner.length > 1) {
+        parts.push(`<div class="branch-dropdown-section">${esc(lang === "ar" ? "فروع هذا المتجر" : "This shop's branches")}</div>`);
+        sameOwner.forEach(sf => parts.push(renderOption(sf)));
+        if (otherShops.length) {
+          parts.push(`<div class="branch-dropdown-section">${esc(lang === "ar" ? "متاجر ومواقع أخرى" : "Other locations")}</div>`);
+          otherShops.forEach(sf => parts.push(renderOption(sf)));
+        }
+      } else {
+        const merged = [...sameOwner, ...otherShops];
+        merged.sort((a, b) => {
+          const aCur = (curId && a._id === curId) ? -1 : 0;
+          const bCur = (curId && b._id === curId) ? -1 : 0;
+          if (aCur !== bCur) return aCur - bCur;
+          return sortAlpha(a, b);
+        });
+        merged.forEach(sf => parts.push(renderOption(sf)));
+      }
+
+      listEl.innerHTML = parts.join("");
+      listEl.querySelectorAll("[data-branch-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = branchDropdownItems[Number(btn.getAttribute("data-branch-idx"))];
+          if (target) selectBranchFromDropdown(target);
+        });
+      });
+    }
+
+    async function loadBranchDropdownList(force = false) {
+      if (branchDropdownLoading) return branchDropdownItems;
+      if (!force && branchDropdownItems.length && (Date.now() - branchDropdownLoadedAt < 60000)) {
+        renderBranchDropdownList();
+        return branchDropdownItems;
+      }
+      branchDropdownLoading = true;
+      branchDropdownError = false;
+      renderBranchDropdownList();
+      try {
+        const docs = await restRunQuery("", "storefronts", "active", true, 50);
+        const seen = new Set();
+        branchDropdownItems = (Array.isArray(docs) ? docs : []).filter(sf => {
+          if (!sf || !sf._id || seen.has(sf._id)) return false;
+          seen.add(sf._id);
+          return sf.active !== false;
+        });
+        branchDropdownLoadedAt = Date.now();
+      } catch (err) {
+        console.warn("Branch list load error:", err);
+        branchDropdownError = true;
+      } finally {
+        branchDropdownLoading = false;
+        renderBranchDropdownList();
+      }
+      return branchDropdownItems;
+    }
+
+    function selectBranchFromDropdown(sf) {
+      setBranchDropdownOpen(false);
+      if (!sf || !sf._id) return;
+      if (shopConfig.shopId && sf._id === shopConfig.shopId) {
+        showToast(lang === "ar" ? "أنت تتصفح هذا الفرع بالفعل" : "You are already viewing this location");
+        return;
+      }
+      const nextSlug = String(sf.shortSlug || "").trim().toLowerCase().replace(/[^a-z0-9\-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (nextSlug.length >= 3) {
+        switchToSlug(nextSlug);
+        return;
+      }
+      directShopIdParam = sf._id;
+      currentSlug = "";
+      history.replaceState({}, "", `${location.pathname}?shopId=${encodeURIComponent(sf._id)}`);
+      cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
+      discountPct = 0; appliedCouponCode = "";
+      renderBranchesBar();
+      loadShopByIdDirect(sf._id, "");
+    }
+
     function renderBranchesBar() {
       const bar = $("branchesBar");
       if (!bar) return;
-      // Strict single-store isolation: never list other tenants' links.
+      // Legacy inline strip stays hidden; multi-branch switching lives in the header dropdown.
       bar.classList.remove("show");
       bar.innerHTML = "";
+      updateBranchDropdownTrigger();
     }
 
     function switchToSlug(slug) {
       const clean = String(slug || "").trim().toLowerCase().replace(/[^a-z0-9\-]+/g, "-").replace(/^-+|-+$/g, "");
       if (clean.length < 3) return;
+      directShopIdParam = "";
       currentSlug = clean;
       history.replaceState({}, "", `${location.pathname}?shop=${encodeURIComponent(clean)}`);
       cart = JSON.parse(localStorage.getItem(cartKey()) || "[]");
@@ -6915,8 +7408,9 @@
       setSyncState("loading", "جاري الاتصال المباشر بقاعدة بيانات التطبيق...", "Connecting live to app database...");
       renderProducts();
 
-      // Start Firebase JS SDK import in background (never block fast REST menu load)
+      // Start Firebase JS SDK import & branch directory preload in background (never block fast REST menu load)
       initFirebaseRealtimeSdk().catch(() => {});
+      loadBranchDropdownList(false).catch(() => {});
 
       if (directShopIdParam && !currentSlug) {
         await loadShopByIdDirect(directShopIdParam, "");
@@ -7002,6 +7496,7 @@
       document.title = `${title} — Wafora`;
       $("brandTitle").textContent = title;
       applyShopLogoUI(shopConfig.logoDataUrl);
+      updateBranchDropdownTrigger();
       $("heroBrandSub").textContent = lang === "ar" ? "امسح لفتح المنيو" : "Scan to open menu";
       $("hoursLabel").textContent = `🕒 ${shopConfig.workingHours}`;
       if (shopConfig.address) {
@@ -7557,27 +8052,48 @@
 
     function updateAddonRuleUI() {
       const ruleEl = $("modalAddonRule");
-      if (!activeProd || !Array.isArray(activeProd.addons) || !activeProd.addons.length) return;
-      const maxA = activeProd.maxAddons > 0 ? activeProd.maxAddons : activeProd.addons.length;
-      const minA = activeProd.minAddons > 0 ? Math.min(activeProd.minAddons, maxA) : 0;
-      const checkedCount = document.querySelectorAll(".maddon:checked").length;
-      document.querySelectorAll(".maddon").forEach(el => {
-        const lockMore = !el.checked && checkedCount >= maxA;
-        el.disabled = lockMore;
+      const toggleAllBtn = $("modalAddonsToggleAllBtn");
+      if (!activeProd || !Array.isArray(activeProd.addons) || !activeProd.addons.length) {
+        if (toggleAllBtn) toggleAllBtn.style.display = "none";
+        return;
+      }
+      const totalA = activeProd.addons.length;
+      const minA = activeProd.minAddons > 0 ? Math.min(activeProd.minAddons, totalA) : 0;
+      const checkboxes = [...document.querySelectorAll(".maddon")];
+      const checkedCount = checkboxes.filter(el => el.checked).length;
+      checkboxes.forEach(el => {
+        el.disabled = false;
         const row = el.closest(".opt-row");
-        if (row) row.classList.toggle("disabled", lockMore);
+        if (row) row.classList.remove("disabled");
       });
+      if (toggleAllBtn) {
+        if (totalA >= 2) {
+          const allChecked = checkedCount === totalA;
+          toggleAllBtn.style.display = "inline-flex";
+          toggleAllBtn.textContent = allChecked
+            ? (lang === "ar" ? "إلغاء الكل" : "Clear all")
+            : (lang === "ar" ? "اختيار الكل" : "Select all");
+          toggleAllBtn.onclick = () => {
+            const nextVal = !allChecked;
+            document.querySelectorAll(".maddon").forEach(el => { el.checked = nextVal; });
+            updateAddonRuleUI();
+            updateModalBtn();
+          };
+        } else {
+          toggleAllBtn.style.display = "none";
+        }
+      }
       if (ruleEl) {
         const satisfied = checkedCount >= minA;
         ruleEl.classList.toggle("ok", satisfied && (minA > 0 || checkedCount > 0));
         if (minA > 0) {
           ruleEl.textContent = lang === "ar"
-            ? `مطلوب ${minA}–${maxA} (${checkedCount}/${maxA})`
-            : `Req ${minA}–${maxA} (${checkedCount}/${maxA})`;
+            ? `مطلوب ${minA} على الأقل (${checkedCount}/${totalA})`
+            : `Min ${minA} (${checkedCount}/${totalA})`;
         } else {
           ruleEl.textContent = lang === "ar"
-            ? `اختياري حتى ${maxA} (${checkedCount}/${maxA})`
-            : `Up to ${maxA} (${checkedCount}/${maxA})`;
+            ? `اختياري • اختر أي عدد (${checkedCount}/${totalA})`
+            : `Optional • pick any (${checkedCount}/${totalA})`;
         }
       }
     }
@@ -7688,19 +8204,40 @@
       const size = activeProd.sizes[activeSizeIdx] || { ar: "عادي", en: "Regular", extra: 0 };
       const baseUnit = isProductDiscountActive(activeProd) ? activeProd.price : activeProd.originalPrice;
       const unit = baseUnit + size.extra + addons.reduce((s, a) => s + a.p, 0);
+      const newCartItemId = Date.now() + Math.random();
       cart.push({
-        id: Date.now() + Math.random(),
+        id: newCartItemId,
         nameAr: activeProd.nameAr, nameEn: activeProd.nameEn,
         sizeAr: size.ar, sizeEn: size.en,
         addons, qty: activeQty, unit
       });
       localStorage.setItem(cartKey(), JSON.stringify(cart));
+      newlyAddedCartItemId = newCartItemId;
+      if (newlyAddedCartTimer) clearTimeout(newlyAddedCartTimer);
+      newlyAddedCartTimer = setTimeout(() => { newlyAddedCartItemId = null; }, 1050);
       $("productModal").classList.remove("open");
       renderCart();
+      bumpCartCountBadges();
       renderWalletsUI();
       $("cartDrawer").classList.add("open");
       syncBodyScrollLock();
+      requestAnimationFrame(() => {
+        const enteringEl = document.querySelector("#cartItems .cart-item.is-entering");
+        if (enteringEl && typeof enteringEl.scrollIntoView === "function") {
+          enteringEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
     };
+
+    function bumpCartCountBadges() {
+      ["cartCount", "mobileCartCount", "cartDrawerCount"].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove("is-bump");
+        void el.offsetWidth;
+        el.classList.add("is-bump");
+      });
+    }
 
     function calcTotals() {
       const sub = cart.reduce((s, it) => s + it.unit * it.qty, 0);
@@ -7735,11 +8272,17 @@
       if ($("mobileCartCount")) $("mobileCartCount").textContent = totalCartQty;
       if ($("cartDrawerCount")) $("cartDrawerCount").textContent = totalCartQty;
       const wrap = $("cartItems");
+      const shouldStagger = cartDrawerStaggerPass;
+      cartDrawerStaggerPass = false;
       if (!cart.length) {
         wrap.innerHTML = `<p style="color:var(--muted);text-align:center;padding:22px 10px;border:1px dashed var(--border);border-radius:14px;">${esc(I18N[lang].emptyCart)}</p>`;
       } else {
-        wrap.innerHTML = cart.map((it, idx) => `
-          <div class="cart-item">
+        wrap.innerHTML = cart.map((it, idx) => {
+          const isNew = newlyAddedCartItemId !== null && it.id === newlyAddedCartItemId;
+          const animClass = isNew ? " is-entering" : (shouldStagger ? " is-stagger" : "");
+          const animStyle = (!isNew && shouldStagger) ? ` style="--enter-delay:${Math.min(idx * 45, 225)}ms;"` : "";
+          return `
+          <div class="cart-item${animClass}"${animStyle}>
             <div class="cart-item-top">
               <div class="cart-item-info">
                 <strong style="font-size:0.9rem;display:block;">${esc(lang === "ar" ? it.nameAr : it.nameEn)} <span style="color:var(--muted);font-weight:600;font-size:0.8rem;">(${esc(lang === "ar" ? it.sizeAr : it.sizeEn)})</span></strong>
@@ -7755,7 +8298,8 @@
               </div>
               <div style="font-size:0.88rem;color:var(--green);font-weight:800;font-family:'JetBrains Mono',monospace;">${fmt(it.unit * it.qty)}</div>
             </div>
-          </div>`).join("");
+          </div>`;
+        }).join("");
       }
       const { sub, disc, tax, deliveryFee, deliveryLabelDetail, total } = calcTotals();
       $("sumSub").textContent = fmt(sub);
@@ -9578,8 +10122,26 @@
       if (backdrop) backdrop.classList.toggle("open", open);
     }
 
+    if ($("branchDropdownBtn")) {
+      $("branchDropdownBtn").onclick = e => {
+        e.stopPropagation();
+        setBranchDropdownOpen(!branchDropdownOpen);
+      };
+    }
+    if ($("branchDropdownRefreshBtn")) {
+      $("branchDropdownRefreshBtn").onclick = e => {
+        e.stopPropagation();
+        loadBranchDropdownList(true);
+      };
+    }
+    document.addEventListener("click", e => {
+      if (!branchDropdownOpen) return;
+      const wrap = $("branchSelectorWrap");
+      if (wrap && !wrap.contains(e.target)) setBranchDropdownOpen(false);
+    });
     if ($("mobileMenuBtn")) {
       $("mobileMenuBtn").onclick = () => {
+        setBranchDropdownOpen(false);
         const isOpen = $("navActions").classList.contains("mobile-open");
         setMobileMenuOpen(!isOpen);
       };
@@ -9589,6 +10151,7 @@
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
+        setBranchDropdownOpen(false);
         setMobileMenuOpen(false);
         if ($("cartDrawer")) $("cartDrawer").classList.remove("open");
         if ($("productModal")) $("productModal").classList.remove("open");
@@ -9603,7 +10166,10 @@
     $("submitOrderBtn").onclick = () => submitOrderLive(false);
     $("whatsappBtn").onclick = () => submitOrderLive(true);
     const openCartAction = () => {
+      setBranchDropdownOpen(false);
       setMobileMenuOpen(false);
+      cartDrawerStaggerPass = true;
+      renderCart();
       renderWalletsUI();
       $("cartDrawer").classList.add("open");
       syncBodyScrollLock();
@@ -10604,11 +11170,11 @@
     }
 
     const DEFAULT_RELEASE_META = {
-      versionName: "1.3.0",
+      versionName: "1.5.0",
       sizeLabel: "40 MB",
       dateLabel: "30/12/2026",
-      notesAr: "<B>تحديث Wafora v1.3.0</B>\n• تطوير المحادثة المباشرة بين العميل والمندوب والإدارة: فتح تلقائي عند تعيين المندوب، تنبيه صوتي، وطلب مساعدة فوري من المندوب.\n• إصلاح إغلاق المحادثة وإظهار قفل واضح للجميع عند إغلاقها، وإتاحة إعادة فتحها للعميل لمدة 3 ساعات بعد الاستلام.\n• رفع صورة المندوب (الديلفري) من الإعدادات وظهور اسمه وصورته للعميل في الفاتورة والمحادثة.\n• إعادة تصميم كاملة وعصرية لقسم الإدارة ولوحة الإعدادات لسهولة الاستخدام اليومي.\n• إصلاح البنر العائم وتنسيق صور المنتجات (منتجان بجانب بعض) وتوافق ألوان الإشعارات مع الوضع النهاري والداكن.\n• استبدال رسالة انتهاء المحادثة برسالة لطيفة تشكر العميل وتدعوه لتجربة الطلب مرة أخرى.",
-      notesEn: "<B>Wafora Update v1.3.0</B>\n• Upgraded live order chat between customer, driver, and shop: auto-open on driver assignment, sound alerts, and instant driver help requests.\n• Fixed chat closing with a clear shared lock state, and allowed customers to reopen chat for 3 hours after delivery.\n• Upload, change, or remove delivery driver photos in Settings and display name & photo to customers on receipts and chat.\n• Modern redesign of the Admin Console and Settings panel for smoother daily use.\n• Fixed floating banner saving, 2-column mobile product grid, and theme-aware light/dark notifications.\n• Friendly thank-you message when a chat ends inviting customers to order again."
+      notesAr: "<B>تحديث Wafora v1.5.0</B>\n• لوحة تحكم إدارة كاملة على الموقع (Wafora Admin) لإضافة العملاء وتعديل الروابط والاشتراكات والخصومات والإشعارات العامة.\n• إصلاح مشكلة «خادم التحديثات مشغول» بإضافة مسار بديل مباشر بدون حد طلبات لجلب التحديثات بسلاسة.\n• توحيد اسم التطبيق والعلامة التجارية إلى Wafora في التطبيق والموقع بالكامل.\n• تطوير المحادثة المباشرة (فتح تلقائي، تنبيه صوتي، قفل واضح للجميع، وإعادة فتح لمدة 3 ساعات بعد الاستلام) ورفع صورة المندوب.\n• إعادة تصميم قسم الإدارة ولوحة الإعدادات وإصلاح البنر العائم وتنسيق صور المنتجات وتوافق الإشعارات مع الوضع النهاري والداكن.",
+      notesEn: "<B>Wafora Update v1.5.0</B>\n• Full Web Admin Console (Wafora Admin) to add clients, edit links, manage subscriptions, global discounts, and broadcasts.\n• Fixed \"update server busy\" errors with a zero-rate-limit direct GitHub fallback and smart caching.\n• Standardized brand name to Wafora across the Android app and website.\n• Upgraded live order chat (auto-open, sound alerts, clear shared lock, 3-hour post-delivery window) and driver photo uploads.\n• Modern redesign of Admin Console and Settings, floating banner fix, 2-column mobile product grid, and theme-aware notifications."
     };
 
     function formatReleaseDateDisplay(isoDate) {
