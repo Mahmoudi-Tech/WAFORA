@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F7F3EC" id="themeMeta" />
+  <meta name="theme-color" content="#141212" id="themeMeta" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Wafora — لوحة تحكم الإدارة</title>
   <link rel="icon" type="image/jpeg" href="./wafora-logo.jpg" />
@@ -14,30 +14,31 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <style>
     :root {
-      --bg: #F7F3EC;
-      --bg-alt: #EDE7DC;
-      --surface: #FFFDF9;
-      --surface-soft: #F2EDE4;
-      --surface-hover: #E9E2D6;
-      --border: #DDD5C7;
-      --border-strong: #C5B9A6;
-      --text: #191410;
-      --text-2: #4A3F36;
-      --muted: #63564B;
-      --accent: #1D543D;
-      --accent-hover: #15402E;
-      --accent-soft: rgba(29, 84, 61, 0.10);
-      --accent-text: #FFFDF9;
-      --ok: #1D543D;
-      --ok-soft: rgba(29, 84, 61, 0.10);
-      --warn: #8C6226;
-      --warn-soft: rgba(140, 98, 38, 0.11);
-      --danger: #A32F2F;
-      --danger-soft: rgba(163, 47, 47, 0.10);
-      --info: #29526F;
-      --info-soft: rgba(41, 82, 111, 0.10);
-      --shadow-sm: 0 1px 3px rgba(25, 20, 16, 0.05);
-      --shadow-md: 0 12px 28px rgba(25, 20, 16, 0.09);
+      --bg: #141212;
+      --bg-alt: #0E0C0C;
+      --bg-pattern: url("./wafora-chalkboard-dark.svg");
+      --surface: rgba(28, 26, 25, 0.94);
+      --surface-soft: #252220;
+      --surface-hover: #2E2A27;
+      --border: #35302D;
+      --border-strong: #4B433E;
+      --text: #F6F2EE;
+      --text-2: #D8D1CA;
+      --muted: #B2AAA4;
+      --accent: #F5B82E;
+      --accent-hover: #FBD757;
+      --accent-soft: rgba(245, 184, 46, 0.15);
+      --accent-text: #141212;
+      --ok: #34C782;
+      --ok-soft: rgba(52, 199, 130, 0.14);
+      --warn: #F5B82E;
+      --warn-soft: rgba(245, 184, 46, 0.14);
+      --danger: #E5535B;
+      --danger-soft: rgba(229, 83, 91, 0.14);
+      --info: #56A8DF;
+      --info-soft: rgba(86, 168, 223, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.50);
       --radius: 12px;
       --radius-sm: 9px;
       --radius-xs: 7px;
@@ -47,31 +48,32 @@
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    html[data-theme="dark"] {
-      --bg: #120F0C;
-      --bg-alt: #0B0907;
-      --surface: #1A1612;
-      --surface-soft: #231E19;
-      --surface-hover: #2C251F;
-      --border: #332B24;
-      --border-strong: #493E34;
-      --text: #F3ECE2;
-      --text-2: #D2C7BA;
-      --muted: #A69A8D;
-      --accent: #58A682;
-      --accent-hover: #6DB895;
-      --accent-soft: rgba(88, 166, 130, 0.15);
-      --accent-text: #120F0C;
-      --ok: #58A682;
-      --ok-soft: rgba(88, 166, 130, 0.14);
-      --warn: #CBA15B;
-      --warn-soft: rgba(203, 161, 91, 0.14);
-      --danger: #DF7474;
-      --danger-soft: rgba(223, 116, 116, 0.14);
-      --info: #70A1C2;
-      --info-soft: rgba(112, 161, 194, 0.14);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.48);
+    html[data-theme="light"] {
+      --bg: #F6F2EB;
+      --bg-alt: #ECE5DA;
+      --bg-pattern: url("./wafora-chalkboard-light.svg");
+      --surface: rgba(255, 253, 249, 0.94);
+      --surface-soft: #EEE8DE;
+      --surface-hover: #E5DDD0;
+      --border: #DCD3C5;
+      --border-strong: #C5B9A6;
+      --text: #191410;
+      --text-2: #4A3F36;
+      --muted: #63564B;
+      --accent: #9E640C;
+      --accent-hover: #825208;
+      --accent-soft: rgba(158, 100, 12, 0.11);
+      --accent-text: #FFFDF9;
+      --ok: #1D543D;
+      --ok-soft: rgba(29, 84, 61, 0.10);
+      --warn: #9E640C;
+      --warn-soft: rgba(158, 100, 12, 0.11);
+      --danger: #A32F2F;
+      --danger-soft: rgba(163, 47, 47, 0.10);
+      --info: #29526F;
+      --info-soft: rgba(41, 82, 111, 0.10);
+      --shadow-sm: 0 1px 3px rgba(25, 20, 16, 0.05);
+      --shadow-md: 0 12px 28px rgba(25, 20, 16, 0.09);
     }
 
     html[lang="en"] {
@@ -82,7 +84,13 @@
     html, body { height: 100%; }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(245, 184, 46, 0.06), transparent 52%),
+        var(--bg-pattern);
+      background-repeat: no-repeat, repeat;
+      background-size: 100% 100%, 300px 300px;
+      background-attachment: fixed, fixed;
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -107,7 +115,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px 16px;
-      background: var(--bg);
+      background: transparent;
     }
     .gate-card {
       width: 100%;
@@ -1593,7 +1601,7 @@
     const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
     let lang = (() => { try { return localStorage.getItem("wafora_lang") === "en" ? "en" : "ar"; } catch (_) { return "ar"; } })();
-    let theme = (() => { try { return localStorage.getItem("wafora_theme") === "dark" ? "dark" : "light"; } catch (_) { return "light"; } })();
+    let theme = (() => { try { return localStorage.getItem("wafora_theme") === "light" ? "light" : "dark"; } catch (_) { return "dark"; } })();
     let activeTab = "overview";
     let userSubView = "users";
     let shopFilter = "ALL";
@@ -1622,7 +1630,7 @@
       theme = next === "dark" ? "dark" : "light";
       document.documentElement.dataset.theme = theme;
       const meta = $("themeMeta");
-      if (meta) meta.setAttribute("content", theme === "dark" ? "#120F0C" : "#F7F3EC");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#141212" : "#F6F2EB");
       try { localStorage.setItem("wafora_theme", theme); } catch (_) {}
     }
 
