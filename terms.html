@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://wafora.wasmer.app/wafora-logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #141212;
@@ -61,7 +61,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       background-image:
         radial-gradient(ellipse at 18% 0%, rgba(245, 184, 46, 0.065), transparent 52%),
@@ -118,8 +118,8 @@
       box-shadow: 0 0 0 2px rgba(158, 100, 12, 0.10), 0 4px 12px rgba(25, 20, 16, 0.14);
     }
     .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
-    .brand-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(1.06rem, 2.7vw, 1.24rem); line-height: 1.08; letter-spacing: 0.02em; white-space: nowrap; }
-    .brand-sub { font-size: clamp(0.62rem, 1.9vw, 0.68rem); color: var(--gold); opacity: 0.86; font-family: "JetBrains Mono", monospace; direction: ltr; unicode-bidi: embed; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-family: "Cairo", "Tajawal", sans-serif; font-weight: 700; font-size: clamp(1.06rem, 2.7vw, 1.24rem); line-height: 1.08; letter-spacing: 0.02em; white-space: nowrap; }
+    .brand-sub { font-size: clamp(0.62rem, 1.9vw, 0.68rem); color: var(--gold); opacity: 0.86; font-family: "Cairo", "Tajawal", sans-serif; direction: ltr; unicode-bidi: embed; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     html[data-theme="light"] .brand-sub { color: var(--muted); opacity: 1; }
     .nav-actions {
       display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0;
@@ -173,7 +173,7 @@
     .meta-chip {
       font-size: 0.8rem; color: var(--muted); font-weight: 500;
     }
-    .meta-chip strong { color: var(--text); font-family: "JetBrains Mono", monospace; font-weight: 600; margin-inline-start: 4px; }
+    .meta-chip strong { color: var(--text); font-family: "Cairo", "Tajawal", sans-serif; font-weight: 600; margin-inline-start: 4px; }
 
     .policy-nav {
       display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 24px;
@@ -193,8 +193,7 @@
     }
     .section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
     .section-num {
-      font-family: "Playfair Display", Georgia, serif; font-style: italic;
-      color: var(--gold); font-weight: 600; font-size: 1.2rem; flex-shrink: 0; line-height: 1;
+      font-family: "Cairo", "Tajawal", sans-serif; font-style: normal; color: var(--gold); font-weight: 600; font-size: 1.2rem; flex-shrink: 0; line-height: 1;
     }
     h2 { font-size: 1.12rem; font-weight: 700; color: var(--text); }
     p { color: var(--muted); font-size: 0.92rem; margin-bottom: 10px; max-width: 72ch; }
