@@ -79,36 +79,65 @@
     header {
       position: sticky; top: 0; z-index: 40;
       padding-top: env(safe-area-inset-top, 0px);
-      background: rgba(20, 18, 18, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(18, 16, 16, 0.88);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      border-bottom: 1px solid rgba(245, 184, 46, 0.16);
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
-    html[data-theme="light"] header { background: rgba(246, 242, 235, 0.92); }
+    header::after {
+      content: "";
+      position: absolute;
+      inset-inline: 12%;
+      bottom: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245, 184, 46, 0.55), transparent);
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    html[data-theme="light"] header {
+      background: rgba(246, 242, 235, 0.90);
+      border-bottom-color: rgba(158, 100, 12, 0.18);
+    }
+    html[data-theme="light"] header::after {
+      background: linear-gradient(90deg, transparent, rgba(158, 100, 12, 0.42), transparent);
+    }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 0;
+      gap: 14px; padding: 10px 0; min-height: 68px;
       padding-inline-start: max(0px, env(safe-area-inset-left, 0px));
       padding-inline-end: max(0px, env(safe-area-inset-right, 0px));
     }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; min-width: 0; flex-shrink: 1; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; flex-shrink: 1; }
     .logo-box {
-      width: clamp(36px, 9.5vw, 40px); height: clamp(36px, 9.5vw, 40px); border-radius: 10px; overflow: hidden;
-      border: 1px solid var(--border-strong); background: var(--surface); flex-shrink: 0;
+      width: clamp(38px, 9.5vw, 42px); height: clamp(38px, 9.5vw, 42px); border-radius: 50%; overflow: hidden;
+      border: 1.5px solid var(--gold); background: #131011; flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(245, 184, 46, 0.08), 0 6px 16px rgba(0, 0, 0, 0.30);
     }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(1rem, 2.7vw, 1.12rem); line-height: 1.12; letter-spacing: -0.01em; white-space: nowrap; }
-    .brand-sub { font-size: clamp(0.64rem, 1.9vw, 0.7rem); color: var(--muted); font-family: "JetBrains Mono", monospace; direction: ltr; unicode-bidi: embed; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
+    html[data-theme="light"] .logo-box {
+      box-shadow: 0 0 0 2px rgba(158, 100, 12, 0.10), 0 4px 12px rgba(25, 20, 16, 0.14);
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .brand-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(1.06rem, 2.7vw, 1.24rem); line-height: 1.08; letter-spacing: 0.02em; white-space: nowrap; }
+    .brand-sub { font-size: clamp(0.62rem, 1.9vw, 0.68rem); color: var(--gold); opacity: 0.86; font-family: "JetBrains Mono", monospace; direction: ltr; unicode-bidi: embed; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html[data-theme="light"] .brand-sub { color: var(--muted); opacity: 1; }
+    .nav-actions {
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0;
+      padding: 3px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    html[data-theme="light"] .nav-actions { background: rgba(25, 20, 16, 0.035); }
     .pill-btn {
-      border: 1px solid var(--border); background: transparent; color: var(--text);
-      border-radius: 8px; padding: 7px 12px; min-height: 38px; font-family: inherit; font-weight: 600;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 9px; padding: 6px 12px; min-height: 36px; font-family: inherit; font-weight: 600;
       font-size: 0.8rem; cursor: pointer; text-decoration: none; white-space: nowrap;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .pill-btn:hover { border-color: var(--border-strong); background: var(--surface-elev); }
+    .pill-btn:hover { border-color: rgba(245, 184, 46, 0.24); background: var(--surface-elev); color: var(--text); }
+    html[data-theme="light"] .pill-btn:hover { border-color: var(--border-strong); background: #FFFFFF; color: var(--text); }
     .ui-ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block; }
     @media (max-width: 600px) {
       .nav { flex-wrap: wrap; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
@@ -215,7 +244,7 @@
   <header>
     <div class="container nav">
       <a href="./index.html" class="brand">
-        <div class="logo-box"><img id="brandLogoImg" src="./wafora-logo.jpg" alt="Wafora" width="40" height="40" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:9px;display:block;" /></div>
+        <div class="logo-box"><img id="brandLogoImg" src="./wafora-logo.jpg" alt="Wafora" width="42" height="42" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" /></div>
         <div>
           <div class="brand-title">Wafora</div>
           <div class="brand-sub">wafora.wasmer.app</div>
