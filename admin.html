@@ -9,7 +9,7 @@
   <link rel="icon" type="image/jpeg" href="./wafora-logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="./config.js" onerror="window.__waforaNoConfig=true;"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <style>
@@ -44,8 +44,8 @@
       --radius-xs: 7px;
       --sidebar-w: 252px;
       --topbar-h: 64px;
-      --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+      --mono: 'Cairo', 'Tajawal', sans-serif;
     }
 
     html[data-theme="light"] {
@@ -77,7 +77,7 @@
     }
 
     html[lang="en"] {
-      --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -2232,13 +2232,13 @@
   <title>${esc(isAr ? `طباعة باركود A4 (${shops.length} فرع)` : `Batch A4 Barcodes (${shops.length})`)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; background: #E8E1D7; color: #1C1410;
-      font-family: "IBM Plex Sans Arabic", "Cairo", system-ui, sans-serif;
+      font-family: "Tajawal", "Cairo", system-ui, sans-serif;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .toolbar {
@@ -2279,12 +2279,12 @@
     .eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 2mm 6.5mm; border-radius: 99mm; border: 1px solid rgba(217,155,67,0.58); background: rgba(217,155,67,0.14); color: #F2CE8A; font-size: 9.5pt; font-weight: 700; margin-bottom: 6mm; }
     .logo-ring { width: 34mm; height: 34mm; margin: 0 auto 5.5mm; border-radius: 9mm; padding: 1.8mm; background: linear-gradient(145deg, #F0C878, #A86D1F); box-shadow: 0 10px 28px rgba(0,0,0,0.42); display: grid; place-items: center; }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 7.4mm; background: #FFFFFF; display: block; }
-    .logo-ring.monogram span { width: 100%; height: 100%; border-radius: 7.4mm; background: #231812; color: #F2CE8A; display: grid; place-items: center; font-family: "Playfair Display","Cairo",serif; font-size: 38pt; font-weight: 800; }
-    .shop-name { margin: 0; font-family: ${isAr ? '"Cairo","IBM Plex Sans Arabic",sans-serif' : '"Playfair Display","Cairo",serif'}; font-size: 33pt; font-weight: 900; line-height: 1.18; color: #FFFDF9; word-break: break-word; }
+    .logo-ring.monogram span { width: 100%; height: 100%; border-radius: 7.4mm; background: #231812; color: #F2CE8A; display: grid; place-items: center; font-family: "Cairo", "Tajawal", sans-serif; font-size: 38pt; font-weight: 800; }
+    .shop-name { margin: 0; font-family: ${isAr ? '"Cairo", "Tajawal", sans-serif' : '"Cairo", "Tajawal", sans-serif'}; font-size: 33pt; font-weight: 900; line-height: 1.18; color: #FFFDF9; word-break: break-word; }
     .shop-addr-hero { margin: 3mm auto 0; max-width: 145mm; font-size: 11.5pt; font-weight: 600; color: #E7D5B8; }
     .body { position: relative; z-index: 3; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; padding: 0 20mm; margin-top: -13mm; }
     .qr-card { width: 100%; max-width: 152mm; background: #FFFFFF; border: 1.2px solid #E3D3BA; border-radius: 9mm; padding: 10mm 12mm 9mm; text-align: center; box-shadow: 0 14px 36px rgba(45,29,16,0.10); }
-    .cta-title { margin: 0 0 2.5mm; font-family: "Cairo","IBM Plex Sans Arabic",sans-serif; font-size: 21pt; font-weight: 800; color: #1C1410; }
+    .cta-title { margin: 0 0 2.5mm; font-family: "Cairo", "Tajawal", sans-serif; font-size: 21pt; font-weight: 800; color: #1C1410; }
     .cta-sub { margin: 0 auto 7mm; max-width: 118mm; font-size: 11pt; line-height: 1.55; color: #6B5B4E; }
     .qr-stage { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 6.5mm; border-radius: 7mm; background: #FFFFFF; border: 1px solid #EDE3D3; }
     .vf { position: absolute; width: 11mm; height: 11mm; border: 3.2px solid #C8923E; pointer-events: none; }
@@ -2296,11 +2296,11 @@
     .scan-pill { display: inline-flex; align-items: center; gap: 2.2mm; margin-top: 6mm; padding: 2.2mm 6.5mm; border-radius: 99mm; background: #FBF3E4; border: 1px solid #E5C890; color: #8A5C18; font-size: 10.5pt; font-weight: 700; }
     .steps { margin-top: 7mm; padding-top: 6mm; border-top: 1px dashed #DFD2BE; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
     .step { display: flex; flex-direction: column; align-items: center; gap: 2mm; }
-    .step-num { width: 8.5mm; height: 8.5mm; border-radius: 99mm; background: #1C1410; color: #F2CE8A; font-family: "JetBrains Mono",monospace; font-size: 10.5pt; font-weight: 700; display: grid; place-items: center; }
+    .step-num { width: 8.5mm; height: 8.5mm; border-radius: 99mm; background: #1C1410; color: #F2CE8A; font-family: "Cairo", "Tajawal", sans-serif; font-size: 10.5pt; font-weight: 700; display: grid; place-items: center; }
     .step-label { font-size: 9.8pt; font-weight: 700; color: #3B2D23; }
     .meta-strip { width: 100%; max-width: 152mm; margin-top: 7mm; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3mm 6mm; color: #4E3E31; font-size: 10.2pt; font-weight: 600; }
     .meta-item { display: inline-flex; align-items: center; gap: 1.8mm; }
-    .url-box { margin-top: 5.5mm; padding: 2.6mm 7mm; border-radius: 99mm; background: #F1EAE0; border: 1px solid #DDD1BF; color: #1C1410; font-family: "JetBrains Mono",monospace; font-size: 9.5pt; font-weight: 700; direction: ltr; unicode-bidi: embed; word-break: break-all; max-width: 156mm; }
+    .url-box { margin-top: 5.5mm; padding: 2.6mm 7mm; border-radius: 99mm; background: #F1EAE0; border: 1px solid #DDD1BF; color: #1C1410; font-family: "Cairo", "Tajawal", sans-serif; font-size: 9.5pt; font-weight: 700; direction: ltr; unicode-bidi: embed; word-break: break-all; max-width: 156mm; }
     .footer { margin-top: auto; padding: 0 20mm 14mm; text-align: center; }
     .footer-line { height: 0.4mm; width: 100%; max-width: 152mm; margin: 0 auto 4mm; background: linear-gradient(90deg, transparent, #C8923E, transparent); }
     .footer-note { font-size: 9.8pt; font-weight: 600; color: #6B5B4E; margin-bottom: 1.5mm; }
