@@ -221,15 +221,40 @@
     .contact-btn:hover { opacity: 0.88; }
 
     footer {
-      border-top: 1px solid var(--border); padding: 24px 0 36px;
+      position: relative;
+      border-top: 1px solid var(--border); padding: 28px 0 38px;
       text-align: center; color: var(--muted); font-size: 0.84rem;
     }
+    footer::before {
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: min(460px, 84%); height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.55; pointer-events: none;
+    }
     .footer-links {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 10px;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 14px;
     }
     .footer-links a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.82rem; }
     .footer-links a:hover, .footer-links a.active { color: var(--gold); }
     footer .brand-link { color: var(--orange); text-decoration: none; font-weight: 600; }
+    .footer-copy-bar {
+      display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 14px; max-width: 100%; padding: 10px 18px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.80rem; color: var(--muted);
+    }
+    .fc-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .fc-item strong { color: var(--text); font-family: "Cairo", "Tajawal", sans-serif; font-weight: 800; }
+    .fc-ico { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; color: var(--gold); }
+    .fc-sep { width: 1px; height: 14px; background: var(--border-strong); opacity: 0.7; }
+    .fc-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 184, 46, 0.12); border: 1px solid rgba(245, 184, 46, 0.35);
+      color: var(--gold); font-family: "Cairo", "Tajawal", sans-serif; font-weight: 700; font-size: 0.78rem;
+      direction: ltr; text-decoration: none; transition: transform 0.16s ease;
+    }
+    .fc-link:hover { transform: translateY(-1px); }
+    @media (max-width: 600px) { .footer-copy-bar { border-radius: 16px; padding: 12px 14px; } .fc-sep { display: none; } }
 
     .lang-en { display: none; }
     html[lang="en"] .lang-ar { display: none; }
@@ -389,7 +414,24 @@
         <a href="./privacy.html"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy Policy</span></a>
         <a href="./terms.html" class="active"><span class="lang-ar">شروط الاستخدام</span><span class="lang-en">Terms of Service</span></a>
       </div>
-      <p>© 2026 <strong style="color:var(--text);">Wafora</strong> — <a class="brand-link" href="https://wafora.wasmer.app/" target="_blank" rel="noopener">wafora.wasmer.app</a></p>
+      <div class="footer-copy-bar">
+        <span class="fc-item">
+          <svg class="fc-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.35a4 4 0 1 0 0 5.3"/></svg>
+          <span class="lang-ar">جميع الحقوق محفوظة © <strong>2027</strong></span>
+          <span class="lang-en">All Rights Reserved © <strong>2027</strong></span>
+        </span>
+        <span class="fc-sep" aria-hidden="true"></span>
+        <span class="fc-item">
+          <svg class="fc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L19 9.5l-3.8 3.4 1.1 5.1L12 15.3 7.7 18l1.1-5.1L5 9.5l5.1-1.8L12 3z"/></svg>
+          <strong>Wafora · وافورا</strong>
+        </span>
+        <span class="fc-sep" aria-hidden="true"></span>
+        <a class="fc-link" href="https://wafora.wasmer.app/" target="_blank" rel="noopener">
+          <svg class="fc-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>wafora.wasmer.app</span>
+          <svg class="fc-ico" style="width:12px;height:12px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </div>
     </div>
   </footer>
 
