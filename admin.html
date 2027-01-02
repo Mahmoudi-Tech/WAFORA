@@ -1909,7 +1909,7 @@
 
     function startListeners() {
       stopListeners();
-      const { db, collection, doc, onSnapshot, query, orderBy, limit } = sdk;
+      const { db, collection, doc, onSnapshot, query, orderBy, limit, where } = sdk;
 
       unsubs.push(onSnapshot(collection(db, "shops"), snap => {
         state.shops = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
@@ -1935,11 +1935,18 @@
         renderOverview(); renderUsersAndDevices();
       }, e => console.warn("devices err", e)));
 
-      unsubs.push(onSnapshot(collection(db, "broadcasts"), snap => {
-        state.broadcasts = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
-          .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt));
-        renderNav(); renderBroadcasts();
-      }, e => console.warn("broadcasts err", e)));
+      unsubs.push(onSnapshot(
+        query(collection(db, "broadcasts"), where("audience", "in", ["ALL", "OWNERS", "EXPIRED"])),
+        snap => {
+          state.broadcasts = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))
+            .sort((a, b) => tsToMillis(b.createdAt) - tsToMillis(a.createdAt));
+          renderNav(); renderBroadcasts();
+        },
+        e => {
+          console.warn("broadcasts err", e);
+          toast(lang === "ar" ? `تعذر تحميل الإشعارات العامة: ${e.message}` : `Failed to load broadcasts: ${e.message}`, "err");
+        }
+      ));
 
       unsubs.push(onSnapshot(query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(150)), snap => {
         state.audits = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
